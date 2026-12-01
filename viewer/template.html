@@ -91,6 +91,11 @@ select { background: var(--panel); border: 1px solid var(--rule); border-radius:
 .bar .fill { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
 .bar .fill.g { background: var(--muted); opacity: 0.55; height: 5px; top: auto; bottom: 0; }
 .bar.sel .lab { font-weight: 600; }
+.forcegrid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 900px) { .forcegrid { grid-template-columns: minmax(0, 1fr); } }
+#fc { width: 100%; height: auto; display: block; background: var(--bg); border-radius: 4px; }
+.flegend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--muted); }
+.flegend i { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 6px; }
 .tablewrap { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: 13px; }
 th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
@@ -167,10 +172,22 @@ td:first-child { font-family: var(--f-body); }
     </div>
   </section>
 
+  <section class="card" id="forces">
+    <h2>Forces in operation</h2>
+    <p class="muted" style="font-size:13.5px">Torque the wiper motor has to deliver at its output shaft over one wipe, for the design picked above, from the force model (inertia of every part, blade friction, gravity, joint friction) with a typical passenger-car wiper motor. A real motor slows down when the load rises, so the speed changes within each wipe; the dotted grey line shows what the same design would need if the speed were held at exactly 70 wipes per minute. The marker follows the animation.</p>
+    <div class="forcegrid">
+      <div>
+        <canvas id="fc" width="960" height="360" aria-label="Motor torque over one wipe"></canvas>
+        <div class="flegend" id="flegend"></div>
+      </div>
+      <div class="readout"><dl id="fmetrics"></dl></div>
+    </div>
+  </section>
+
   <section class="card">
     <h2>Checks for every design</h2>
     <div class="tablewrap"><table id="tbl"></table></div>
-    <p class="muted" style="font-size:13px">Clearance is the smallest air gap between the two wipers (blades and arms, 20 mm wide each) over the whole cycle. Park margin is the gap between the edges of the parked blades and arms and the see-through area. Areas A / B / C are the FMVSS 104 vision areas (the rule requires 80 / 94 / 99% wiped; ✗ marks a design below a minimum); tick "legal areas" above the bench to see them. They are built from the standard eye-range ellipse at an assumed seat position, so treat them as close estimates. Tip speed is the fastest blade-tip speed relative to the factory-style layout at the same motor speed. Torque is the peak torque at the motor shaft needed only to speed up and slow down the blades and the links on the arm at 70 cycles per minute, with assumed part masses (friction and wind are left out). Build accuracy is the largest error on every length and pivot position (with 0.4° per mm on every angle) at which 120 randomly mis-built copies all still keep the wipers apart and the blades on the glass. Numbers come from the Python test rig; the browser recomputes coverage independently (last column).</p>
+    <p class="muted" style="font-size:13px">Clearance is the smallest air gap between the two wipers (blades and arms, 20 mm wide each) over the whole cycle. Park margin is the gap between the edges of the parked blades and arms and the see-through area. Areas A / B / C are the FMVSS 104 vision areas (the rule requires 80 / 94 / 99% wiped; ✗ marks a design below a minimum); tick "legal areas" above the bench to see them. They are built from the standard eye-range ellipse at an assumed seat position, so treat them as close estimates. Tip speed is the fastest blade-tip speed relative to the factory-style layout at the same motor speed. Wipes per minute are what a typical passenger-car wiper motor (Bosch CEP class, 13.5 V) achieves on its high speed with each design on wet and on dry glass, from the force model below; the legal minimum on high is 45. Build accuracy is the largest error on every length and pivot position (with 0.4° per mm on every angle) at which 120 randomly mis-built copies all still keep the wipers apart and the blades on the glass. Numbers come from the Python test rig; the browser recomputes coverage independently (last column).</p>
   </section>
 
   <section class="notes" id="notes"></section>
@@ -380,6 +397,49 @@ function draw() {
   ctx.textAlign = "right"; ctx.fillText("wiped so far " + (100 * Math.min(1, liveCov())).toFixed(0) + "%", cv.width - 24, cv.height - 18); ctx.textAlign = "left";
   $("phi").textContent = (phi * 180 / Math.PI).toFixed(0) + "°"; if (document.activeElement !== $("scrub")) $("scrub").value = (phi * 180 / Math.PI).toFixed(1);
   drawGL();
+  drawForces();
+}
+const FCURVES = [["stock-class, high/wet", "--drv", "stock-size motor on high, wet glass", []], ["stock-class, high/dry", "--pas", "stock-size motor on high, dry glass", []],
+  ["production-speed, high/wet", "--both", "faster motor (production speeds), wet", [7, 5]], ["stiff 70/wet", "--muted", "speed held at exactly 70 /min, wet", [2, 4]]];
+function drawForces() {
+  const P = DATA.physics && DATA.physics[cur.id], c = $("fc"); if (!P || !c) return;
+  const g = c.getContext("2d"), W = c.width, H = c.height, L = 62, R = 14, T = 14, B = 64;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
+  const cv = P.curves, xs = cv.phi_deg;
+  let ymax = P.stall || 10, ymin = 0;
+  FCURVES.forEach((f) => { const k = cv[f[0]]; if (k) k.tau.forEach((v) => { ymax = Math.max(ymax, v); ymin = Math.min(ymin, v); }); });
+  ymax = Math.ceil(ymax / 5) * 5; ymin = Math.floor(ymin / 5) * 5;
+  const X = (d) => L + (W - L - R) * d / 360, Y = (v) => T + (H - T - B) * (ymax - v) / (ymax - ymin);
+  g.font = "500 20px " + css("--f-mono"); g.fillStyle = css("--muted"); g.strokeStyle = css("--rule"); g.lineWidth = 1;
+  for (let v = ymin; v <= ymax + 1e-9; v += (ymax - ymin) > 40 ? 10 : 5) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - R, Y(v)); g.stroke(); g.textAlign = "right"; g.textBaseline = "middle"; g.fillText(v.toFixed(0), L - 8, Y(v)); }
+  for (let d = 0; d <= 360; d += 90) { g.textAlign = "center"; g.textBaseline = "top"; g.fillText(d + "\u00b0", X(d), H - B + 8); }
+  g.textAlign = "left"; g.textBaseline = "top"; g.fillText("N\u00b7m at the motor output shaft", L + 6, T + 2);
+  g.textAlign = "right"; g.textBaseline = "bottom"; g.fillText("motor angle from park", W - R, H - 2);
+  if (P.stall) { g.setLineDash([3, 5]); g.strokeStyle = css("--ink"); g.beginPath(); g.moveTo(L, Y(P.stall)); g.lineTo(W - R, Y(P.stall)); g.stroke(); g.setLineDash([]);
+    g.fillStyle = css("--ink"); g.textAlign = "left"; g.textBaseline = "bottom"; g.fillText("stall torque of the stock-size motor on high", L + 6, Y(P.stall) - 3); }
+  FCURVES.forEach((f) => { const k = cv[f[0]]; if (!k) return; g.strokeStyle = css(f[1]); g.lineWidth = f[0].startsWith("stiff") ? 2 : 3; g.setLineDash(f[3]); g.beginPath();
+    k.tau.forEach((v, i) => { if (i) g.lineTo(X(xs[i]), Y(v)); else g.moveTo(X(xs[i]), Y(v)); }); g.stroke(); g.setLineDash([]); });
+  const d = (phi * 180 / Math.PI) % 360; g.strokeStyle = css("--ink"); g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(d), T); g.lineTo(X(d), H - B); g.stroke();
+}
+function forceReadout(d) {
+  const P = DATA.physics && DATA.physics[d.id];
+  $("flegend").innerHTML = FCURVES.map((f) => '<span><i style="background:var(' + f[1] + ')"></i>' + f[2] + "</span>").join("") + '<span><i style="background:var(--ink);height:1px"></i>stall torque</span>';
+  if (!P) { $("fmetrics").innerHTML = "<dt>Force model</dt><dd>not run for this design</dd>"; return; }
+  const m = P.motor, f0 = (k, fld, dig) => (m[k] && !m[k].stalled ? m[k][fld].toFixed(dig === undefined ? 0 : dig) : "stalls");
+  const rows = [
+    ["Wipes per minute, stock-size motor on high (wet / dry)", f0("stock-class, high/wet", "cpm") + " / " + f0("stock-class, high/dry", "cpm")],
+    ["Same motor on low (wet / dry)", f0("stock-class, low/wet", "cpm") + " / " + f0("stock-class, low/dry", "cpm")],
+    ["Faster motor on high, wet (factory layout: 70)", f0("production-speed, high/wet", "cpm")],
+    ["Speed change within a wipe (stock motor, high, wet)", m["stock-class, high/wet"] && !m["stock-class, high/wet"].stalled ? "\u00b1" + (m["stock-class, high/wet"].speed_swing_pct / 2).toFixed(0) + "%" : "n/a"],
+    ["Peak torque through the gearbox (stock motor, high, wet / dry)", f0("stock-class, high/wet", "tau_peak", 1) + " / " + f0("stock-class, high/dry", "tau_peak", 1) + " N\u00b7m"],
+    ["Peak motor current (high, dry)", f0("stock-class, high/dry", "current_peak", 1) + " A"],
+    ["Largest joint force, running / blade frozen at stall", P.joint_run.toFixed(0) + " / " + P.joint_stall.toFixed(0) + " N"],
+    ["Arm pivot shaft torque, running", P.pivot.toFixed(1) + " N\u00b7m"],
+    ["Steel tubes for the rods", P.tubes],
+    ["Moving mass (blades, arms, links)", P.mass.toFixed(2) + " kg"],
+  ];
+  if (P.cam) rows.push(["Cam contact stress, running / frozen blade", P.cam.toFixed(0) + " / " + P.cam_stall.toFixed(0) + " MPa"]);
+  $("fmetrics").innerHTML = rows.map((x) => "<dt>" + x[0] + "</dt><dd>" + x[1] + "</dd>").join("");
 }
 function liveCov() { return swept >= TAU ? cyc.dlo : cyc.dlo * (0.5 - 0.5 * Math.cos(Math.min(1, swept / TAU) * Math.PI)); }
 
@@ -447,12 +507,14 @@ function select(i) {
     ["Fastest blade tip vs factory", (Math.max(r.max_tip_speed_mm_per_rad[0], r.max_tip_speed_mm_per_rad[1]) / DATA.stock_tip).toFixed(1) + "\u00d7"],
     ["Moving links / joints", (cur.links || "–") + " / " + (cur.joints || "–")],
     ["Build accuracy needed", tolTxt(cur)],
-    ["Torque to accelerate the blades at 45 / 70 cycles/min", dynTxt(cur, "45", "70")],
+
   ];
   $("dmetrics").innerHTML = rows.map((x) => "<dt>" + x[0] + "</dt><dd>" + x[1] + "</dd>").join("");
+  forceReadout(cur);
   if (!playing) draw();
 }
 function tolTxt(d) { return d.tol && d.tol.needs_mm ? "\u00b1" + d.tol.needs_mm + " mm" : (d.tol ? "tighter than \u00b10.05 mm" : "n/a"); }
+function cpmTxt(d) { const P = DATA.physics && DATA.physics[d.id]; if (!P) return "n/a"; const m = P.motor, f = (k) => (m[k] && !m[k].stalled ? m[k].cpm.toFixed(0) : "stall"); return f("stock-class, high/wet") + " / " + f("stock-class, high/dry"); }
 function dynTxt(d, a, b) { return d.dyn ? d.dyn[a].torque.toFixed(0) + (b ? " / " + d.dyn[b].torque.toFixed(0) : "") + " N\u00b7m" : "n/a"; }
 function zoneTxt(r) { return ["A", "B", "C"].map((k) => (Math.floor(1000 * r["zone_" + k]) / 10).toFixed(1).replace(/\.0$/, "")).join(" / "); }
 function zoneOk(r) { return r.zone_A >= 0.80 && r.zone_B >= 0.94 && r.zone_C >= 0.99; }
@@ -462,8 +524,8 @@ function build() {
   $("picks").innerHTML = DESIGNS.map((d, i) => '<button type="button" class="pick" data-i="' + i + '" aria-pressed="false"><span class="nm">' + d.name + '</span><span class="cv">' + pct(d.res.cov_dlo) + '</span><span class="sub">' + (d.tag || "") + "</span></button>").join("");
   $("picks").addEventListener("click", (e) => { const b = e.target.closest(".pick"); if (b) select(+b.dataset.i); });
   $("bars").innerHTML = DESIGNS.map((d) => '<div class="bar"><div class="lab"><span>' + d.name + '</span><span class="num">' + pct(d.res.cov_dlo) + '</span></div><div class="track"><div class="fill" style="width:' + (100 * d.res.cov_dlo).toFixed(1) + '%"></div><div class="fill g" style="width:' + (100 * d.res.cov_glass).toFixed(1) + '%"></div></div></div>').join("");
-  $("tbl").innerHTML = "<tr><th>Design</th><th>See-through area</th><th>Whole glass</th><th>Areas A / B / C</th><th>Clearance</th><th>Park margin</th><th>On glass</th><th>Min. transmission</th><th>Tip speed</th><th>Torque at 70/min</th><th>Build accuracy</th><th>Browser check</th></tr>" +
-    DESIGNS.map((d) => { const r = d.res, c = d._cyc || (d._cyc = fullCycle(compile(d.spec), 720)); return "<tr><td>" + d.name + "</td><td>" + pct(r.cov_dlo) + "</td><td>" + pct(r.cov_glass) + "</td><td>" + zoneTxt(r) + (zoneOk(r) ? "" : " ✗") + "</td><td>" + (r.min_clear_mm > 900 ? "n/a" : r.min_clear_mm.toFixed(0) + " mm") + "</td><td>" + (-r.park_viol_mm).toFixed(0) + " mm</td><td>" + (r.blade_out_mm <= 0.5 ? "yes" : "no") + "</td><td>" + r.min_trans_deg.toFixed(0) + "°</td><td>" + (Math.max(r.max_tip_speed_mm_per_rad[0], r.max_tip_speed_mm_per_rad[1]) / DATA.stock_tip).toFixed(1) + "\u00d7</td><td>" + dynTxt(d, "70") + "</td><td>" + (d.tol ? tolTxt(d) : "n/a") + "</td><td>" + pct(c.dlo) + "</td></tr>"; }).join("");
+  $("tbl").innerHTML = "<tr><th>Design</th><th>See-through area</th><th>Whole glass</th><th>Areas A / B / C</th><th>Clearance</th><th>Park margin</th><th>On glass</th><th>Min. transmission</th><th>Tip speed</th><th>Wipes/min, stock motor, high, wet / dry</th><th>Build accuracy</th><th>Browser check</th></tr>" +
+    DESIGNS.map((d) => { const r = d.res, c = d._cyc || (d._cyc = fullCycle(compile(d.spec), 720)); return "<tr><td>" + d.name + "</td><td>" + pct(r.cov_dlo) + "</td><td>" + pct(r.cov_glass) + "</td><td>" + zoneTxt(r) + (zoneOk(r) ? "" : " ✗") + "</td><td>" + (r.min_clear_mm > 900 ? "n/a" : r.min_clear_mm.toFixed(0) + " mm") + "</td><td>" + (-r.park_viol_mm).toFixed(0) + " mm</td><td>" + (r.blade_out_mm <= 0.5 ? "yes" : "no") + "</td><td>" + r.min_trans_deg.toFixed(0) + "°</td><td>" + (Math.max(r.max_tip_speed_mm_per_rad[0], r.max_tip_speed_mm_per_rad[1]) / DATA.stock_tip).toFixed(1) + "\u00d7</td><td>" + cpmTxt(d) + "</td><td>" + (d.tol ? tolTxt(d) : "n/a") + "</td><td>" + pct(c.dlo) + "</td></tr>"; }).join("");
   $("notes").innerHTML = DATA.notes.map((n) => "<div><h3>" + n.title + "</h3>" + n.html + "</div>").join("");
   const start = Math.max(0, DESIGNS.findIndex((d) => d.id === DATA.start)); select(start);
 }

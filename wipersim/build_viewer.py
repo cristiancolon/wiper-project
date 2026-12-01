@@ -47,7 +47,7 @@ def zone_outlines(ws):
     return out
 
 
-def build(order=None, lede="", notes=None, out="viewer/index.html", kpis=None, start=None):
+def build(order=None, lede="", notes=None, out="viewer/index.html", kpis=None, start=None, extra=None):
     ws = Windshield()
     designs = []
     files = sorted(glob.glob(os.path.join(ROOT, "results/designs/*.json")))
@@ -66,6 +66,7 @@ def build(order=None, lede="", notes=None, out="viewer/index.html", kpis=None, s
     data = {"windshield": ws.export(), "designs": designs, "lede": lede, "notes": notes or [],
             "kpis": kpis or [], "start": start or designs[0]["id"], "zones": zone_outlines(ws),
             "stock_tip": max(stock["res"]["max_tip_speed_mm_per_rad"])}
+    data.update(extra or {})
     tpl = open(os.path.join(ROOT, "viewer/template.html")).read()
     html = tpl.replace("__DATA__", json.dumps(data, separators=(",", ":")).replace("</", "<\\/"))
     with open(os.path.join(ROOT, out), "w") as f:

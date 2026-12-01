@@ -24,7 +24,7 @@ Every design is re-verified at fine resolution (2 mm grid, 1440 motor positions)
 |---|---|
 | `tolerance.py <ids>` | `results/tolerance.json`: Monte-Carlo build-accuracy check. The logs `tol_a.log`, `tol_b.log`, `tol_c.log`, `tol_cam_a.log` use the working names of the time: `tenbar` there is now `tenbar_max`, `tenbar_r` is `tenbar`, `tenbar_r2` is `tenbar_tol`, `camreal_a` is `cam`. |
 | `sensitivity.py` | `results/sensitivity.json`: coverage on perturbed glass models |
-| `dynamics.py <ids>` | `results/dynamics.json`: torque needed to accelerate the blades (assumed masses) |
+| `physics.py [ids]` | `results/physics.json`, `results/physics_<id>.png`, `results/physics_summary.png`: force model of every design (motor start-up and steady running, joint and link forces, frozen blade at stall, rod sizing, checks against published data). Logs: `physics.log`, `physics_cams.log`. It replaces an earlier constant-speed estimate (`dynamics.py`, removed). |
 | `cam_report.py <id>` | `results/cam_profile_<id>.json/.csv/.png`: cam dimensions, groove coordinates, drawing |
 | `build_site.py` | `viewer/index.html` |
 

@@ -13,6 +13,7 @@ sourced facts from inferences and lists what was searched for and not found.
 | `06_windshield_geometry_reconstruction.md` | How the windshield model dimensions were derived and checked |
 | `07_reddit_deep_dive.md` | Reddit only: archive-wide title search of 14 subreddits (2,156 thread titles), 134 threads read with full comment trees; verdict, thread notes by theme, what was and was not searchable |
 | `08_second_pass_prior_art.md` | Gaps left by files 02 and 03: older and non-US patents on a second blade hinged on the arm, links-only non-retracing wipers, NHTSA compliance-test coverage figures for named cars, eyellipse numbers, linkage theory for multi-lobed motions |
+| `09_forces_and_physical_parameters.md` | Measured friction of real blades on wet, dry and tacky glass versus speed and load; arm loads and blade speeds on five production cars; wiper motor ratings (Bosch CEP: 63:1, stall 23-30 N m); load torque at the motor; part masses; aerodynamic drag and lift; material allowables; a suggested parameter set for the force model |
 | `assets/` | 68 patent PDFs, 15 open-access papers, six NHTSA FMVSS 104 compliance-test reports and one NHTSA petition notice, the Honda parts diagram and service-manual pages, glass and linkage photos, blueprint previews, a Valeo catalogue, the Mercedes mono-wiper service sheet and the OCR text of IS 7827 (which reproduces the old SAE J903 procedure) |
 
 ## Findings that shaped the design
@@ -74,6 +75,17 @@ sourced facts from inferences and lists what was searched for and not found.
   of blade length and one spline tooth of arm angle in hand before blades
   touch or leave the glass; the clearance shrinks further with worn joints,
   blade friction and road speed.
+
+**Forces (file 09)**
+
+* Rubber on glass: wet 0.4-0.9 near standstill falling to 0.15-0.35 when sliding; dry 0.9-2.0; tacky (nearly dry)
+  1.25-2. Friction falls as the load per metre rises (Bódai 2012; Fang & Chen 2012; Liu 2025).
+* Arm forces measured on five production cars: 7.6-15.8 N per blade (12.7-24.3 N/m); blade-centre speeds
+  0.5-0.7 m/s slow and 0.9-1.2 m/s fast (Bódai 2012).
+* A typical passenger-car front wiper motor (Bosch CEP): 63:1 worm gear, 2 N m continuous, 23-30 N m stall,
+  about 35 / 56 rpm no-load at 12 V. Load torque on wet glass is below about 1 N m, 2-3 N m half-dried (ASMO
+  patent). The armature (0.275 kg) dominates the inertia seen at the crank.
+* Aerodynamic drag of a blade 12-20 N and lift 4-10 N at 144-160 km/h.
 
 **Rules used as constraints**
 

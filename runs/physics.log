@@ -1,0 +1,18 @@
+validation done 19s
+stock mass 1.61 kg | stock high wet 59/min 3.5 N m dry 50/min 7.8 N m | faster high wet 70/min 4.5 N m | joint max 424 N, stall 2109 N | 96s
+plain mass 2.02 kg | stock high wet 56/min 5.6 N m dry 44/min 11.8 N m | faster high wet 65/min 6.5 N m | joint max 805 N, stall 2160 N | 179s
+sixbar mass 1.78 kg | stock high wet 54/min 13.3 N m dry 45/min 11.4 N m | faster high wet 62/min 17.4 N m | joint max 1492 N, stall 2121 N | 263s
+tenbar_tol mass 2.31 kg | stock high wet 52/min 12.9 N m dry 42/min 14.6 N m | faster high wet 58/min 16.5 N m | joint max 1880 N, stall 2013 N | 363s
+tenbar mass 2.46 kg | stock high wet 51/min 12.8 N m dry 40/min 16.2 N m | faster high wet 56/min 13.6 N m | joint max 3138 N, stall 2439 N | 465s
+tenbar_max mass 3.51 kg | stock high wet 48/min 19.5 N m dry 37/min 16.9 N m | faster high wet 53/min 19.3 N m | joint max 11558 N, stall 3260 N | 570s
+Traceback (most recent call last):
+  File "/home/user/wiper-project/runs/physics.py", line 227, in <module>
+    res, model, seg = analyse(did, phys)
+                      ~~~~~~~^^^^^^^^^^^
+  File "/home/user/wiper-project/runs/physics.py", line 114, in analyse
+    for pt in pivot_torque(model, res):
+              ~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/home/user/wiper-project/runs/physics.py", line 65, in pivot_torque
+    j = [jj for jj, (p, bs) in enumerate(model.joints) if p == K][0]
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range

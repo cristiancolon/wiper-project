@@ -22,16 +22,16 @@ near the arm's tip. What folds it decides the coverage:
 
 The factory layout wipes about 73%.
 
-| Design | See-through area wiped | Whole glass | Legal areas A / B / C | Smallest gap between wipers | Fastest blade tip vs factory | Torque to accelerate the blades, 45 / 70 cycles/min | Moving links | Build accuracy needed |
+| Design | See-through area wiped | Whole glass | Legal areas A / B / C | Smallest gap between wipers | Fastest blade tip vs factory | Wipes per minute, stock-size motor on high, wet / dry | Moving links | Build accuracy needed |
 |---|---|---|---|---|---|---|---|---|
-| Factory-style tandem (estimated) | 72.9% | 58.7% | 91 / 95.2 / 99.5 | 12 mm | 1.0x | 3 / 7 N·m | 5 | ±0.5 mm |
-| Optimised plain arms | 79.8% | 67.8% | 91.7 / 97.3 / 99.9 | 13 mm | 1.0x | 5 / 11 N·m | 5 | ±0.5 mm |
-| Articulated six-bar | 83.4% | 72.5% | 90.4 / 92.5 / 99.6 | 13 mm | 1.1x | 10 / 24 N·m | 5 | ±0.5 mm |
-| Ten-bar, relaxed build | 88.1% | 75.4% | 95.6 / 98.6 / 100 | 12 mm | 2.5x | 19 / 47 N·m | 9 | ±0.25 mm |
-| **Articulated ten-bar** (best with pin joints only) | **91.5%** | 77.5% | 97.6 / 99.1 / 100 | 13 mm | 2.6x | 30 / 73 N·m | 9 | ±0.1 mm |
-| Ten-bar, maximum coverage | 92.0% | 77.0% | 98.6 / 99.8 / 100 | 11 mm | 2.6x | 40 / 97 N·m | 9 | ±0.05 mm |
-| Cam-driven fold, slower blade | 90.8% | 78.6% | 93.7 / 96.2 / 100 | 13 mm | 1.9x | 13 / 32 N·m | 8 + cam | ±0.1 mm |
-| **Cam-driven fold** (highest coverage) | **97.8%** | 83.6% | 98.5 / 99.5 / 100 | 14 mm | 3.0x | 26 / 62 N·m | 8 + cam | ±0.1 mm |
+| Factory-style tandem (estimated) | 72.9% | 58.7% | 91 / 95.2 / 99.5 | 12 mm | 1.0x | 59 / 50 | 5 | ±0.5 mm |
+| Optimised plain arms | 79.8% | 67.8% | 91.7 / 97.3 / 99.9 | 13 mm | 1.0x | 56 / 44 | 5 | ±0.5 mm |
+| Articulated six-bar | 83.4% | 72.5% | 90.4 / 92.5 / 99.6 | 13 mm | 1.1x | 54 / 45 | 5 | ±0.5 mm |
+| Ten-bar, relaxed build | 88.1% | 75.4% | 95.6 / 98.6 / 100 | 12 mm | 2.5x | 52 / 42 | 9 | ±0.25 mm |
+| **Articulated ten-bar** (best with pin joints only) | **91.5%** | 77.5% | 97.6 / 99.1 / 100 | 13 mm | 2.6x | 51 / 40 | 9 | ±0.1 mm |
+| Ten-bar, maximum coverage | 92.0% | 77.0% | 98.6 / 99.8 / 100 | 11 mm | 2.6x | 48 / 37 | 9 | ±0.05 mm |
+| Cam-driven fold, slower blade | 90.8% | 78.6% | 93.7 / 96.2 / 100 | 13 mm | 1.9x | 51 / 41 | 8 + cam | ±0.1 mm |
+| **Cam-driven fold** (highest coverage) | **97.8%** | 83.6% | 98.5 / 99.5 / 100 | 14 mm | 3.0x | 51 / 39 | 8 + cam | ±0.1 mm |
 
 How to read it:
 
@@ -43,9 +43,14 @@ How to read it:
 * Legal areas are the US FMVSS 104 vision areas; the rule asks for 80 / 94 /
   99% wiped. The six-bar falls short on area B (92.5%); every other row
   passes.
-* More coverage costs tighter dimensions and more drive torque. See
+* Wipes per minute come from a force model of every design driven by a
+  typical passenger-car wiper motor. The legal minimum on high is 45, tested
+  on wet glass. All designs reach it; the maximum-coverage ten-bar still fails
+  the rule that low and high be 15 apart.
+* More coverage costs tighter dimensions, slower wiping with the same motor,
+  and much larger forces in the arm and joints. See
   [Coverage against build accuracy](#coverage-against-build-accuracy) and
-  [Drive torque](#drive-torque).
+  [Forces and physics](#forces-and-physics).
 
 ![Cam-driven fold](results/cam.png)
 
@@ -92,6 +97,7 @@ Cam checks:
 | Groove centre-line seen from the shaft | one loop, radius single-valued | required |
 | Disc below the glass edge | 9 mm | 8 mm |
 | Roller arm to motor shaft | 169 mm | 25 mm |
+| Contact stress, roller on groove wall (12 mm wide roller, steel on steel) | 553 MPa running, 1.15 kN contact force | about 1.3-1.6 GPa for hardened steel; too high for plain aluminium |
 
 How it was designed: the blade motion fixes where the forearm lever must be
 at every motor angle; working back through the short link, bell crank and
@@ -186,36 +192,167 @@ motor angle. Levels looser than ±0.5 mm were not tested.)
   8 mm at ±0.5 mm) was also searched. The best found wiped 81%, less than the
   six-bar.
 
-## Drive torque
+## Forces and physics
 
-Folding the short blade several times per sweep means speeding it up and
-stopping it several times per sweep. The table gives the peak torque at the
-motor shaft needed for that alone, at constant motor speed.
+Every design was run through a force model (`wipersim/dynamics.py`,
+`wipersim/strength.py`, `runs/physics.py`). The parameters come from
+measurements on real wiper parts, collected with their sources in
+`research/09_forces_and_physical_parameters.md`.
 
-| Design | 20 cycles/min | 45 cycles/min | 70 cycles/min |
-|---|---|---|---|
-| Factory-style tandem | 0.6 N·m | 2.8 N·m | 6.8 N·m |
-| Optimised plain arms | 0.9 | 4.6 | 11.2 |
-| Articulated six-bar | 2.0 | 10.0 | 24.3 |
-| Ten-bar, relaxed build | 3.8 | 19.3 | 46.8 |
-| Articulated ten-bar | 6.0 | 30.2 | 73.2 |
-| Ten-bar, maximum coverage | 8.0 | 40.2 | 97.4 |
-| Cam-driven fold, slower blade | 2.6 | 13.2 | 31.9 |
-| Cam-driven fold | 5.1 | 25.8 | 62.4 |
+**What is modelled**
 
-* These are estimates from assumed masses: blades 0.385 kg per metre, arm
-  segments 0.6 kg/m, links carried on the arm 0.4 kg/m. Rubber friction, wind
-  load and the drive links below the cowl are left out. The torque grows with
-  the square of the wiping speed.
-* 45 cycles per minute is the legal minimum for the high speed; production
-  cars run about 70.
-* At 70 cycles per minute the ten-bar and the cam design need about ten times
-  the factory layout's peak. I did not find a torque rating for the Civic's
-  wiper motor, but this is very likely beyond it. These designs suit low
-  wiping speeds unless the drive is upsized or the parts are made lighter.
-* For the same coverage the cam is easier to drive than the linkage: the
-  slower-blade cam design matches the ten-bar's coverage at under half its
-  torque.
+* **Parts.** Every part is a rigid body with its own mass and inertia: blades
+  0.29 kg per metre (a 650 mm blade weighs about 0.19 kg), arms 0.55 kg/m plus
+  a 0.15 kg head, 15 g per joint, an 8 mm aluminium cam disc, and steel-tube
+  rods sized from the loads (below).
+* **Blade friction.** It is spread along each blade and acts against the
+  local sliding direction. The arm presses the long blade with 10 N and the
+  short one with 6.5 N. The friction coefficient depends on sliding speed:
+  * wet: 0.6 near standstill, falling to 0.25;
+  * dry: 1.43 near standstill, falling to 1.1;
+  * tacky (the worst case): 1.5.
+
+  The higher value near standstill also stands in for the rubber lip
+  flipping over at each reversal.
+* **Gravity and wind.** Gravity acts along the glass (26° from horizontal).
+  Airflow runs up the glass at highway speed: on the long blade, up to 15 N
+  of drag and 7 N of lift at 160 km/h.
+* **Joint friction** in every pin (friction coefficient 0.15, 5 mm radius).
+* **Motor.** A typical passenger-car front wiper motor: Bosch CEP class, 63:1
+  worm gear, stall 30 / 23 N·m and no-load about 35 / 56 rpm at 12 V (low /
+  high), run at 13.5 V. The armature's inertia is included. The worm gear
+  passes 50% of the power when the motor drives and 10% when the load drives
+  the motor.
+* **Faster motor.** The same motor geared 1.22 times faster, which gives the
+  factory-style layout production wiping speeds.
+
+For each design the motor is started from park and run until its speed
+settles, on low and high, on wet, dry and tacky glass, and at 110 km/h. Every
+joint and link force over the revolution then follows from the
+Newton-Euler equations of every part. Next the rods are sized as steel tubes,
+and the whole run is repeated with the sized rod masses.
+
+**How the model was checked** (`tests/test_dynamics.py`, 11 checks)
+
+* Motor torque is computed two independent ways: from the forces on every
+  part, and from the energy balance. They agree to within one part in 10^8
+  for every design, at constant and at varying speed.
+* Closed-form cases: a crank turning in gravity, a blade spinning about its
+  middle, and a motor running against a constant load (its straight
+  torque-speed line).
+* The drive-rod force of a four-bar matches, within 0.1%, the force found from
+  the power balance of the arm alone.
+* Ground reactions plus loads equal the rate of change of total momentum.
+* The time integration with the motor agrees, within 1%, with the force model
+  fed the same speed profile.
+* Results change by under 0.5% between 1440 and 2880 steps per revolution.
+* Joint friction adds exactly the power lost in the joints.
+* A frozen blade takes exactly the stall torque.
+
+**Factory-style layout against published measurements**
+
+| Quantity | Model | Published |
+|---|---|---|
+| Friction torque at the motor output, wet glass, low speed | 1.3 N·m average, 2.2 N·m peak | "below about 1 N·m" wet (ASMO/Denso patent CN101070062B) |
+| Same, half-dried glass | between the wet and dry rows | 2 to 3 N·m (same patent) |
+| Same, dry glass | 4.7 N·m average, 8.0 N·m peak | no published figure found |
+| Same, tacky glass, peak | 10.9 N·m | 9 to 13 N·m, estimated from measured friction (research/09) |
+| Low speed when the motor is geared to give 70 on high | 46 wipes per minute | production cars: 68 to 84 on high, 45 to 54 on low (NHTSA compliance reports) |
+| Average speed of the blade centre | 1.0 m/s at 38 /min, 1.5 m/s at 59 /min | 0.5 to 0.7 m/s slow, 0.9 to 1.2 m/s fast on five production cars (Bódai 2012) |
+
+The last row does not agree: the measured blade speeds are lower than the
+model's. Bódai does not give the wiping frequencies, so the two cannot be
+compared like for like.
+
+**Speeds and legal frequencies.** The legal frequency test is run on wet
+glass: at least 45 wipes per minute on high, and a lower speed at least 20
+and at least 15 below the high one.
+
+| Design | See-through area | Stock-size motor, high, wet | High, dry | Low, wet | Legal | Faster motor, high / low, wet |
+|---|---|---|---|---|---|---|
+| Factory-style tandem | 72.9% | 59 | 50 | 38 | yes | 70 / 46 |
+| Optimised plain arms | 79.8% | 56 | 44 | 37 | yes | 65 / 44 |
+| Articulated six-bar | 83.4% | 54 | 45 | 36 | yes | 62 / 43 |
+| Ten-bar, relaxed build | 88.1% | 52 | 42 | 36 | yes | 58 / 42 |
+| Articulated ten-bar | 91.5% | 51 | 40 | 35 | yes | 56 / 41 |
+| Ten-bar, maximum coverage | 92.0% | 48 | 37 | 34 | no: low and high only 13.9 apart | 53 / 40 (12.9 apart, fails) |
+| Cam-driven fold, slower blade | 90.8% | 51 | 41 | 35 | yes | 57 / 41 |
+| Cam-driven fold | 97.8% | 51 | 39 | 35 | yes | 57 / 41 |
+
+**Torque and current**
+
+| Design | Speed change within a wipe (high, wet) | Peak torque through the gearbox, stock motor, high, wet / dry | Same, faster motor, wet | If the speed were held at exactly 70 /min, wet | Peak current, high, dry |
+|---|---|---|---|---|---|
+| Factory-style tandem | ±7% | 3.5 / 7.8 N·m (0.14 / 0.30 of stall) | 4.5 N·m (0.21 of stall) | 5 N·m | 7.6 A |
+| Optimised plain arms | ±12% | 5.6 / 11.8 N·m (0.22 / 0.46) | 6.5 N·m (0.31) | 8 N·m | 11.5 A |
+| Articulated six-bar | ±18% | 13.3 / 11.4 N·m (0.51 / 0.44) | 17.4 N·m (0.83) | 17 N·m | 11.1 A |
+| Ten-bar, relaxed build | ±25% | 12.9 / 14.6 N·m (0.50 / 0.57) | 16.5 N·m (0.78) | 47 N·m | 13.0 A |
+| Articulated ten-bar | ±28% | 12.8 / 16.2 N·m (0.50 / 0.63) | 13.6 N·m (0.65) | 74 N·m | 15.3 A |
+| Ten-bar, maximum coverage | ±29% | 19.5 / 16.9 N·m (0.75 / 0.65) | 19.3 N·m (0.92) | 102 N·m | 15.5 A |
+| Cam-driven fold, slower blade | ±21% | 16.1 / 12.7 N·m (0.62 / 0.49) | 21.8 N·m (1.03) | 27 N·m | 12.3 A |
+| Cam-driven fold | ±28% | 18.5 / 15.7 N·m (0.71 / 0.61) | 23.6 N·m (1.12) | 61 N·m | 15.0 A |
+
+**Loads on the parts**
+
+| Design | Moving mass | Largest joint force, running | Largest joint force, blade frozen at stall | Arm pivot shaft torque | Rod tubes (steel) | Share of drive torque lost in the joints |
+|---|---|---|---|---|---|---|
+| Factory-style tandem | 1.61 kg | 424 N | 2109 N | 15 N·m | 8×1, 10×1 mm | 8% |
+| Optimised plain arms | 2.02 kg | 805 N | 2160 N | 31 N·m | 8×1, 12×1 mm | 10% |
+| Articulated six-bar | 1.78 kg | 1492 N | 2121 N | 67 N·m | 8×1, 10×1 mm | 10% |
+| Ten-bar, relaxed build | 2.31 kg | 1880 N | 2013 N | 72 N·m | 6×1, 8×1, 12×1 mm | 15% |
+| Articulated ten-bar | 2.46 kg | 3138 N | 2439 N | 101 N·m | 6×1, 10×1, 12×1 mm | 31% |
+| Ten-bar, maximum coverage | 3.51 kg | 11558 N | 3260 N | 333 N·m | 10×1, 16×1.5 mm | 37% |
+| Cam-driven fold, slower blade | 3.61 kg | 4229 N | 3368 N | 98 N·m | 6×1, 10×1, 14×1.5 mm | 23% |
+| Cam-driven fold | 6.25 kg | 2470 N | 2458 N | 55 N·m | 6×1, 10×1, 12×1 mm | 21% |
+
+Moving mass includes the cam disc (4 kg in the cam design). Rods are sized
+for a safety factor of 3 against buckling under running loads and 1.5 with a
+blade frozen at stall. The frozen-blade case holds one blade at mid-stroke
+while the motor delivers its stall torque. The EU rules test this: arms held
+at mid-cycle for 15 seconds.
+
+**What the physics changes**
+
+* **Every design can be driven by a stock-size motor** and meets the legal
+  frequencies on wet glass, except the maximum-coverage ten-bar. Its low and
+  high speeds come out under 15 apart.
+* **The articulated designs wipe more slowly with the same motor:** 51 to 54
+  per minute on high against 59 for the factory layout (wet), and 39 to 45
+  against 50 on dry glass. The speed also swings by up to ±28% within each
+  wipe.
+* **Holding the speed exactly constant would take far more torque.** The
+  earlier version of this report assumed it: 61 N·m for the cam design and
+  74 N·m for the ten-bar at 70 per minute. A real motor slows while the short
+  blade is being swung, and its spinning armature carries the load through.
+  So the gearbox actually sees 13 to 24 N·m peaks, half to all of the
+  motor's stall rating (the factory layout uses a third or less). With the
+  faster motor the cam design's peaks exceed the stall rating (1.12 times),
+  so its gearbox would need a higher rating than a factory one.
+* **The arm and its pivot shaft carry much more than a factory arm:** 55 N·m
+  in the cam design and 101 N·m in the ten-bar, against 15 N·m. Most of it is
+  the forearm's reaction at the hinge 0.87 m out. A 10 mm steel shaft carries
+  about 30 N·m, so the pivot shaft, the arm root and the post need to be
+  several times stronger than the factory parts.
+* **Joint forces are larger too:** up to 3.1 kN running in the ten-bar and
+  2.5 kN in the cam design, against 0.4 kN in the factory layout. With a
+  frozen blade every layout sees 2 to 3.4 kN.
+* **The maximum-coverage ten-bar is impractical.** It reaches 11.6 kN near a
+  relay's dead centre, on top of its ±0.05 mm build accuracy.
+* **Joint friction** takes 8% of the drive torque in the factory layout and
+  21 to 31% in the cam design and the ten-bar, because their joints carry
+  larger forces.
+* **The cam must be steel, or have a steel track.** Its groove sees up to
+  553 MPa contact stress. Hardened steel takes 1.3 to 1.6 GPa; plain
+  aluminium does not.
+* **Wind is not a problem.** No blade lifts off at 160 km/h with the nominal
+  arm forces: peak lift is 7 N against 10 N on the long blade, and 4.8 N
+  against 6.5 N on the short one.
+* **Between the two high-coverage designs, the cam design is gentler on its
+  arm:** about half the ten-bar's pivot torque and a smaller running joint
+  force. It pays for that with 4 kg of cam disc at the motor and a gearbox
+  loaded closer to its rating.
+
+![Torque and speed over one wipe, cam design](results/physics_cam.png)
 
 ## How it was done
 
@@ -236,6 +373,10 @@ motor shaft needed for that alone, at constant motor speed.
    rasterises the area each blade sweeps, and checks blade-to-blade and
    blade-to-arm clearance, blades staying on the glass, parking, transmission
    angles, the legal areas and tolerance sensitivity.
+5. **Force model** (`wipersim/dynamics.py`, `strength.py`, `runs/physics.py`):
+   inverse and forward dynamics of every design with a motor and worm gear,
+   joint and link forces, strength sizing; see
+   [Forces and physics](#forces-and-physics).
 4. **Search** (`wipersim/families.py`, `optimize.py`, `ideal.py`, `blend.py`,
    scripts in `runs/`): differential evolution and CMA-ES over several
    mechanism families.
@@ -293,7 +434,11 @@ What the search showed:
   NHTSA compliance reports list 0.60 to 0.68, 0.47 to 0.48 and 0.14 to 0.16 m2
   for compact sedans. Tick "legal areas" in the viewer to see them.
 * `results/tolerance.json`: the build-accuracy runs above.
-* `results/dynamics.json`: the drive-torque estimates above.
+* `python tests/test_dynamics.py` (11 checks): the force model, see
+  [Forces and physics](#forces-and-physics).
+* `results/physics.json`: every number in the force tables, with the
+  parameters used; `results/physics_<design>.png`: torque and speed over a
+  wipe.
 * `results/sensitivity.json`: changing the frit widths within their
   uncertainty, or removing the mirror patch, moves each coverage figure by at
   most 1.6 points (3 points for the factory row) and does not change the
@@ -326,16 +471,23 @@ What the search showed:
   about 5 degrees larger at each end than the static one. No allowance is
   made here; blades stop 12 to 14 mm inside the glass edge.
 * **Cam details.** The groove drives the roller both ways, so no return
-  spring is assumed. Contact stress, groove backlash, lubrication and wear
-  are not assessed. The follower pivot stands over the face of the disc, so
-  it has to be carried by a bracket that bridges the cam.
+  spring is assumed. The load switches from one groove wall to the other 10
+  times per revolution, so groove clearance, lubrication and wear matter;
+  they are not assessed. The follower pivot stands over the face of the disc,
+  so it has to be carried by a bracket that bridges the cam.
 * **Layering of the drive.** The crank, rod, follower and drag link are
   treated as lying in separate planes. Whether they clear each other below
   the cowl was not checked, for any design.
-* **Physics.** Blade pressure, wind lift, blade conformity to the 85 mm
-  cross-car bow, joint play and the blade lip flipping at each reversal are
-  not modelled. One post carries both blades on an 870 mm arm, so loads on
-  that post are higher than on a factory pivot.
+* **Physics.** The force model is planar. Not modelled: forces across the
+  glass (the arm spring, how the blade pressure spreads along the blade, its
+  angle to the glass), blade conformity to the 85 mm cross-car bow, play and
+  flexibility in joints and links (which would cap the very large forces near
+  a relay's dead centre), motor heating, gear tooth stresses, the drive links'
+  real 3-D layout below the cowl, and the blade's own speed through the air.
+  The rubber lip flipping over at each reversal is represented only by the
+  higher friction near standstill. Part masses, the Civic's arm forces and the
+  Civic's own motor are not measured; published values for similar parts are
+  used (research/09).
 * **Packaging.** Ignored as instructed.
 
 ## Prior art
@@ -366,10 +518,10 @@ wipersim/           windshield model, linkage solver, cam design, evaluator, opt
 runs/               scripts that produced the results (and their logs); see runs/README.md
 results/designs/    final verified designs (mechanism spec + metrics)
 results/*.png       coverage picture for each design; cam drawings
-results/*.json      tolerance, drive-torque and glass-dimension checks; cam dimensions
+results/*.json      tolerance, force-model and glass-dimension checks; cam dimensions
 results/*.csv       cam groove coordinates
 viewer/             interactive page (template + built index.html)
-tests/              rig self-checks
+tests/              rig and force-model self-checks
 ```
 
 To reproduce:
@@ -381,7 +533,8 @@ PYTHONPATH=. python runs/stock_legal.py nominal    # factory-style layout that p
 PYTHONPATH=. python runs/mirror_final.py cam       # re-verify a design at fine resolution
 PYTHONPATH=. python runs/cam_report.py cam         # cam dimensions, groove coordinates, drawing
 PYTHONPATH=. python runs/tolerance.py cam          # build-accuracy check
-PYTHONPATH=. python runs/dynamics.py cam           # drive-torque estimate
+PYTHONPATH=. python runs/physics.py               # forces, motor, strength for every design (about 15 min)
+PYTHONPATH=. python tests/test_dynamics.py         # force-model checks
 PYTHONPATH=. python runs/sensitivity.py            # glass-dimension sensitivity
 PYTHONPATH=. python runs/build_site.py             # rebuild viewer/index.html
 ```

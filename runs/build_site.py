@@ -23,7 +23,6 @@ rng = stock['range']['dlo']
 x = dict(zip(ten['names'], ten['x']))
 xc = dict(zip(cam['names'], cam['x'])); cm = cam['spec']['meta']['cam_metrics']
 ms = lambda tip, cpm: tip / 1000 * cpm * 2 * 3.14159265 / 60
-tq = lambda d, c: d['dyn'][c]['torque']
 notes = [
     {"title": "How the articulated layout works", "html":
         f"<p>One post {x['depth']:.0f} mm below the glass, about {abs(x['px']):.0f} mm to the driver's side of centre, carries a primary arm. "
@@ -49,14 +48,10 @@ notes = [
         "<li>A bell crank is needed because the forearm turns through about 120°. A single lever cannot be pushed that far by one link without the link "
         "nearly lining up with it at both ends.</li>"
         "<li>The slower-blade version uses the same chain with a cam about half the size.</li></ul>"},
-    {"title": "Coverage against build accuracy and drive torque", "html":
+    {"title": "Coverage against build accuracy", "html":
         "<p>Each design was rebuilt 120 times with random errors on every length, pivot position and angle (and, for the cam designs, on the cam profile, its keying and its bore), at four error levels.</p>"
         "<ul><li>Factory-style, plain arms and the six-bar keep the wipers apart and on the glass at ±0.5 mm.</li>"
-        f"<li>The relaxed ten-bar needs ±0.25 mm; the recommended ten-bar and both cam designs ±0.1 mm; the maximum-coverage ten-bar ±0.05 mm.</li>"
-        "<li>Folding the short blade several times per sweep also costs torque. Just to speed up and slow down the blades at 70 cycles per minute "
-        f"the motor shaft sees peaks of about {tq(stock, '70'):.0f} N·m in the factory layout, {tq(six, '70'):.0f} in the six-bar, {tq(ten, '70'):.0f} in the recommended ten-bar, "
-        f"{tq(cam, '70'):.0f} in the cam design and {tq(cams, '70'):.0f} in its slower-blade version (assumed part masses). "
-        "A stock wiper motor will not deliver the higher figures; those designs suit low wiping speeds unless the drive is upsized.</li></ul>"},
+        f"<li>The relaxed ten-bar needs ±0.25 mm; the recommended ten-bar and both cam designs ±0.1 mm; the maximum-coverage ten-bar ±0.05 mm.</li></ul>"},
     {"title": "What the numbers mean", "html":
         "<ul><li>See-through area is the glass inside the black frit band, 0.94 m² in the model. The whole glass is 1.25 m².</li>"
         "<li>Coverage counts every point a blade passes over during one motor revolution, out and return strokes together. "
@@ -77,5 +72,42 @@ notes = [
         "blades stop 12 to 14 mm inside the glass edge.</li>"
         "<li>Blade pressure, wind lift, blade conformity to the 85 mm cross-car bow, and whether the drive links below the cowl clear each other are not modelled.</li></ul>"},
 ]
-n = build(order=order, lede=lede, notes=notes, kpis=kpis, start='cam')
+# ---- force model results (runs/physics.py) for the forces panel ----
+import os
+from wipersim.strength import hertz_line
+physics = {}
+if os.path.exists('results/physics.json'):
+    PJ = json.load(open('results/physics.json'))
+    stall_hi = PJ['parameters']['motors']['stock-class, high']['stall_Nm']
+    for did, r in PJ.get('designs', {}).items():
+        tubes = sorted({(v['D_mm'], v['t_mm']) for v in r['links'].values()})
+        ttxt = ', '.join(f"{D:g}\u00d7{t:g}" for D, t in tubes) + ' mm' if tubes else 'none'
+        e = {'curves': r['curves'], 'stall': stall_hi, 'mass': r['moving_mass_kg'], 'pivot': r['pivot_torque_peak_Nm'],
+             'joint_run': max(r['joints_peak_N'].values()), 'joint_stall': max(r['blocked']['joints_peak_N'].values()), 'tubes': ttxt,
+             'motor': {k: ({'stalled': True} if v.get('stalled') else {f: round(v[f], 2) for f in ('cpm', 'tau_peak', 'current_peak', 'speed_swing_pct')})
+                       for k, v in r['motor'].items()}}
+        if r.get('cam'):
+            e['cam'] = r['cam']['peak_MPa']
+            rr = D_cam = 0.013
+            wall = r['cam']['pitch_curvature_min_mm'] / 1000 - rr
+            e['cam_stall'] = hertz_line(r['blocked'].get('cam_force_N', 0.0), rr, wall, r['cam']['roller_width_mm'] / 1000) / 1e6
+        physics[did] = e
+    m = PJ['designs']
+    hw, hd = 'stock-class, high/wet', 'stock-class, high/dry'
+    f = lambda d, k: ('stalls' if m[d]['motor'][k].get('stalled') else f"{m[d]['motor'][k]['cpm']:.0f}")
+    notes.insert(2, {"title": "Forces, motor and strength", "html":
+        "<p>Every design was run through a force model: the inertia of every part, blade friction measured on real blades (wet, dry and tacky glass), "
+        "gravity along the glass, airflow at highway speed and joint friction, driven by a typical passenger-car wiper motor through its worm gear. "
+        "The model is checked against closed-form cases and against an independent energy balance, and the factory-style layout against published torques and speeds.</p>"
+        "<ul>"
+        f"<li>With the same stock-size motor on high, wet glass: factory-style {f('stock', hw)}, six-bar {f('sixbar', hw)}, ten-bar {f('tenbar', hw)}, cam {f('cam', hw)} wipes per minute "
+        f"(legal minimum 45). On dry glass: {f('stock', hd)}, {f('sixbar', hd)}, {f('tenbar', hd)} and {f('cam', hd)}.</li>"
+        "<li>The motor slows down while the short blade is being swung and catches up afterwards, so the speed swings by up to \u00b128% within each wipe. "
+        "Holding the speed exactly constant would need two to five times the torque in the articulated designs, which no real wiper motor delivers.</li>"
+        "<li>The ten-bar and cam designs push torque peaks through the gearbox of half to all of the motor's stall rating, and their arm pivot shafts carry "
+        f"{m['cam']['pivot_torque_peak_Nm']:.0f} to {m['tenbar']['pivot_torque_peak_Nm']:.0f} N\u00b7m against {m['stock']['pivot_torque_peak_Nm']:.0f} N\u00b7m in the factory layout. "
+        "Their gearbox, joints and arm would need to be rated higher than a factory system's.</li>"
+        "<li>The maximum-coverage ten-bar fails the legal rule that low and high speeds be 15 wipes per minute apart, and sees joint forces over 11 kN.</li>"
+        "</ul>"})
+n = build(order=order, lede=lede, notes=notes, kpis=kpis, start='cam', extra={'physics': physics})
 print('viewer bytes', n)
