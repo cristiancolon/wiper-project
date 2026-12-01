@@ -406,6 +406,37 @@ What the search showed:
 * Two independent four-bar-arm wipers gave nothing valid above the plain arms
   in the runs made.
 
+## Other layout considered: upright blades sliding sideways
+
+Two blades standing upright, parked one at each side edge and sliding
+sideways toward the middle (`runs/sliding_blades.py`). The motion is taken as
+ideal, so these are upper bounds; nothing about how a linkage would produce
+it is modelled.
+
+* **Both blades slide to the middle at the same time: at most 71.2%**, below
+  the factory layout. The blades are shorter than the windshield is tall (650
+  and 450 mm against about 800 mm of see-through glass), so strips stay dry
+  above and below them. They also cannot both reach the centreline without
+  touching.
+* **The blades cross one at a time** (one travels right across while the
+  other waits at its edge): **up to 97.5%**. The 650 mm blade wipes the upper
+  band and the 450 mm blade the lower one. But each blade has to travel about
+  1.3 m in a straight line and then wait half a cycle, which needs rails or a
+  very large straight-line linkage plus a dwell mechanism. And the whole blade
+  moves at 4 to 6 m/s at legal wiping speeds, several times the factory
+  blade's speed at its centre.
+* **The glass curves across the car.** A blade kept parallel to itself while
+  it slides sits up to 12 degrees off the glass normal at the edges. That is
+  beyond the roughly 10 degrees at which blades are reported to start
+  chattering and jumping, so the carrier would also have to twist the blade
+  as it moves.
+* **Parking at the side edges** (`runs/pillar_park_view.py`): from the
+  driver's eye, a 25 mm tall blade parked along the driver-side pillar stays
+  hidden behind the black band. On the passenger side it shows 35 mm over
+  clear glass (63 mm for a 40 mm blade), partly inside legal areas A and B.
+
+![Sliding blades](results/sliding_blades.png)
+
 ## How the constraints were read
 
 | Constraint | Rule used |
@@ -459,6 +490,15 @@ What the search showed:
 * **Glass size.** The 1544 x 1097 x 130 mm envelope supplied with the brief
   is a parts-catalogue shipping figure, so the NAGS size was used instead.
   The model fits inside that envelope.
+* **"Parked out of view" is checked on the flat development of the glass.**
+  A blade stands 25 to 40 mm off the glass. Seen from the driver's eye across
+  the steeply raked bottom of the windshield, a blade parked in the lower
+  black band rises 62 to 97 mm above the band, about 4 to 6 degrees below eye
+  level and inside legal area A (`runs/pillar_park_view.py`). This applies to
+  every design here, the factory-style one included. On the real car the
+  back edge of the hood hides much of this (the Civic's blades park partly
+  below it), and the model has no hood. A 3-D check against the hood line
+  would settle it.
 * **Lower black band.** Taken as 105 mm tall from the drawing. Stacked
   parking uses about 102 mm of it. If the real band were 90 mm, the upper
   edge of the higher parked blade would show about 12 mm into the see-through

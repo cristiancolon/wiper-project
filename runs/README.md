@@ -40,3 +40,10 @@ Every design is re-verified at fine resolution (2 mm grid, 1440 motor positions)
 | `scale_stage.py`, `tenbar*_scaled_*` | enlarging the relay stages without changing the motion | sensitivity down by up to about a third, but the larger relay links then show at park or cross the pillars |
 | `tenbar_b*` | more two-relay candidates | at most 90.4% |
 | `camreal_chain*`, `camreal_seed_*`, `camreal_a.log` | cam chain with a single lever on the forearm (no bell crank) | the lever's transmission angle falls to 29 degrees for the unchanged motion; re-tuned in the rig it reached 93.5% |
+
+## Other checks
+
+| Script | Output |
+|---|---|
+| `sliding_blades.py` | `results/sliding_blades.json`, `.png`: upper bound for upright blades parked at the side edges and sliding sideways (together, or one at a time) |
+| `pillar_park_view.py` | `results/pillar_park_view.json`, log `pillar_park_view.log`: how far a parked blade shows over clear glass from the driver's eye, at the side edges and in the lower band; which legal areas those strips fall in; how much the glass normal turns across the width |

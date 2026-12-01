@@ -1,0 +1,32 @@
+{
+ "together": {
+  "cov": 0.7116862486985287,
+  "driver": {
+   "tilt_deg": 6.0,
+   "centre_height_mm": 500.0,
+   "park_x": -648.0,
+   "inner_x": 115.0
+  },
+  "passenger": {
+   "tilt_deg": -3.0,
+   "centre_height_mm": 500.0,
+   "park_x": 648.0,
+   "inner_x": 185.0
+  }
+ },
+ "in turn": {
+  "cov": 0.9745593929920342,
+  "driver": {
+   "tilt_deg": 9.0,
+   "centre_height_mm": 650.0,
+   "park_x": -640.0,
+   "inner_x": 618.0
+  },
+  "passenger": {
+   "tilt_deg": 9.0,
+   "centre_height_mm": 350.0,
+   "park_x": 618.0,
+   "inner_x": -640.0
+  }
+ }
+}
