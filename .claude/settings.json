@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__Firecrawl",
+      "mcp__Firecrawl__*",
+      "WebSearch",
+      "WebFetch"
+    ]
+  }
+}
