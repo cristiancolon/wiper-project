@@ -421,3 +421,58 @@ class SimpleArmsReal(Family):
         m = tandem_simple(p, name)
         m.spec["meta"].update({"family": "SimpleArmsReal", "x": [float(v) for v in x], "links": 5, "joints": 7})
         return m
+
+
+class SixBarRodAnchor(Family):
+    """Six-bar variant: the drag link is anchored on a point Q of the *drive rod*.
+
+    Same five moving links and seven pin joints as SixBarArticulated, but Q rides on
+    the coupler of the primary crank-rocker (a triangular drive rod) instead of on the
+    crank.  A coupler point traces a richer curve than a crank pin, so the fold angle
+    gains higher harmonics at no cost in parts.
+
+    x = [px, depth, mx, mdepth, R_D, th_park, swing, tilt_D, lever, hx, hy,
+         s, c, fx, fy, bang, qx, qy]      (qx, qy in the rod frame: origin crank pin, x to lever joint)
+    """
+
+    names = ["px", "depth", "mx", "mdepth", "R_D", "th_park", "swing", "tilt_D", "lever",
+             "hx", "hy", "s", "c", "fx", "fy", "bang", "qx", "qy"]
+
+    def __init__(self, sign=1, max_swing=150.0):
+        self.sign = sign
+        self.lo = np.array([-200, 15, -700, 15, 330, 0, 60, -12, 40, 450, -110,
+                            40, 150, -650, -650, -180, -900, -900], float)
+        self.hi = np.array([200, 200, 700, 500, 470, 50, max_swing, 12, 160, 900, 110,
+                            600, 1700, 650, 650, 180, 900, 900], float)
+
+    def build(self, x, name="six-bar, rod-anchored fold"):
+        from .designs import add_rocker_drive
+        (px, depth, mx, mdepth, R_D, th_park, swing, tilt_D, lever, hx, hy,
+         s, c, fx, fy, bang, qx, qy) = [float(v) for v in x]
+        m = Mechanism(name)
+        G = m.ground("G", *pivot_xy(px, depth))
+        M = m.ground("M", *pivot_xy(mx, mdepth))
+        K, pin, info = add_rocker_drive(m, "1", "M", G, th_park, th_park + swing, lever, None)
+        off = info["lever_off"]
+        blen = BLEN["D"]
+        b = math.radians(tilt_D)
+        T = m.rigid("TD", G, K, *_rot(R_D, 0.0, -off))
+        A = m.rigid("AD", G, K, *_rot(R_D - 0.5 * blen * math.cos(b), -0.5 * blen * math.sin(b), -off))
+        B = m.rigid("BD", G, K, *_rot(R_D + 0.5 * blen * math.cos(b), 0.5 * blen * math.sin(b), -off))
+        H = m.rigid("H", G, K, *_rot(hx, hy, -off))
+        Q = m.rigid("Q", pin, K, qx, qy)
+        S = m.dyad("S", H, Q, s, c, self.sign)
+        blenp = BLEN["P"]
+        bb = math.radians(bang)
+        TP = m.rigid("TP", H, S, fx, fy)
+        AP = m.rigid("AP", H, S, fx - 0.5 * blenp * math.cos(bb), fy - 0.5 * blenp * math.sin(bb))
+        BP = m.rigid("BP", H, S, fx + 0.5 * blenp * math.cos(bb), fy + 0.5 * blenp * math.sin(bb))
+        Hs = m.rigid("Hs", H, TP, 40.0, 0.0)
+        m.wiper("driver", (A, B), [(G, T), (T, H)], color=COL["D"], blade_len=blen, assembly=0)
+        m.wiper("passenger", (AP, BP), [(Hs, TP)], color=COL["P"], blade_len=blenp, assembly=0,
+                stack=[(H, S), (S, TP), (Q, S)])
+        m.drive((pin, Q), (K, Q))
+        m.set_park(0.0)
+        m.spec["meta"].update({"family": "SixBarRodAnchor", "x": [float(v) for v in x],
+                               "drive": info, "links": 5, "joints": 7})
+        return m

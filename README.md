@@ -99,10 +99,17 @@ What the search showed:
   and 5 harmonics.
 * A drag link from a second crank pin reproduces the 1- to 3-harmonic fold
   motions to within 0.1 to 2.4 degrees, which gives the 83.4% six-bar.
-* An eight-bar version (drag link anchored on a coupler point) was tried to
-  follow the 5-harmonic motion. It only matched it with impractical
-  proportions and gave no gain over the six-bar under the 30 degree
-  transmission-angle rule.
+* Three all-link fold drives were tried to follow the 5-harmonic motion:
+  an eight-bar with the drag link anchored on a coupler point, a six-bar with
+  the anchor on the drive rod, and an eight-bar with a relay lever on the arm.
+  The coupler-point version tracks the motion to 1.4 degrees only with
+  impractical proportions (a 60 mm coupler carrying a 940 mm boom); with
+  sensible proportions and the 30 degree transmission-angle rule none of them
+  beat the six-bar.
+* In principle the 98% motion can be produced with pin joints alone (Kempe's
+  universality theorem), but a five-harmonic function generator built that
+  way needs frequency-multiplying sub-linkages and dozens of links. A cam is
+  the practical device, which is why the cam versions are listed separately.
 * Two independent four-bar-arm wipers gave nothing valid above the plain arms
   in the runs made.
 
