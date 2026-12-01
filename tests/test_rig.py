@@ -131,6 +131,53 @@ def test_tolerance_sensitivity_of_a_plain_arm():
     assert rss < full < 12.0
 
 
+def test_cam_pressure_angle_of_an_eccentric_disc():
+    # a round disc mounted off-centre with a roller rocker is a four-bar in disguise (crank = the
+    # eccentricity, coupler = disc radius + roller radius), so the pressure angle must equal
+    # 90 deg minus that four-bar's transmission angle
+    from wipersim import cam as C
+    n = 720
+    phis = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    M = np.array([0.0, 0.0]); P = np.array([150.0, 20.0]); ecc, L, rho = 25.0, 120.0, 90.0
+    Cc = ecc * C._u(phis)
+    d = P - Cc; D = np.hypot(d[:, 0], d[:, 1])
+    ca = (L * L + D * D - rho * rho) / (2 * L * D); sa = np.sqrt(1 - ca ** 2)
+    e = d / D[:, None]
+    R = Cc + L * (ca[:, None] * e + sa[:, None] * C._perp(e))
+    psi = np.unwrap(np.arctan2(R[:, 1] - P[1], R[:, 0] - P[0]))
+    q, R2 = C.pitch_curve(M, P, rho, 0.0, psi, phis, 1.0)
+    cm = C.cam_metrics(q, R2, P, phis, 1.0)
+    u, v = Cc - R, P - R
+    mu = np.arccos((u * v).sum(1) / (np.hypot(*u.T) * np.hypot(*v.T)))
+    assert np.abs(cm["alpha"] - np.abs(np.pi / 2 - mu)).max() < 1e-6
+    assert abs(cm["rho"].mean() - L) < 1e-6 and cm["star"]          # the pitch curve is a circle of radius L
+
+
+def test_cut_cam_returns_the_design_motion_and_reacts_to_errors():
+    # the as-built follower solve must give back the design motion when nothing is off, and must move
+    # by about (profile error) / (roller arm x cos pressure angle) when the groove is cut oversize
+    import json
+    from wipersim import cam as C
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    d = json.load(open(os.path.join(here, "results", "designs", "cam.json")))
+    fam = getattr(families, d["family"])(**d["kw"])
+    x = np.array(d["x"], float)
+    des = fam.design(x, n=720)
+    prof = C.CamProfile(des["q"], des["dir"])
+    rho_i, delta = x[-2], math.radians(x[-1])
+    psi, err = prof.follower(des["phis"], des["psi"], des["M"], des["Pf"], rho_i, delta)
+    assert err < 1e-6 and np.abs(psi - des["psi"]).max() < 1e-6
+    psi2, err2 = prof.follower(des["phis"], des["psi"], des["M"], des["Pf"], rho_i, delta, offset=0.1)
+    cm = C.cam_metrics(des["q"], des["R"], des["Pf"], des["phis"], des["dir"])
+    expect = 0.1 / (rho_i * np.cos(cm["alpha"]))
+    assert err2 < 1e-6 and np.abs(np.abs(psi2 - des["psi"]) - expect).max() < 0.05 * expect.max()
+    # and the mechanism built from the uncut design equals the as-built mechanism with zero errors
+    ev = Evaluator(WS, h=6.0, cfg=EvalConfig(n_steps=240))
+    names, kinds = fam.tol_spec()
+    r0 = ev.evaluate(fam.build(x)); r1 = ev.evaluate(fam.build_asbuilt(x, np.r_[x, np.zeros(len(names) - len(x))]))
+    assert abs(r0["cov_dlo"] - r1["cov_dlo"]) < 2e-3 and abs(r0["min_clear_mm"] - r1["min_clear_mm"]) < 0.3
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

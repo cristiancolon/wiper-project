@@ -1,0 +1,9 @@
+camreal_a t 0.5 pass False cov [95.9, 97.7, 98.2] gap min -20.0 inside edge min -33.1 park min -31.0 trans min 32.3
+camreal_a t 0.25 pass False cov [97.2, 97.8, 98.1] gap min -15.6 inside edge min -9.4 park min -12.9 trans min 32.4
+camreal_a t 0.1 pass True cov [97.6, 97.8, 97.9] gap min 2.4 inside edge min 4.7 park min -3.0 trans min 32.4
+camreal_a t 0.05 pass True cov [97.7, 97.8, 97.9] gap min 8.2 inside edge min 9.4 park min 0.1 trans min 32.4
+camreal_a precise cam unit, rest t 0.5 pass False gap min -20.0 inside edge min -11.9 park min -16.6
+camreal_a precise cam unit, rest t 0.25 pass False gap min -4.0 inside edge min 0.6 park min -5.7
+camreal_a precise cam unit, rest t 0.1 pass True gap min 6.0 inside edge min 7.7 park min -0.8
+camreal_a precise cam unit, rest t 0.05 pass True gap min 8.1 inside edge min 8.3 park min -0.3
+camreal_a rss at 0.5 mm: 37.0 mm; build accuracy needed: +/- 0.1 mm

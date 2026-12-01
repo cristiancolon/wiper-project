@@ -1,0 +1,13 @@
+gen 25 cost 9.4893
+gen 50 cost 6.6875
+gen 75 cost 5.4462
+gen 100 cost 4.9202
+gen 125 cost 4.5793
+gen 150 cost 4.2698
+gen 175 cost 3.9730
+gen 200 cost 3.6579
+gen 225 cost 3.5286
+gen 250 cost 3.5281
+final cost 3.5125 {'fpx': -358.3, 'fdepth': 132.2, 'rho_o': 276.3, 'c': 946.7, 's_in': 40.2, 'kappa': 92.2, 'd': 75.3, 'nu': 83.2, 'a': 193.1, 'b': 119.7, 's': 147.0, 'zeta': 94.5, 'rho_i': 69.9, 'delta': 143.4}
+{'pressure_angle_max_deg': 22.5, 'curvature_radius_min_mm': 111.5, 'pitch_radius_min_mm': 170.4, 'pitch_radius_max_mm': 203.4, 'follower_swing_deg': 27.4, 'relay_swing_deg': 176.3, 'mu_forearm_lever_min_deg': 46.9, 'mu_relay_output_min_deg': 40.4, 'mu_relay_input_min_deg': 40.9, 'mu_follower_min_deg': 47.7, 'fold_per_follower_max': 15.1, 'fold_per_relay_max': 1.5, 'roller_arm_to_shaft_min_mm': 170.4, 'tip_error_proxy_mm': 99.0, 'roller_radius_mm': 13.0, 'follower_series_fit_rms_deg': 0.0}
+rig: link_out 5.7 park -0.2 clear 12.9 trans 32.4

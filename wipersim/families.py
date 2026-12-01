@@ -616,3 +616,427 @@ class TenBarDoubleRelay(Family):
         m.spec["meta"].update({"family": "TenBarDoubleRelay", "x": [float(v) for v in x],
                                "drive": info, "links": 9, "joints": 13})
         return m
+
+
+class CamFollowerArticulated(Family):
+    """The articulated arm with the fold driven by a real cam, follower and drag link.
+
+    motor shaft M: crank pin for the sweep (as before) + a groove cam turning with it
+    follower: rocker pivoted on the body at Pf; roller arm rho_i into the cam groove,
+              output arm rho_o to joint F
+    drag link F-S (length c) to a lever H-S (length s) fixed to the forearm
+
+    The cam is designed backwards (wipersim/cam.py): the fold wanted is the H-harmonic series
+    in x, the drag link turns it into a follower angle, and the roller centre seen from the
+    turning cam is the pitch curve.  The follower angle is stored as an NF-harmonic series,
+    so the blade motion checked by the rig is the motion of this cam, not of the ideal fold.
+
+    x = [px, depth, mx, mdepth, R_D, th_park, swing, tilt_D, lever, hx, hy, cP, eps,
+         b0, a1, c1, ..., aH, cH,  fpx, fdepth, rho_o, c, s, zeta, rho_i, delta]
+    """
+
+    CHAIN = ["fpx", "fdepth", "rho_o", "c", "s", "zeta", "rho_i", "delta"]
+
+    def __init__(self, H=5, sigma=1, roller_r=13.0, nf=32, n=360, alpha_lim=30.0, mu_lim=32.0,
+                 w_sens=0.0, sens_allow=12.0, max_swing=150.0):
+        self.H, self.sigma, self.roller_r, self.nf, self.n = H, sigma, roller_r, nf, n
+        self.alpha_lim, self.mu_lim, self.w_sens, self.sens_allow = alpha_lim, mu_lim, w_sens, sens_allow
+        self._ideal = CamArticulated(H=H, max_swing=max_swing)
+        self.nb = len(self._ideal.names)
+        self.names = list(self._ideal.names) + self.CHAIN
+        self.lo = np.concatenate([self._ideal.lo, [-650, 15, 40, 300, 35, -180, 25, -180]]).astype(float)
+        self.hi = np.concatenate([self._ideal.hi, [450, 500, 320, 1300, 170, 180, 170, 180]]).astype(float)
+
+    # ---- design of the cam from the wanted fold -------------------------------------------------
+    def design(self, x, n=None):
+        from . import cam as C
+        from .linkage import compile_spec, solve_points
+        n = n or self.n
+        x = np.asarray(x, float)
+        base = x[:self.nb]
+        fpx, fdepth, rho_o, c, s, zeta, rho_i, delta = [float(v) for v in x[self.nb:]]
+        key = (n, base.tobytes())
+        if getattr(self, "_kin_key", None) != key:           # the arm motion depends on the base part only
+            mi = self._ideal.build(base)
+            comp = compile_spec(mi.spec)
+            phis = np.linspace(0, 2 * np.pi, n, endpoint=False)
+            pts, ok, deficit, trans = solve_points(comp.ops, comp.par, phis, comp.aux)
+            nm = {k: i for i, k in enumerate(comp.names)}
+            G, M, Hh, TP = [pts[:, nm[k]] for k in ("G", "M", "H", "TP")]
+            thf = np.unwrap(np.arctan2(TP[:, 1] - Hh[:, 1], TP[:, 0] - Hh[:, 0]))
+            self._kin = (mi, phis, ok, G, M, Hh, thf)
+            self._kin_key = key
+        mi, phis, ok, G, M, Hh, thf = self._kin
+        Pf = np.array(pivot_xy(fpx, fdepth))
+        pin = [k for k, d in mi.spec["points"].items() if d["type"] == "crank"][0]
+        direction = float(mi.spec["points"][pin].get("dir", 1.0))
+        inv = C.chain_inverse(Hh, thf, Pf, rho_o, c, s, math.radians(zeta), float(self.sigma))
+        out = {"phis": phis, "ideal": mi, "ok": bool(ok.all() and inv["ok"].all()), "Pf": Pf, "M": M[0], "G": G[0],
+               "dir": direction, "phase_deg": float(mi.spec["points"][pin]["phase_deg"]), "pin": pin,
+               "deficit": float(inv["deficit"].max())}
+        if not out["ok"]:
+            return out
+        cf, rms = C.fit_series_deg(inv["psi"], self.nf)
+        psi = C.series_deg(cf, phis)
+        q, R = C.pitch_curve(M[0], Pf, rho_i, math.radians(delta), psi, phis, direction)
+        cm = C.cam_metrics(q, R, Pf, phis, direction)
+        musS = np.minimum(inv["mu_S"], np.pi - inv["mu_S"]); musF = np.minimum(inv["mu_F"], np.pi - inv["mu_F"])
+        # how far the short blade's tip moves for +/-0.5 mm and +/-0.2 deg errors in this chain (proxy)
+        gain = rho_o * np.sin(inv["mu_F"]) / np.maximum(s * np.sin(inv["mu_S"]), 1e-6)
+        t, ta = 0.5, math.radians(0.2)
+        rate = np.abs(C.ddphi(thf))
+        e2 = (3 * (gain * t / (rho_i * np.cos(cm["alpha"]))) ** 2 + 3 * (t / (s * np.sin(inv["mu_S"]))) ** 2
+              + (gain * t / (rho_o * np.tan(np.maximum(musF, 1e-3)))) ** 2 + (t / (s * np.tan(np.maximum(musS, 1e-3)))) ** 2
+              + ta ** 2 * (1 + gain ** 2) + (rate * ta) ** 2)
+        sens = float(((x[11] + 225.0) * np.sqrt(e2)).max())
+        # the roller arm rides over the cam face; it must stay clear of the motor shaft
+        a = R - Pf
+        tt = np.clip(((M[0] - Pf) * a).sum(1) / (a * a).sum(1), 0, 1)
+        shaft = float(np.hypot(*(Pf + tt[:, None] * a - M[0]).T).min())
+        cross = (inv["F"][:, 0] - Hh[:, 0]) * (inv["S"][:, 1] - Hh[:, 1]) - (inv["F"][:, 1] - Hh[:, 1]) * (inv["S"][:, 0] - Hh[:, 0])
+        out.update({"psi_coeffs": cf, "fit_rms_deg": math.degrees(rms), "psi": psi, "q": q, "R": R, "inv": inv,
+                    "sign": 1 if cross.mean() > 0 else -1, "sign_ok": bool(np.all(cross > 0) or np.all(cross < 0)),
+                    "metrics": {
+                        "pressure_angle_max_deg": float(np.degrees(cm["alpha"].max())),
+                        "curvature_radius_min_mm": float(cm["rho"].min()),
+                        "pitch_radius_min_mm": float(cm["r"].min()), "pitch_radius_max_mm": float(cm["r"].max()),
+                        "star_shaped": bool(cm["star"]),
+                        "follower_swing_deg": float(np.degrees(psi.max() - psi.min())),
+                        "mu_forearm_lever_min_deg": float(np.degrees(musS.min())),
+                        "mu_follower_min_deg": float(np.degrees(musF.min())),
+                        "fold_per_follower_max": float(gain.max()),
+                        "roller_arm_to_shaft_min_mm": shaft, "tip_error_proxy_mm": sens,
+                        "roller_radius_mm": self.roller_r, "follower_series_fit_rms_deg": math.degrees(rms)}})
+        return out
+
+    def _penalty(self, des, mdepth):
+        if not des["ok"]:
+            return 3.0 + 0.01 * des["deficit"]
+        k = des["metrics"]; rr = self.roller_r
+        p = 0.01 * max(0.0, k["pressure_angle_max_deg"] - self.alpha_lim)
+        p += 0.01 * max(0.0, self.mu_lim - k["mu_follower_min_deg"])
+        p += 0.004 * max(0.0, 2.0 * rr - k["curvature_radius_min_mm"])
+        p += 0.0 if k["star_shaped"] and des["sign_ok"] else 0.5
+        p += 0.004 * max(0.0, 25.0 + rr - k["pitch_radius_min_mm"])                       # room for the hub
+        # the cam disc (pitch radius + roller + 10 mm rim) must stay 8 mm below the bottom edge of the glass
+        gap = math.hypot(des["M"][0], des["M"][1] - _COWL["cy"]) - _COWL["R"] - (k["pitch_radius_max_mm"] + rr + 10.0)
+        k["disc_below_glass_mm"] = float(gap)
+        p += 0.004 * max(0.0, 8.0 - gap)
+        p += 0.004 * max(0.0, 25.0 - k["roller_arm_to_shaft_min_mm"])
+        p += self.w_sens * max(0.0, k["tip_error_proxy_mm"] - self.sens_allow)
+        return p
+
+    # ---- the mechanism --------------------------------------------------------------------------
+    def _assemble(self, x, psi_coeffs, sign, name):
+        from .designs import add_rocker_drive
+        px, depth, mx, mdepth, R_D, th_park, swing, tilt_D, lever, hx, hy, cP, eps = [float(v) for v in x[:13]]
+        fpx, fdepth, rho_o, c, s, zeta, rho_i, delta = [float(v) for v in x[self.nb:]]
+        m = Mechanism(name)
+        G = m.ground("G", *pivot_xy(px, depth))
+        M = m.ground("M", *pivot_xy(mx, mdepth))
+        K, pin, info = add_rocker_drive(m, "1", "M", G, th_park, th_park + swing, lever, None)
+        off = info["lever_off"]
+        blen = BLEN["D"]
+        b = math.radians(tilt_D)
+        T = m.rigid("TD", G, K, *_rot(R_D, 0.0, -off))
+        A = m.rigid("AD", G, K, *_rot(R_D - 0.5 * blen * math.cos(b), -0.5 * blen * math.sin(b), -off))
+        B = m.rigid("BD", G, K, *_rot(R_D + 0.5 * blen * math.cos(b), 0.5 * blen * math.sin(b), -off))
+        Hh = m.rigid("H", G, K, *_rot(hx, hy, -off))
+        pf = pivot_xy(fpx, fdepth)
+        Pf = m.ground("Pf", *pf)
+        Pr = m.ground("Pr", pf[0] + 100.0, pf[1])
+        F = m.fold("F", Pf, Pf, Pr, rho_o, psi_coeffs)
+        R = m.rigid("R", Pf, F, rho_i * math.cos(math.radians(delta)), rho_i * math.sin(math.radians(delta)))
+        S = m.dyad("S", Hh, F, s, c, sign)
+        blenp = BLEN["P"]
+        e = math.radians(eps)
+        TP = m.rigid("TP", Hh, S, *_rot(cP, 0.0, -zeta))
+        AP = m.rigid("AP", Hh, S, *_rot(cP - 0.5 * blenp * math.cos(e), -0.5 * blenp * math.sin(e), -zeta))
+        BP = m.rigid("BP", Hh, S, *_rot(cP + 0.5 * blenp * math.cos(e), 0.5 * blenp * math.sin(e), -zeta))
+        Hs = m.rigid("Hs", Hh, TP, 40.0, 0.0)
+        m.wiper("driver", (A, B), [(G, T), (T, Hh)], color=COL["D"], blade_len=blen, assembly=0)
+        m.wiper("passenger", (AP, BP), [(Hs, TP)], color=COL["P"], blade_len=blenp, assembly=0,
+                stack=[(Hh, Hs), (Hh, S), (F, S)])
+        m.drive((Pf, F), (Pf, R))
+        m.set_park(0.0)
+        m.spec["meta"].update({"family": "CamFollowerArticulated", "x": [float(v) for v in x], "drive": info,
+                               "links": "6 + cam", "joints": "8 + cam"})
+        return m, pin
+
+    def build(self, x, name="cam and follower"):
+        x = np.asarray(x, float)
+        des = self.design(x)
+        pen = self._penalty(des, float(x[3]))
+        if not des["ok"]:
+            m = des["ideal"]
+            m.spec["meta"]["extra_penalty"] = pen
+            return m
+        m, pin = self._assemble(x, des["psi_coeffs"], des["sign"], name)
+        q = des["q"]
+        m.spec["meta"].update({"extra_penalty": pen, "cam_metrics": des["metrics"],
+                               "cam": {"center": "M", "dir": des["dir"], "roller_r": self.roller_r, "roller": "R",
+                                       "pitch": [[round(float(a), 2), round(float(b), 2)] for a, b in q[::max(1, len(q) // 360)]]}})
+        return m
+
+    # ---- as built: the cam is cut to the nominal design, everything around it has errors ---------
+    def tol_spec(self):
+        """Names and kinds ('len', 'ang', 'none') of the quantities that carry a build error."""
+        ang = ("th_park", "swing", "tilt_D", "eps", "zeta", "delta")
+        kinds = []
+        for i, nm in enumerate(self.names):
+            fold_coeff = 13 <= i < self.nb
+            kinds.append("none" if fold_coeff else ("ang" if nm in ang else "len"))
+        return self.names + ["cam_offset", "cam_key", "cam_ex", "cam_ey"], kinds + ["len", "ang", "len", "len"]
+
+    def build_asbuilt(self, x0, xe, name="as built"):
+        """x0: the design the cam was cut for.  xe: actual dimensions (same layout as x) followed by
+        the cam errors [profile offset mm, keying error deg, bore eccentricity x, y mm]."""
+        from . import cam as C
+        x0 = np.asarray(x0, float); xe = np.asarray(xe, float)
+        key = (tuple(np.round(x0, 9)))
+        if getattr(self, "_cut_key", None) != key:
+            d0 = self.design(x0, n=1440)
+            self._cut = (C.CamProfile(d0["q"], d0["dir"]), d0["psi_coeffs"], d0["phase_deg"], d0["sign"])
+            self._cut_key = key
+        prof, cf0, phase0, sign = self._cut
+        x = xe[:len(self.names)]
+        off, keyerr, ex, ey = xe[len(self.names):len(self.names) + 4]
+        fpx, fdepth, rho_o, c, s, zeta, rho_i, delta = [float(v) for v in x[self.nb:]]
+        n = 720
+        phis = np.linspace(0, 2 * np.pi, n, endpoint=False)
+        m, pin = self._assemble(x, cf0, sign, name)
+        phase = float(m.spec["points"][pin]["phase_deg"])
+        Mxy = np.array(m.spec["points"]["M"]["xy"]); Pxy = np.array(m.spec["points"]["Pf"]["xy"])
+        psi, err = prof.follower(phis, C.series_deg(cf0, phis), Mxy, Pxy, rho_i, math.radians(delta), offset=off,
+                                 phase=prof.direction * math.radians(phase - phase0) + math.radians(keyerr), ecc=(ex, ey))
+        cf, rms = C.fit_series_deg(psi, 40)
+        m.spec["points"]["F"]["coeffs_deg"] = [float(v) for v in cf]
+        m.spec["meta"]["asbuilt_residual_mm"] = err
+        return m
+
+
+class CamRelayArticulated(CamFollowerArticulated):
+    """Cam, follower and drag link as in CamFollowerArticulated, with a bell crank at the hinge.
+
+    A single lever on the forearm cannot be turned through the 120 deg the fold needs without
+    its transmission angle falling to 30 deg at both ends.  Here the drag link turns a bell
+    crank ("relay") pivoted on the primary arm next to the hinge through about 60 deg, and a
+    short link from the bell crank doubles that onto the forearm lever:
+
+        follower output F --drag link c--> relay input joint Sp (arm s_in about V)
+        relay output joint A (arm a about V) --short link b--> forearm lever joint B (arm s about H)
+
+    V is fixed to the primary arm at distance d from the hinge H, direction nu from the arm.
+
+    x = [13 base, b0, a1, c1, ..., aH, cH,
+         fpx, fdepth, rho_o, c, s_in, kappa, d, nu, a, b, s, zeta, rho_i, delta]
+    """
+
+    CHAIN = ["fpx", "fdepth", "rho_o", "c", "s_in", "kappa", "d", "nu", "a", "b", "s", "zeta", "rho_i", "delta"]
+
+    def __init__(self, sigma2=1, **kw):
+        super().__init__(**kw)
+        self.sigma2 = sigma2
+        self.lo = np.concatenate([self._ideal.lo, [-650, 15, 40, 300, 40, -180, 30, -180, 40, 25, 40, -180, 25, -180]]).astype(float)
+        self.hi = np.concatenate([self._ideal.hi, [450, 500, 320, 1300, 200, 180, 200, 180, 300, 250, 150, 180, 170, 180]]).astype(float)
+
+    def design(self, x, n=None):
+        from . import cam as C
+        from .linkage import compile_spec, solve_points
+        n = n or self.n
+        x = np.asarray(x, float)
+        base = x[:self.nb]
+        fpx, fdepth, rho_o, c, s_in, kappa, dd, nu, a, b, s, zeta, rho_i, delta = [float(v) for v in x[self.nb:]]
+        key = (n, base.tobytes())
+        if getattr(self, "_kin_key", None) != key:
+            mi = self._ideal.build(base)
+            comp = compile_spec(mi.spec)
+            phis = np.linspace(0, 2 * np.pi, n, endpoint=False)
+            pts, ok, deficit, trans = solve_points(comp.ops, comp.par, phis, comp.aux)
+            nm = {k: i for i, k in enumerate(comp.names)}
+            G, M, Hh, TP = [pts[:, nm[k]] for k in ("G", "M", "H", "TP")]
+            thf = np.unwrap(np.arctan2(TP[:, 1] - Hh[:, 1], TP[:, 0] - Hh[:, 0]))
+            self._kin = (mi, phis, ok, G, M, Hh, thf)
+            self._kin_key = key
+        mi, phis, ok, G, M, Hh, thf = self._kin
+        hx, hy = float(base[9]), float(base[10])
+        # arm frame: x along the arm.  Its world direction is that of G->H turned back by atan2(hy, hx).
+        tha = np.arctan2(Hh[:, 1] - G[:, 1], Hh[:, 0] - G[:, 0]) - math.atan2(hy, hx)
+        V = Hh + dd * C._u(tha + math.radians(nu))
+        Pf = np.array(pivot_xy(fpx, fdepth))
+        pin = [k for k, d_ in mi.spec["points"].items() if d_["type"] == "crank"][0]
+        direction = float(mi.spec["points"][pin].get("dir", 1.0))
+        out = {"phis": phis, "ideal": mi, "Pf": Pf, "M": M[0], "G": G[0], "dir": direction,
+               "phase_deg": float(mi.spec["points"][pin]["phase_deg"]), "pin": pin, "deficit": 0.0, "ok": False}
+        # stage 2 backwards: forearm lever joint B -> relay output joint A (on the circle of radius a about V)
+        B = Hh + s * C._u(thf + math.radians(zeta))
+        dv = B - V
+        D = np.hypot(dv[:, 0], dv[:, 1])
+        ca = (a * a + D * D - b * b) / (2 * a * np.maximum(D, 1e-9))
+        out["deficit"] = float(np.maximum(np.abs(ca) - 1.0, 0.0).max() * a)
+        if not ok.all() or np.any(np.abs(ca) > 1.0):
+            return out
+        sa = np.sqrt(1.0 - ca ** 2)
+        e = dv / D[:, None]
+        A = V + a * (ca[:, None] * e + self.sigma2 * sa[:, None] * C._perp(e))
+        thr = np.unwrap(np.arctan2(A[:, 1] - V[:, 1], A[:, 0] - V[:, 0]))
+
+        def ang(p, q_):
+            cs = (p * q_).sum(1) / np.maximum(np.hypot(p[:, 0], p[:, 1]) * np.hypot(q_[:, 0], q_[:, 1]), 1e-12)
+            return np.arccos(np.clip(cs, -1, 1))
+        mu_B = ang(Hh - B, A - B)
+        mu_A = ang(V - A, B - A)
+        # stage 1 backwards: relay input joint Sp -> follower output joint F
+        Sp_dir = thr + math.radians(kappa)
+        inv = C.chain_inverse(V, Sp_dir, Pf, rho_o, c, s_in, 0.0, float(self.sigma))
+        out["deficit"] = float(inv["deficit"].max())
+        if not inv["ok"].all():
+            return out
+        out["ok"] = True
+        cf, rms = C.fit_series_deg(inv["psi"], self.nf)
+        psi = C.series_deg(cf, phis)
+        q, R = C.pitch_curve(M[0], Pf, rho_i, math.radians(delta), psi, phis, direction)
+        cm = C.cam_metrics(q, R, Pf, phis, direction)
+        fold4 = lambda m_: np.minimum(m_, np.pi - m_)
+        mB, mA, mS, mF = fold4(mu_B), fold4(mu_A), fold4(inv["mu_S"]), fold4(inv["mu_F"])
+        g2 = a * np.sin(mu_A) / np.maximum(s * np.sin(mu_B), 1e-6)
+        g1 = rho_o * np.sin(inv["mu_F"]) / np.maximum(s_in * np.sin(inv["mu_S"]), 1e-6)
+        g = g1 * g2
+        t, ta = 0.5, math.radians(0.2)
+        rate = np.abs(C.ddphi(thf))
+        tn = lambda m_: np.tan(np.maximum(m_, 1e-3))
+        e2 = (3 * (g * t / (rho_i * np.cos(cm["alpha"]))) ** 2
+              + 3 * (g2 * t / (s_in * np.sin(inv["mu_S"]))) ** 2 + (g * t / (rho_o * tn(mF))) ** 2 + (g2 * t / (s_in * tn(mS))) ** 2
+              + 3 * (t / (s * np.sin(mu_B))) ** 2 + (g2 * t / (a * tn(mA))) ** 2 + (t / (s * tn(mB))) ** 2
+              + ta ** 2 * (1 + g2 ** 2 + g ** 2) + (rate * ta) ** 2)
+        sens = float(((x[11] + 225.0) * np.sqrt(e2)).max())
+        arm = R - Pf
+        tt = np.clip(((M[0] - Pf) * arm).sum(1) / (arm * arm).sum(1), 0, 1)
+        shaft = float(np.hypot(*(Pf + tt[:, None] * arm - M[0]).T).min())
+        cr1 = (inv["F"][:, 0] - V[:, 0]) * (inv["S"][:, 1] - V[:, 1]) - (inv["F"][:, 1] - V[:, 1]) * (inv["S"][:, 0] - V[:, 0])
+        cr2 = (A[:, 0] - Hh[:, 0]) * (B[:, 1] - Hh[:, 1]) - (A[:, 1] - Hh[:, 1]) * (B[:, 0] - Hh[:, 0])
+        inv = dict(inv, mu_B=mu_B, mu_A=mu_A, A=A, B=B, V=V)
+        out.update({"psi_coeffs": cf, "fit_rms_deg": math.degrees(rms), "psi": psi, "q": q, "R": R, "inv": inv,
+                    "sign": 1 if cr1.mean() > 0 else -1, "sign2": 1 if cr2.mean() > 0 else -1,
+                    "sign_ok": bool((np.all(cr1 > 0) or np.all(cr1 < 0)) and (np.all(cr2 > 0) or np.all(cr2 < 0))),
+                    "metrics": {
+                        "pressure_angle_max_deg": float(np.degrees(cm["alpha"].max())),
+                        "curvature_radius_min_mm": float(cm["rho"].min()),
+                        "pitch_radius_min_mm": float(cm["r"].min()), "pitch_radius_max_mm": float(cm["r"].max()),
+                        "star_shaped": bool(cm["star"]),
+                        "follower_swing_deg": float(np.degrees(psi.max() - psi.min())),
+                        "relay_swing_deg": float(np.degrees(thr.max() - thr.min())),
+                        "mu_forearm_lever_min_deg": float(np.degrees(mB.min())),
+                        "mu_relay_output_min_deg": float(np.degrees(mA.min())),
+                        "mu_relay_input_min_deg": float(np.degrees(mS.min())),
+                        "mu_follower_min_deg": float(np.degrees(mF.min())),
+                        "fold_per_follower_max": float(g.max()), "fold_per_relay_max": float(g2.max()),
+                        "roller_arm_to_shaft_min_mm": shaft, "tip_error_proxy_mm": sens,
+                        "roller_radius_mm": self.roller_r, "follower_series_fit_rms_deg": math.degrees(rms)}})
+        return out
+
+    def _penalty(self, des, mdepth):
+        p = super()._penalty(des, mdepth)
+        if des["ok"]:
+            k = des["metrics"]
+            p += 0.01 * max(0.0, self.mu_lim - k["mu_relay_output_min_deg"])
+        return p
+
+    def _assemble(self, x, psi_coeffs, sign, name):
+        from .designs import add_rocker_drive
+        px, depth, mx, mdepth, R_D, th_park, swing, tilt_D, lever, hx, hy, cP, eps = [float(v) for v in x[:13]]
+        fpx, fdepth, rho_o, c, s_in, kappa, dd, nu, a, b, s, zeta, rho_i, delta = [float(v) for v in x[self.nb:]]
+        sign1, sign2 = sign if isinstance(sign, (tuple, list)) else (sign, self._sign2)
+        m = Mechanism(name)
+        G = m.ground("G", *pivot_xy(px, depth))
+        M = m.ground("M", *pivot_xy(mx, mdepth))
+        K, pin, info = add_rocker_drive(m, "1", "M", G, th_park, th_park + swing, lever, None)
+        off = info["lever_off"]
+        blen = BLEN["D"]
+        bt = math.radians(tilt_D)
+        T = m.rigid("TD", G, K, *_rot(R_D, 0.0, -off))
+        A_ = m.rigid("AD", G, K, *_rot(R_D - 0.5 * blen * math.cos(bt), -0.5 * blen * math.sin(bt), -off))
+        B_ = m.rigid("BD", G, K, *_rot(R_D + 0.5 * blen * math.cos(bt), 0.5 * blen * math.sin(bt), -off))
+        Hh = m.rigid("H", G, K, *_rot(hx, hy, -off))
+        vx, vy = hx + dd * math.cos(math.radians(nu)), hy + dd * math.sin(math.radians(nu))
+        V = m.rigid("V", G, K, *_rot(vx, vy, -off))
+        pf = pivot_xy(fpx, fdepth)
+        Pf = m.ground("Pf", *pf)
+        Pr = m.ground("Pr", pf[0] + 100.0, pf[1])
+        F = m.fold("F", Pf, Pf, Pr, rho_o, psi_coeffs)
+        R = m.rigid("R", Pf, F, rho_i * math.cos(math.radians(delta)), rho_i * math.sin(math.radians(delta)))
+        Sp = m.dyad("Sp", V, F, s_in, c, sign1)
+        Aj = m.rigid("A", V, Sp, *_rot(a, 0.0, -kappa))
+        Bj = m.dyad("B", Hh, Aj, s, b, sign2)
+        blenp = BLEN["P"]
+        e = math.radians(eps)
+        TP = m.rigid("TP", Hh, Bj, *_rot(cP, 0.0, -zeta))
+        AP = m.rigid("AP", Hh, Bj, *_rot(cP - 0.5 * blenp * math.cos(e), -0.5 * blenp * math.sin(e), -zeta))
+        BP = m.rigid("BP", Hh, Bj, *_rot(cP + 0.5 * blenp * math.cos(e), 0.5 * blenp * math.sin(e), -zeta))
+        Hs = m.rigid("Hs", Hh, TP, 40.0, 0.0)
+        m.wiper("driver", (A_, B_), [(G, T), (T, Hh)], color=COL["D"], blade_len=blen, assembly=0)
+        m.wiper("passenger", (AP, BP), [(Hs, TP)], color=COL["P"], blade_len=blenp, assembly=0,
+                stack=[(Hh, Hs), (Hh, Bj), (Aj, Bj), (V, Aj), (V, Sp), (F, Sp), (Hh, V)])
+        m.drive((Pf, F), (Pf, R))
+        m.set_park(0.0)
+        m.spec["meta"].update({"family": "CamRelayArticulated", "x": [float(v) for v in x], "drive": info,
+                               "links": "8 + cam", "joints": "11 + cam"})
+        return m, pin
+
+    def build(self, x, name="cam, follower and bell crank"):
+        x = np.asarray(x, float)
+        des = self.design(x)
+        pen = self._penalty(des, float(x[3]))
+        if not des["ok"]:
+            m = des["ideal"]
+            m.spec["meta"]["extra_penalty"] = pen
+            return m
+        self._sign2 = des["sign2"]
+        m, pin = self._assemble(x, des["psi_coeffs"], (des["sign"], des["sign2"]), name)
+        q = des["q"]
+        m.spec["meta"].update({"extra_penalty": pen, "cam_metrics": des["metrics"],
+                               "cam": {"center": "M", "dir": des["dir"], "roller_r": self.roller_r, "roller": "R",
+                                       "pitch": [[round(float(u), 2), round(float(v), 2)] for u, v in q[::max(1, len(q) // 360)]]}})
+        return m
+
+    def tol_spec(self):
+        ang = ("th_park", "swing", "tilt_D", "eps", "zeta", "delta", "kappa", "nu")
+        kinds = []
+        for i, nm in enumerate(self.names):
+            kinds.append("none" if 13 <= i < self.nb else ("ang" if nm in ang else "len"))
+        # unit_dx/dy: the bracket carrying motor shaft and follower pivot, moved as one piece;
+        # rel_x/y: follower pivot against motor shaft within that bracket.  Not used ("none") in the
+        # uniform analysis, where the two pivots get independent errors instead.
+        return (self.names + ["cam_offset", "cam_key", "cam_ex", "cam_ey", "unit_dx", "unit_dy", "rel_x", "rel_y"],
+                kinds + ["len", "ang", "len", "len", "none", "none", "none", "none"])
+
+    CAM_UNIT = {"len": ("cam_offset", "cam_ex", "cam_ey", "rho_i", "rel_x", "rel_y"), "ang": ("cam_key", "delta"),
+                "replaced": ("mx", "mdepth", "fpx", "fdepth"), "placement": ("unit_dx", "unit_dy")}
+
+    def build_asbuilt(self, x0, xe, name="as built"):
+        from . import cam as C
+        x0 = np.asarray(x0, float)[:len(self.names)]; xe = np.asarray(xe, float)
+        key = tuple(np.round(x0, 9))
+        if getattr(self, "_cut_key", None) != key:
+            d0 = self.design(x0, n=1440)
+            self._cut = (C.CamProfile(d0["q"], d0["dir"]), d0["psi_coeffs"], d0["phase_deg"], (d0["sign"], d0["sign2"]))
+            self._cut_key = key
+        prof, cf0, phase0, signs = self._cut
+        x = xe[:len(self.names)]
+        extra = np.r_[xe[len(self.names):], np.zeros(8)][:8]
+        off, keyerr, ex, ey, udx, udy, rlx, rly = extra
+        rho_i, delta = float(x[-2]), float(x[-1])
+        phis = np.linspace(0, 2 * np.pi, 720, endpoint=False)
+        m, pin = self._assemble(x, cf0, signs, name)
+        phase = float(m.spec["points"][pin]["phase_deg"])
+        P_ = m.spec["points"]
+        P_["M"]["xy"] = [P_["M"]["xy"][0] + udx, P_["M"]["xy"][1] + udy]
+        for nm_ in ("Pf", "Pr"):
+            P_[nm_]["xy"] = [P_[nm_]["xy"][0] + udx + rlx, P_[nm_]["xy"][1] + udy + rly]
+        Mxy = np.array(P_["M"]["xy"]); Pxy = np.array(P_["Pf"]["xy"])
+        psi, err = prof.follower(phis, C.series_deg(cf0, phis), Mxy, Pxy, rho_i, math.radians(delta), offset=off,
+                                 phase=prof.direction * math.radians(phase - phase0) + math.radians(keyerr), ecc=(ex, ey))
+        cf, rms = C.fit_series_deg(psi, 40)
+        m.spec["points"]["F"]["coeffs_deg"] = [float(v) for v in cf]
+        m.spec["meta"]["asbuilt_residual_mm"] = err
+        return m

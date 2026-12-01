@@ -29,11 +29,26 @@ def tolerance_vector(names, tol_mm=0.5, tol_deg=0.2, skip=()):
     return t
 
 
-def blade_points(fam, x, phis):
-    comp = compile_spec(fam.build(x).spec)
+def blade_points(fam, x, phis, build=None):
+    comp = compile_spec((build or fam.build)(x).spec)
     pts, ok, deficit, trans = solve_points(comp.ops, comp.par, phis + comp.park_phi, comp.aux)
     idx = [i for b in comp.blades for i in b]
     return pts[:, idx, :], bool(ok.all())
+
+
+def as_built(fam, x0):
+    """(build function, start vector, names, kinds) for tolerance work on any family.
+
+    Families whose motion comes from a cut cam provide ``tol_spec`` and ``build_asbuilt``: the
+    cam keeps its nominal shape while the dimensions around it move.  For pure linkages every
+    entry of x is a dimension and the mechanism is simply rebuilt."""
+    x0 = np.asarray(x0, float)
+    if hasattr(fam, "build_asbuilt"):
+        names, kinds = fam.tol_spec()
+        xe0 = np.r_[x0, np.zeros(len(names) - len(x0))]
+        return (lambda xe: fam.build_asbuilt(x0, xe)), xe0, names, kinds
+    kinds = ["ang" if any(a in nm for a in ANGLE_KEYS) else "len" for nm in fam.names]
+    return fam.build, x0, list(fam.names), kinds
 
 
 def sensitivity(fam, x, tol=None, n=180, step=0.05):
@@ -44,11 +59,13 @@ def sensitivity(fam, x, tol=None, n=180, step=0.05):
     ``worst_mm`` adds the contributions linearly (every error at its limit in the worst
     direction); ``per_param`` is each parameter's own worst contribution in mm.
     """
-    x = np.asarray(x, float)
+    build, x, names, kinds = as_built(fam, x)
     if tol is None:
-        tol = tolerance_vector(fam.names)
+        tol = np.array([{"len": 0.5, "ang": 0.2, "none": 0.0}[k] for k in kinds])
+    elif len(tol) < len(x):
+        tol = np.r_[tol, np.zeros(len(x) - len(tol))]
     phis = np.linspace(0, 2 * np.pi, n, endpoint=False)
-    p0, ok0 = blade_points(fam, x, phis)
+    p0, ok0 = blade_points(fam, x, phis, build)
     if not ok0:
         return 1e3, 1e3, np.full(len(x), 1e3)
     sq = np.zeros(p0.shape[:2]); lin = np.zeros(p0.shape[:2]); per = np.zeros(len(x))
@@ -57,8 +74,8 @@ def sensitivity(fam, x, tol=None, n=180, step=0.05):
             continue
         xp = x.copy(); xp[i] += step
         xm = x.copy(); xm[i] -= step
-        pp, okp = blade_points(fam, xp, phis)
-        pm, okm = blade_points(fam, xm, phis)
+        pp, okp = blade_points(fam, xp, phis, build)
+        pm, okm = blade_points(fam, xm, phis, build)
         if not (okp and okm):
             return 1e3, 1e3, np.full(len(x), 1e3)
         d = np.linalg.norm(pp - pm, axis=2) / (2 * step) * tol[i]

@@ -40,7 +40,7 @@ from numba import njit
 GROUND, CRANK, DYAD, RIGID, GEAR, ROCK, FOLD = 0, 1, 2, 3, 4, 5, 6
 _TYPES = {"ground": GROUND, "crank": CRANK, "dyad": DYAD, "rigid": RIGID, "gear": GEAR, "rock": ROCK,
           "fold": FOLD}
-NAUX = 24
+NAUX = 2 + 2 * 40      # room for a 40-harmonic series (fold op)
 
 
 @njit(cache=True)
@@ -397,5 +397,9 @@ def mirror_spec(spec):
         elif t == "fold":
             d["offset_deg"] = -d.get("offset_deg", 0.0)
             d["coeffs_deg"] = [-v for v in d["coeffs_deg"]]
+    cam = s.get("meta", {}).get("cam")
+    if cam:                      # the cam turns the other way and its outline is mirrored
+        cam["dir"] = -cam.get("dir", 1.0)
+        cam["pitch"] = [[-p[0], p[1]] for p in cam["pitch"]]
     s.setdefault("meta", {})["mirrored"] = not s.get("meta", {}).get("mirrored", False)
     return s

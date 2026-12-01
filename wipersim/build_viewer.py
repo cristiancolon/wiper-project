@@ -61,7 +61,7 @@ def build(order=None, lede="", notes=None, out="viewer/index.html", kpis=None, s
         links, joints = count_links(d["spec"])
         designs.append({"id": d["id"], "name": d["name"], "tag": d.get("tag", ""), "blurb": d.get("blurb", ""),
                         "kind": d.get("kind", ""), "spec": d["spec"], "res": d["res"],
-                        "links": d.get("links", links), "joints": d.get("joints", joints), "tol": d.get("tol")})
+                        "links": d.get("links", links), "joints": d.get("joints", joints), "tol": d.get("tol"), "dyn": d.get("dyn")})
     stock = next((d for d in designs if d["kind"] == "stock"), designs[0])
     data = {"windshield": ws.export(), "designs": designs, "lede": lede, "notes": notes or [],
             "kpis": kpis or [], "start": start or designs[0]["id"], "zones": zone_outlines(ws),

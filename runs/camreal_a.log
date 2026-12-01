@@ -1,0 +1,6 @@
+  elitist start 0.4502
+  elitist sigma 0.008: best 1.0096
+  elitist sigma 0.005: best 1.0251
+  elitist sigma 0.003: best 1.0283
+polished score 1.0282734628815473
+{"assembled": true, "fail_frac": 0.0, "deficit": 0.0, "min_trans_deg": 31.917090648434726, "cov_glass": 0.7838338342307565, "cov_dlo": 0.9346449861526114, "per_blade_dlo": [0.5156684870682307, 0.7408796527749085], "zone_A": 0.9739001372754993, "zone_B": 0.9872843561129172, "zone_C": 1.0, "cov_dlo_driver_half": 0.9577058978993708, "cov_dlo_passenger_half": 0.9115838782768858, "overlap_dlo": 0.3219031536905279, "blade_out_mm": 0.0, "link_out_mm": 0.01493057034076628, "min_clear_mm": 12.580370039815605, "park_viol_mm": -2.4661794737862692, "collide_frac": 0.0, "blade_out_frac": 0.0, "blade_len": [650.0, 450.0], "mid_travel_mm": [1676.381045439055, 4012.15903924495], "max_tip_speed_mm_per_rad": [659.6456230999129, 2253.2700463504148], "feasible": true, "feasible_final": true}

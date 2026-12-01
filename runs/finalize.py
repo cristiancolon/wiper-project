@@ -21,6 +21,8 @@ if os.environ.get('ROBUST_W'):       # soft penalty on tolerance sensitivity (mm
     strict['robust'] = {'allow': 8.0, 'w': float(os.environ['ROBUST_W'])}
 if os.environ.get('ZT'):             # wiped fractions of legal areas A, B, C to reach
     strict['zone_targets'] = dict(zip('ABC', [float(v) for v in os.environ['ZT'].split(',')])); strict['w_zone'] = 6.0
+if os.environ.get('MIRROR'):         # score the left-right mirror image (the orientation the design is used in)
+    strict['mirror'] = True
 if fe > 0:
     if os.environ.get('ELITIST'):
         x, f = optimize.run_cma_elitist(fam, x, maxfevals=fe, seed=7, opts=strict, h=3.0, n_steps=720)

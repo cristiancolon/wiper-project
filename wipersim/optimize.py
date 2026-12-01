@@ -37,6 +37,7 @@ def objective(x):
         return 10.0
     s = (_OPTS.get("w_cov", 1.0) * r["cov_dlo"] + _OPTS.get("w_glass", 0.15) * r["cov_glass"]
          - _OPTS.get("pen_scale", 1.0) * _EV.penalty(r))
+    s -= m.spec.get("meta", {}).get("extra_penalty", 0.0)      # family-specific limits (e.g. cam pressure angle)
     if "zone_targets" in _OPTS:     # shortfall against given wiped fractions of legal areas A, B, C
         short = sum(max(0.0, t - r["zone_" + k]) for k, t in _OPTS["zone_targets"].items())
         s -= _OPTS.get("w_zone", 20.0) * short

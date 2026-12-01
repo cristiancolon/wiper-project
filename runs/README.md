@@ -12,7 +12,8 @@ Run everything from the repository root with `PYTHONPATH=.`.
 | `tenbar_max` | `fit_relay.py` (two-relay fits of the ideal fold, `relay2_a_fits.json`), `run_polish_fit_m.py relay2` (guided polish, `tenbar_a*`), `finalize.py` with `ELITIST=1` |
 | `tenbar` | second candidate of the same guided polish (`tenbar_seed1.json`), `finalize.py` with `ELITIST=1 ROBUST_W=0.001 ZT=0.82,0.95,0.995` (`tenbar_r.log`) |
 | `tenbar_tol` | third candidate (`tenbar_seed2.json`), same finalize settings (`tenbar_r2.log`) |
-| `cam`, `cam_slow` | `run_cam.py`, `run_cam_speed.py`, `finalize.py` |
+| `cam` | The ideal five-harmonic fold (`run_cam.py`, kept as `cam_ideal.json`) turned into a real cam chain: `design_cam.py` (follower, drag link and bell crank for the unchanged motion; `camrelay_chain_*`), `design_cam2.py` (same, with the rig's packaging rules; `camrelay_fit_*`; the result is `camreal_exact.json`, 98.05%), then `finalize.py` with `ELITIST=1 ZT=0.82,0.95,0.995` and the real chain in the loop (`camrelay_seed_a.json`, `camrelay_a.log`). `camreal_b.json` is the same with a 35 degree pressure-angle limit (97.95%). |
+| `cam_slow` | The same three steps from the speed-capped ideal fold (`run_cam_speed.py`, kept as `cam_slow_ideal.json`): `camslow_chain_*`, `camslow_fit_*`, `finalize.py` with `MIRROR=1 SPEED_LIMIT=1500` (`camslow_real.log`). |
 
 Every design is re-verified at fine resolution (2 mm grid, 1440 motor positions) by
 `mirror_final.py`, which also picks the left-right orientation that serves the legal areas best.
@@ -21,8 +22,10 @@ Every design is re-verified at fine resolution (2 mm grid, 1440 motor positions)
 
 | Script | Output |
 |---|---|
-| `tolerance.py <ids>` | `results/tolerance.json`: Monte-Carlo build-accuracy check. The logs `tol_a.log`, `tol_b.log`, `tol_c.log` use the working names of the time: `tenbar` there is now `tenbar_max`, `tenbar_r` is `tenbar`, `tenbar_r2` is `tenbar_tol`. |
+| `tolerance.py <ids>` | `results/tolerance.json`: Monte-Carlo build-accuracy check. The logs `tol_a.log`, `tol_b.log`, `tol_c.log`, `tol_cam_a.log` use the working names of the time: `tenbar` there is now `tenbar_max`, `tenbar_r` is `tenbar`, `tenbar_r2` is `tenbar_tol`, `camreal_a` is `cam`. |
 | `sensitivity.py` | `results/sensitivity.json`: coverage on perturbed glass models |
+| `dynamics.py <ids>` | `results/dynamics.json`: torque needed to accelerate the blades (assumed masses) |
+| `cam_report.py <id>` | `results/cam_profile_<id>.json/.csv/.png`: cam dimensions, groove coordinates, drawing |
 | `build_site.py` | `viewer/index.html` |
 
 ## Searches that did not make the table
@@ -36,3 +39,4 @@ Every design is re-verified at fine resolution (2 mm grid, 1440 motor positions)
 | `run_pareto.py`, `tenbar_pareto*` | small sensitivity penalty on the maximum-coverage ten-bar | did not move; the optimum is sharp |
 | `scale_stage.py`, `tenbar*_scaled_*` | enlarging the relay stages without changing the motion | sensitivity down by up to about a third, but the larger relay links then show at park or cross the pillars |
 | `tenbar_b*` | more two-relay candidates | at most 90.4% |
+| `camreal_chain*`, `camreal_seed_*`, `camreal_a.log` | cam chain with a single lever on the forearm (no bell crank) | the lever's transmission angle falls to 29 degrees for the unchanged motion; re-tuned in the rig it reached 93.5% |

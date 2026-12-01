@@ -14,7 +14,7 @@ from wipersim import families
 from wipersim.windshield import Windshield
 from wipersim.evaluate import Evaluator, EvalConfig
 from wipersim.linkage import Mechanism, mirror_spec
-from wipersim.robust import sensitivity, tolerance_vector, ANGLE_KEYS
+from wipersim.robust import sensitivity, as_built
 
 LEVELS = (0.5, 0.25, 0.1, 0.05)
 n = int(os.environ.get('SAMPLES', 150))
@@ -26,22 +26,22 @@ except Exception:
     allr = {}
 for did in sys.argv[1:]:
     d = json.load(open(f'results/designs/{did}.json'))
-    if 'x' not in d or d.get('family', '').startswith('Cam'):
+    if 'x' not in d or d.get('family') == 'CamArticulated':     # an ideal fold joint has no parts to mis-build
         continue
     fam = getattr(families, d.get('family') or d['spec']['meta']['family'])(**d.get('kw', {}))
-    names = d['names']; x0 = np.array(d['x'], float)
-    is_ang = np.array([any(a in nm for a in ANGLE_KEYS) for nm in names])
+    build, x0, names, kinds = as_built(fam, d['x'])
+    is_ang = np.array([k == 'ang' for k in kinds]); active = np.array([k != 'none' for k in kinds])
     mirrored = bool(d['spec']['meta'].get('mirrored'))
     def run(x):
-        m = fam.build(x)
+        m = build(x)
         if mirrored: m = Mechanism.from_spec(mirror_spec(m.spec))
         return ev.evaluate(m)
     edge = ev.cfg.edge_margin
-    out = {'design': did, 'samples': n, 'rss_mm_at_0.5': sensitivity(fam, x0)[0], 'levels': {}, 'needs_mm': None}
+    out = {'design': did, 'samples': n, 'rss_mm_at_0.5': sensitivity(fam, d['x'])[0], 'levels': {}, 'needs_mm': None}
     for t in LEVELS:
         rng = np.random.default_rng(0); rows = []
         for k in range(n):
-            x = x0 + np.where(is_ang, rng.uniform(-0.4 * t, 0.4 * t, len(x0)), rng.uniform(-t, t, len(x0)))
+            x = x0 + active * np.where(is_ang, rng.uniform(-0.4 * t, 0.4 * t, len(x0)), rng.uniform(-t, t, len(x0)))
             r = run(x)
             rows.append([r['assembled'], r['cov_dlo'], r['min_clear_mm'], edge - r['blade_out_mm'] if r['blade_out_mm'] > 0 else edge,
                          -r['park_viol_mm'], r['min_trans_deg'], r['zone_B'], r['zone_C']])
@@ -58,6 +58,33 @@ for did in sys.argv[1:]:
             out['needs_mm'] = t
         print(did, 't', t, 'pass', lv['pass'], 'cov', [round(100 * v, 1) for v in lv['cov_dlo']], 'gap min %.1f' % lv['min_gap_mm'][0],
               'inside edge min %.1f' % lv['blade_inside_edge_mm'][0], 'park min %.1f' % lv['park_margin_mm'][0], 'trans min %.1f' % lv['min_trans_deg'], flush=True)
+    # second analysis for cam designs: the cam, the roller arm and the spacing between motor shaft and
+    # follower pivot are one machined unit held to +/-0.05 mm (0.02 deg); everything else, including
+    # where that unit sits in the car, gets +/- t.
+    if hasattr(fam, 'CAM_UNIT'):
+        U = fam.CAM_UNIT; out['cam_unit_levels'] = {}; out['needs_mm_with_precise_cam_unit'] = None
+        for t in LEVELS:
+            rng = np.random.default_rng(1); rows = []
+            for k in range(n):
+                x = x0.copy()
+                for i, nm in enumerate(names):
+                    if nm in U['replaced'] or (kinds[i] == 'none' and nm not in U['placement'] and nm not in U['len']):
+                        continue
+                    if nm in U['len']: x[i] += rng.uniform(-0.05, 0.05)
+                    elif nm in U['ang']: x[i] += rng.uniform(-0.02, 0.02)
+                    elif nm in U['placement']: x[i] += rng.uniform(-t, t)
+                    elif kinds[i] == 'ang': x[i] += rng.uniform(-0.4 * t, 0.4 * t)
+                    else: x[i] += rng.uniform(-t, t)
+                r = run(x)
+                rows.append([r['assembled'], r['cov_dlo'], r['min_clear_mm'], edge - r['blade_out_mm'] if r['blade_out_mm'] > 0 else edge, -r['park_viol_mm']])
+            a = np.array(rows, float)
+            lv = {'cov_dlo': [float(a[:, 1].min()), float(np.median(a[:, 1])), float(a[:, 1].max())], 'min_gap_mm': float(a[:, 2].min()),
+                  'blade_inside_edge_mm': float(a[:, 3].min()), 'park_margin_mm': float(a[:, 4].min()),
+                  'pass': bool(a[:, 0].all() and (a[:, 2] > 0).all() and (a[:, 3] > 0).all())}
+            out['cam_unit_levels'][str(t)] = lv
+            if lv['pass'] and out['needs_mm_with_precise_cam_unit'] is None:
+                out['needs_mm_with_precise_cam_unit'] = t
+            print(did, 'precise cam unit, rest t', t, 'pass', lv['pass'], 'gap min %.1f inside edge min %.1f park min %.1f' % (lv['min_gap_mm'], lv['blade_inside_edge_mm'], lv['park_margin_mm']), flush=True)
     allr[did] = out
     json.dump(allr, open(OUT, 'w'), indent=1)
     print(did, 'rss at 0.5 mm: %.1f mm; build accuracy needed: +/- %s mm' % (out['rss_mm_at_0.5'], out['needs_mm']), flush=True)
