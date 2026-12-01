@@ -30,10 +30,11 @@ if __name__=='__main__':
     rng=np.random.default_rng(seed); init()
     with get_context('fork').Pool(4,initializer=init) as pool:
         best=None
-        for rs in range(3):
-            x0=np.array([0,30,385,17,135,0, 745,40, 300,0, 130.0, 40*rng.normal(), 40*rng.normal()],float)
-            x0[:10]+=rng.normal(0,1,10)*np.array([40,20,20,5,15,3,60,25,50,15])
-            x,f=run(pool,1,x0,0.15,fe//2,seed*100+rs)
+        for rs in range(4):
+            # hand seed: central post, forearm folded back over the long blade at park (beta = 178 deg)
+            x0=np.array([0,30,385,17,140,0, 745,35, 260,0, 178.0, 50+15*rng.normal(), 25*rng.normal()],float)
+            x0[:10]+=rng.normal(0,1,10)*np.array([25,8,12,2,12,2,30,6,30,6])
+            x,f=run(pool,1,x0,0.08,fe//2,seed*100+rs)
             print('H1 restart',rs,round(f,4),flush=True)
             if best is None or f>best[1]: best=(x,f)
         x,f=run(pool,1,best[0],0.04,fe//2,seed*100+50); print('H1 polish',round(f,4),flush=True)
@@ -43,6 +44,7 @@ if __name__=='__main__':
             cands=[]
             for rs in range(2):
                 xr=x0.copy(); xr[-2:]=rng.normal(0,25,2)
+                if H==2 and rs==0: xr[-2]=40.0; xr[11]=xr[11]*0.3
                 cands.append(run(pool,H,xr,0.06,fe//2,seed*100+H*10+rs))
             x,f=max(cands,key=lambda t:t[1])
             x,f=run(pool,H,x,0.03,fe//2,seed*100+H*10+9)

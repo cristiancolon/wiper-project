@@ -145,7 +145,7 @@ def _seg_seg(ax, ay, bx, by, cx, cy, dx, dy):
 def constraint_scan(pts, blades, body, body_wiper, body_rad, body_isblade, body_owner, body_stack,
                     sdf_glass, sdf_dlo, u0, v0, h, edge_margin,
                     cyb, Rb, cowl_half_u, cowl_corner_v, half_car_width,
-                    park_index, park_margin, nsamp):
+                    park_index, park_margin, nsamp, park_band):
     """One pass over the cycle collecting all geometric constraint measures.
 
     Returns array:
@@ -242,7 +242,9 @@ def constraint_scan(pts, blades, body, body_wiper, body_rad, body_isblade, body_
             min_clear = step_clear
         if step_clear < 0:
             ncoll += 1
-    # ---- park: nothing over the daylight opening
+    # ---- park: every blade/arm sample that lies on the glass must sit inside the LOWER
+    # frit band (the strip of height park_band along the bottom edge), like the factory
+    # wipers.  Parking on the side or top frit is deliberately not accepted.
     i = park_index
     for s in range(ns):
         ax = pts[i, body[s, 0], 0]; ay = pts[i, body[s, 0], 1]
@@ -251,12 +253,19 @@ def constraint_scan(pts, blades, body, body_wiper, body_rad, body_isblade, body_
             t = q / (2 * nsamp - 1)
             x = ax + t * (bx - ax)
             y = ay + t * (by - ay)
+            dg = _bilinear(sdf_glass, u0, v0, h, x, y, big_out)
+            if dg == big_out or dg < 0:
+                continue                      # not over the glass (cowl side)
             d = _bilinear(sdf_dlo, u0, v0, h, x, y, big_out)
-            if d == big_out:
-                continue
-            viol = d + park_margin
+            viol = d + park_margin            # inside the see-through area
+            w = Rb - math.sqrt(x * x + (y - cyb) * (y - cyb))   # height above the bottom edge
+            viol2 = w - (park_band - park_margin)
+            if viol2 > viol:
+                viol = viol2
             if viol > park_viol:
                 park_viol = viol
+    if park_viol < -1e8:
+        park_viol = -park_band
     out = np.zeros(6)
     out[0] = blade_out
     out[1] = link_out
@@ -289,11 +298,32 @@ class Evaluator:
         self._wg = (g.w * g.glass)
         self._wd = (g.w * g.dlo)
         self.phis = np.linspace(0, 2 * math.pi, self.cfg.n_steps, endpoint=False)
+        self._zones = self._vision_zones()
         self._cowl_half_u = self.ws.p.bottom_corner_u * self.ws._scale
         self._cowl_corner_v = float(self.ws.bottom_edge_v(self._cowl_half_u))
 
+    # Approximate FMVSS 104 vision areas.  The standard builds them from tangents to the SAE J941
+    # eyellipse; here a single assumed eye point is used (driver 370 mm left of centre, 1050 mm
+    # behind and 170 mm above the glass bottom centre), so treat the figures as indicative.
+    EYE = (1050.0, -370.0, 170.0)
+    ZONES = {"A": (18.0, 56.0, 10.0, 5.0), "B": (14.0, 53.0, 5.0, 3.0), "C": (10.0, 15.0, 5.0, 1.0)}
+
+    def _vision_zones(self):
+        g = self.grid
+        P = self.ws.to_3d(g.U, g.V)
+        dx = P[..., 0] - self.EYE[0]
+        dy = P[..., 1] - self.EYE[1]
+        dz = P[..., 2] - self.EYE[2]
+        az = np.degrees(np.arctan2(dy, -dx))                 # + to the right
+        el = np.degrees(np.arctan2(dz, np.hypot(dx, dy)))
+        inner = g.sdf_dlo >= 25.0                            # the standard ignores the outer 25 mm
+        out = {}
+        for k, (l, r, u, d) in self.ZONES.items():
+            out[k] = inner & (az >= -l) & (az <= r) & (el <= u) & (el >= -d)
+        return out
+
     def solve(self, comp: Compiled, phis=None):
-        return solve_points(comp.ops, comp.par, self.phis if phis is None else phis)
+        return solve_points(comp.ops, comp.par, self.phis if phis is None else phis, comp.aux)
 
     def evaluate(self, mech, want_masks=False):
         comp = mech if isinstance(mech, Compiled) else compile_spec(mech.spec if hasattr(mech, "spec") else mech)
@@ -301,7 +331,7 @@ class Evaluator:
         g = self.grid
         # put the park angle exactly on the sample grid
         phis = self.phis + comp.park_phi
-        pts, ok, deficit, trans = solve_points(comp.ops, comp.par, phis)
+        pts, ok, deficit, trans = solve_points(comp.ops, comp.par, phis, comp.aux)
         res = {"assembled": bool(ok.all()), "fail_frac": float(1 - ok.mean()),
                "deficit": float(deficit.max())}
         min_trans = float(np.degrees(np.arcsin(np.clip(trans.min(), 0, 1)))) if len(comp.dyads) else 90.0
@@ -312,12 +342,18 @@ class Evaluator:
         res["cov_glass"] = float((self._wg * union).sum() / g.glass_area)
         res["cov_dlo"] = float((self._wd * union).sum() / g.dlo_area)
         res["per_blade_dlo"] = [float((self._wd * cov[b]).sum() / g.dlo_area) for b in range(cov.shape[0])]
+        for zk, zm in self._zones.items():
+            tot = float((g.w * zm).sum())
+            res["zone_" + zk] = float((g.w * zm * union).sum() / tot) if tot > 0 else 1.0
+        left = g.U < 0                      # driver's half of the glass (left-hand drive)
+        res["cov_dlo_driver_half"] = float((self._wd * union * left).sum() / (self._wd * left).sum())
+        res["cov_dlo_passenger_half"] = float((self._wd * union * ~left).sum() / (self._wd * ~left).sum())
         res["overlap_dlo"] = float(sum(res["per_blade_dlo"]) - res["cov_dlo"])
         c = constraint_scan(pts, comp.blades, comp.body, comp.body_wiper, comp.body_rad,
                             comp.body_isblade, comp.body_owner, comp.body_stack, g.sdf_glass, g.sdf_dlo, g.u0, g.v0, g.h,
                             cfg.edge_margin, self.ws._cyb, self.ws._Rb,
                             self._cowl_half_u, self._cowl_corner_v, cfg.half_car_width,
-                            0, cfg.park_margin, cfg.nsamp)
+                            0, cfg.park_margin, cfg.nsamp, self.ws.p.frit_bottom)
         res["blade_out_mm"] = float(c[0])
         res["link_out_mm"] = float(c[1])
         res["min_clear_mm"] = float(c[2])
@@ -363,7 +399,7 @@ class Evaluator:
         if not res["assembled"]:
             p += 2.0 + res["fail_frac"] + 0.002 * res["deficit"]
         p += 0.004 * max(0.0, res["blade_out_mm"] - 0.5) + 0.5 * res["blade_out_frac"]
-        p += 0.004 * max(0.0, res["link_out_mm"] - 0.5)
+        p += 0.03 * max(0.0, res["link_out_mm"] - 0.25)
         p += 0.006 * max(0.0, cfg.clearance - res["min_clear_mm"]) + 1.0 * res["collide_frac"]
         p += 0.006 * max(0.0, res["park_viol_mm"])
         p += 0.01 * max(0.0, cfg.min_trans_deg - res["min_trans_deg"])

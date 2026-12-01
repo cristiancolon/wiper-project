@@ -1,0 +1,31 @@
+  gen    0  best -2.3651  t=3s
+  gen   20  best -1.2350  t=8s
+  gen   40  best -0.8291  t=14s
+  gen   60  best -0.7114  t=25s
+  gen   80  best -0.5748  t=37s
+  gen  100  best -0.5567  t=49s
+  gen  120  best -0.4473  t=63s
+  gen  140  best -0.3519  t=77s
+  gen  160  best -0.3159  t=88s
+  gen  180  best -0.2866  t=100s
+  gen  200  best -0.2687  t=114s
+  gen  220  best -0.2687  t=126s
+  gen  240  best -0.2676  t=138s
+  gen  260  best -0.2635  t=150s
+  gen  280  best -0.2627  t=162s
+  gen  300  best -0.2590  t=176s
+DE done -0.25689322301600237 188.97864723205566
+  cma it   25 best -0.2918 sigma 0.0236 t=6s
+  cma it   50 best -0.2737 sigma 0.0206 t=9s
+  cma it   75 best -0.2640 sigma 0.0170 t=13s
+  cma it  100 best -0.2605 sigma 0.0112 t=17s
+  cma it  125 best -0.2571 sigma 0.0082 t=22s
+  cma it  150 best -0.2566 sigma 0.0057 t=26s
+  cma it  175 best -0.2557 sigma 0.0039 t=29s
+  cma it  200 best -0.2553 sigma 0.0031 t=33s
+  cma it  225 best -0.2551 sigma 0.0025 t=38s
+  cma it  250 best -0.2549 sigma 0.0021 t=42s
+  cma it  275 best -0.2548 sigma 0.0016 t=46s
+CMA done -0.25474733635923186 237.90770053863525
+{"assembled": true, "fail_frac": 0.0, "deficit": 0.0, "min_trans_deg": 29.989023255796926, "cov_glass": 0.8337605935570414, "cov_dlo": 0.9171388405041913, "per_blade_dlo": [0.9171388405041913, 0.0], "zone_A": 0.9629504001935271, "zone_B": 0.9547533890001737, "zone_C": 1.0, "cov_dlo_driver_half": 0.968374605402783, "cov_dlo_passenger_half": 0.8659030756050554, "overlap_dlo": 0.0, "blade_out_mm": 200.0, "link_out_mm": 0.1036133661549983, "min_clear_mm": 90.89511969055107, "park_viol_mm": -0.597217423017355, "collide_frac": 0.0, "blade_out_frac": 1.0, "blade_len": [650.0, 450.0], "mid_travel_mm": [3980.0842035695023, 43.515369745419534], "max_tip_speed_mm_per_rad": [2222.069711406396, 13.440647745646212], "feasible": false}
+{"D_p1x": 893.3861404072798, "D_depth1": 355.76577003757626, "D_a1": 708.9062237709469, "D_th_park": 221.98211403488432, "D_swing": -110.79303797221463, "D_p2x": -362.792419471432, "D_depth2": 598.7723381560063, "D_a2": 991.5306186377209, "D_h": 507.44942241636323, "D_mx": 844.4722727637063, "D_my": 27.76310569876796, "D_bang": -8.545144597392692, "P_p1x": -100.52790727871138, "P_depth1": 586.1954868521578, "P_a1": 818.8256402029568, "P_th_park": -66.7985674732242, "P_swing": 1.275221101037829, "P_p2x": -11.78380971978686, "P_depth2": 524.4540475126042, "P_a2": 787.276077497512, "P_h": 813.8422783289756, "P_mx": 666.4892350604985, "P_my": 330.18649737759847, "P_bang": -108.60967326266804, "P_lead": 59.14433028965237}

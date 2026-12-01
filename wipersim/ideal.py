@@ -83,7 +83,7 @@ class IdealArticulated:
         blades = np.array([[2, 3], [6, 7]], dtype=np.int64)
         body = np.array([[2, 3], [0, 1], [1, 4], [6, 7], [8, 5]], dtype=np.int64)
         return Compiled(names=["G", "TD", "AD", "BD", "H", "TP", "AP", "BP", "Hs"],
-                        ops=np.zeros((9, 4), dtype=np.int64), par=np.zeros((9, 4)),
+                        ops=np.zeros((9, 4), dtype=np.int64), par=np.zeros((9, 4)), aux=np.zeros((9, 24)),
                         blades=blades, blade_wiper=np.array([0, 1]),
                         body=body, body_wiper=np.zeros(5, dtype=np.int64),
                         body_rad=np.full(5, 10.0), body_isblade=np.array([True, False, False, True, False]),
@@ -105,7 +105,8 @@ def evaluate_poses(ev, comp, pts):
     c = constraint_scan(pts, comp.blades, comp.body, comp.body_wiper, comp.body_rad,
                         comp.body_isblade, comp.body_owner, comp.body_stack, g.sdf_glass, g.sdf_dlo,
                         g.u0, g.v0, g.h, cfg.edge_margin, ev.ws._cyb, ev.ws._Rb,
-                        ev._cowl_half_u, ev._cowl_corner_v, cfg.half_car_width, 0, cfg.park_margin, cfg.nsamp)
+                        ev._cowl_half_u, ev._cowl_corner_v, cfg.half_car_width, 0, cfg.park_margin, cfg.nsamp,
+                        ev.ws.p.frit_bottom)
     res["blade_out_mm"], res["link_out_mm"], res["min_clear_mm"] = float(c[0]), float(c[1]), float(c[2])
     res["park_viol_mm"], res["collide_frac"], res["blade_out_frac"] = float(c[3]), float(c[4]), float(c[5])
     res["_cov"] = cov
@@ -115,7 +116,9 @@ def evaluate_poses(ev, comp, pts):
 class IdealArticulatedFourier(IdealArticulated):
     """Same layout, but the fold angle is a truncated Fourier series in the motor angle
 
-        beta(phi) = b0 + sum_k a_k cos(k phi) + c_k sin(k phi),   k = 1..H
+        beta(phi) = beta_park + sum_k a_k (cos(k phi) - 1) + c_k sin(k phi),   k = 1..H
+
+    (so the first coefficient is the fold angle at park, phi = 0)
 
     -- the class of functions a drag link from a second crank pin / rocker produces
     to first order, so the result is a realistic target for linkage synthesis.
@@ -126,14 +129,14 @@ class IdealArticulatedFourier(IdealArticulated):
         self.K = 1 + 2 * H
         names = ["b0"] + [f"{c}{k}" for k in range(1, H + 1) for c in ("a", "c")]
         self.names = NAMES_GEO + names
-        self.lo = np.array([-150, 15, 330, 5, 80, -12, 500, -90, 235, -75] + [-200.0] + [-150.0] * (2 * H), float)
-        self.hi = np.array([150, 150, 460, 45, 165, 12, 900, 90, 560, 75] + [200.0] + [150.0] * (2 * H), float)
+        self.lo = np.array([-150, 15, 330, 5, 80, -12, 500, -90, 200, -75] + [150.0] + [-150.0] * (2 * H), float)
+        self.hi = np.array([150, 150, 460, 45, 165, 12, 900, 90, 560, 75] + [210.0] + [150.0] * (2 * H), float)
 
     def beta_deg(self, x, phis):
         c = np.asarray(x[10:10 + self.K], float)
         b = np.full_like(phis, c[0])
         for k in range(1, self.H + 1):
-            b = b + c[2 * k - 1] * np.cos(k * phis) + c[2 * k] * np.sin(k * phis)
+            b = b + c[2 * k - 1] * (np.cos(k * phis) - 1.0) + c[2 * k] * np.sin(k * phis)
         return b
 
     def poses(self, x, phis):

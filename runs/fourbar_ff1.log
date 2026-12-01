@@ -1,0 +1,31 @@
+  gen    0  best -1.9194  t=4s
+  gen   20  best -1.2461  t=10s
+  gen   40  best -0.8579  t=16s
+  gen   60  best -0.8579  t=24s
+  gen   80  best -0.8579  t=32s
+  gen  100  best -0.7510  t=40s
+  gen  120  best -0.7295  t=46s
+  gen  140  best -0.7154  t=52s
+  gen  160  best -0.5564  t=59s
+  gen  180  best -0.5407  t=66s
+  gen  200  best -0.5227  t=75s
+  gen  220  best -0.5170  t=85s
+  gen  240  best -0.5051  t=94s
+  gen  260  best -0.5029  t=101s
+  gen  280  best -0.5021  t=108s
+  gen  300  best -0.4992  t=116s
+DE done -0.4958129481843626 122.63586354255676
+  cma it   25 best -0.5233 sigma 0.0235 t=4s
+  cma it   50 best -0.5163 sigma 0.0213 t=7s
+  cma it   75 best -0.4965 sigma 0.0170 t=8s
+  cma it  100 best -0.4831 sigma 0.0159 t=10s
+  cma it  125 best -0.4696 sigma 0.0132 t=12s
+  cma it  150 best -0.4552 sigma 0.0109 t=14s
+  cma it  175 best -0.4382 sigma 0.0101 t=16s
+  cma it  200 best -0.4301 sigma 0.0084 t=17s
+  cma it  225 best -0.4279 sigma 0.0071 t=19s
+  cma it  250 best -0.4256 sigma 0.0060 t=21s
+  cma it  275 best -0.4244 sigma 0.0051 t=22s
+CMA done -0.4234886621277816 147.04176950454712
+{"assembled": true, "fail_frac": 0.0, "deficit": 0.0, "min_trans_deg": 30.026280205067994, "cov_glass": 0.7145119604706804, "cov_dlo": 0.7672288302464537, "per_blade_dlo": [0.0, 0.7672288302464537], "overlap_dlo": 0.0, "blade_out_mm": 200.0, "link_out_mm": 0.0, "min_clear_mm": 60.76151554659175, "park_viol_mm": -3.4614911298774587, "collide_frac": 0.0, "blade_out_frac": 1.0, "blade_len": [650.0, 450.0], "mid_travel_mm": [88.48454947030254, 4577.4767496441655], "max_tip_speed_mm_per_rad": [37.200078310008784, 1682.4982715523117], "feasible": false}
+{"D_p1x": 404.32078396242423, "D_depth1": 494.90034779464355, "D_a1": 355.99866012848196, "D_th_park": 300.8267739231554, "D_swing": -4.005997116031111, "D_p2x": 574.366270898953, "D_depth2": 305.25346323571733, "D_a2": 793.7486129950727, "D_h": 331.9199043905879, "D_mx": 105.49490371590252, "D_my": 181.81041443094728, "D_bang": -128.60201941515825, "P_p1x": -457.4407100385606, "P_depth1": 23.68003539336501, "P_a1": 908.9696615536385, "P_th_park": 318.64940673964674, "P_swing": 117.98463496229908, "P_p2x": -520.4207839980139, "P_depth2": 15.095317813780387, "P_a2": 937.6427775932054, "P_h": 47.04683712885766, "P_mx": -198.8438353379787, "P_my": -708.870420798494, "P_bang": 40.916405734915486, "P_lead": -1.1828778668461695}

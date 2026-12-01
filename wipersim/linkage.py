@@ -13,6 +13,10 @@ turns one way).  Every point is one of
   rock     idealised harmonic rocker used only for exploration (replaced by a
            real crank-rocker drive in the final designs):
            P = C + r (cos th, sin th), th = th_park + (th_end - th_park)(1 - cos(phi + lead))/2
+  fold     a joint whose angle is a prescribed periodic function of the motor angle
+           (a cam on the motor shaft):  P = C + r u(angle(A->B) + off + beta(phi)),
+           beta(phi) = b0 + sum_k a_k (cos k phi - 1) + c_k sin k phi.  Used only for
+           the clearly labelled cam-steered variant.
   gear     P = C + r (cos(k * angle(A->B) + off), sin(...)) : a point on a gear
            centred at C that turns k times the rotation of link AB (optional;
            the headline designs use only ground/crank/dyad/rigid)
@@ -33,12 +37,14 @@ from dataclasses import dataclass, field
 import numpy as np
 from numba import njit
 
-GROUND, CRANK, DYAD, RIGID, GEAR, ROCK = 0, 1, 2, 3, 4, 5
-_TYPES = {"ground": GROUND, "crank": CRANK, "dyad": DYAD, "rigid": RIGID, "gear": GEAR, "rock": ROCK}
+GROUND, CRANK, DYAD, RIGID, GEAR, ROCK, FOLD = 0, 1, 2, 3, 4, 5, 6
+_TYPES = {"ground": GROUND, "crank": CRANK, "dyad": DYAD, "rigid": RIGID, "gear": GEAR, "rock": ROCK,
+          "fold": FOLD}
+NAUX = 24
 
 
 @njit(cache=True)
-def solve_points(ops, par, phis):
+def solve_points(ops, par, phis, aux):
     """Evaluate all points for every crank angle.
 
     Returns pts (N, n_ops, 2), ok (N,), deficit (N,) (how badly dyads failed to
@@ -118,6 +124,17 @@ def solve_points(ops, par, phis):
                 ey = dy / d
                 pts[i, k, 0] = ax + par[k, 0] * ex - par[k, 1] * ey
                 pts[i, k, 1] = ay + par[k, 0] * ey + par[k, 1] * ex
+            elif t == 6:  # FOLD: joint angle prescribed as a Fourier series of the motor angle (cam)
+                a = ops[k, 1]
+                b = ops[k, 2]
+                c = ops[k, 3]
+                nh = int(aux[k, 0])
+                be = aux[k, 1]
+                for q in range(1, nh + 1):
+                    be += aux[k, 2 * q] * (math.cos(q * phi) - 1.0) + aux[k, 2 * q + 1] * math.sin(q * phi)
+                ang = math.atan2(pts[i, b, 1] - pts[i, a, 1], pts[i, b, 0] - pts[i, a, 0]) + par[k, 1] + be
+                pts[i, k, 0] = pts[i, c, 0] + par[k, 0] * math.cos(ang)
+                pts[i, k, 1] = pts[i, c, 1] + par[k, 0] * math.sin(ang)
             elif t == 5:  # ROCK: idealised harmonic rocker (exploration only)
                 c = ops[k, 1]
                 ang = par[k, 1] + (par[k, 2] - par[k, 1]) * 0.5 * (1 - math.cos(phi + par[k, 3]))
@@ -138,6 +155,7 @@ class Compiled:
     names: list
     ops: np.ndarray
     par: np.ndarray
+    aux: np.ndarray             # (n, NAUX) extra coefficients (fold op)
     blades: np.ndarray          # (nb, 2) point indices
     blade_wiper: np.ndarray     # (nb,) wiper index of each blade
     body: np.ndarray            # (ns, 2) point indices of body segments
@@ -183,6 +201,12 @@ class Mechanism:
         self.spec["points"][name] = {"type": "rock", "center": center, "r": float(r),
                                      "th_park_deg": float(th_park_deg), "th_end_deg": float(th_end_deg),
                                      "lead_deg": float(lead_deg)}
+        return name
+
+    def fold(self, name, center, a, b, r, coeffs_deg, offset_deg=0.0):
+        """coeffs_deg = [b0, a1, c1, a2, c2, ...] in degrees."""
+        self.spec["points"][name] = {"type": "fold", "center": center, "a": a, "b": b, "r": float(r),
+                                     "offset_deg": float(offset_deg), "coeffs_deg": [float(v) for v in coeffs_deg]}
         return name
 
     def gear(self, name, center, a, b, r, ratio, offset_deg=0.0):
@@ -237,6 +261,7 @@ def compile_spec(spec) -> Compiled:
     n = len(names)
     ops = np.zeros((n, 4), dtype=np.int64)
     par = np.zeros((n, 4))
+    aux = np.zeros((n, NAUX))
     dyads = []
     for k, nm in enumerate(names):
         d = spec["points"][nm]
@@ -260,6 +285,18 @@ def compile_spec(spec) -> Compiled:
             ops[k, 1] = idx[d["a"]]
             ops[k, 2] = idx[d["b"]]
             par[k, 0], par[k, 1] = d["xy"]
+        elif t == FOLD:
+            ops[k, 1] = idx[d["a"]]
+            ops[k, 2] = idx[d["b"]]
+            ops[k, 3] = idx[d["center"]]
+            par[k, 0] = d["r"]
+            par[k, 1] = math.radians(d.get("offset_deg", 0.0))
+            cf = d["coeffs_deg"]
+            nh = (len(cf) - 1) // 2
+            aux[k, 0] = nh
+            aux[k, 1] = math.radians(cf[0])
+            for q in range(2 * nh):
+                aux[k, 2 + q] = math.radians(cf[1 + q])
         elif t == ROCK:
             ops[k, 1] = idx[d["center"]]
             par[k, 0] = d["r"]
@@ -274,7 +311,7 @@ def compile_spec(spec) -> Compiled:
             par[k, 1] = d["ratio"]
             par[k, 2] = math.radians(d.get("offset_deg", 0.0))
         for j in (1, 2, 3):
-            used = {GROUND: (), CRANK: (1,), ROCK: (1,), DYAD: (1, 2), RIGID: (1, 2), GEAR: (1, 2, 3)}[t]
+            used = {GROUND: (), CRANK: (1,), ROCK: (1,), DYAD: (1, 2), RIGID: (1, 2), GEAR: (1, 2, 3), FOLD: (1, 2, 3)}[t]
             if j in used and ops[k, j] >= k:
                 raise ValueError(f"point {nm} references a point defined later")
     blades, bw, body, bodyw, brad, bisb, bown, bstack = [], [], [], [], [], [], [], []
@@ -294,7 +331,7 @@ def compile_spec(spec) -> Compiled:
         for s in w.get("stack", []):
             body.append((idx[s[0]], idx[s[1]])); bodyw.append(asm); brad.append(Mechanism.ARM_HALF_WIDTH)
             bisb.append(False); bown.append(wi); bstack.append(True)
-    return Compiled(names=names, ops=ops, par=par,
+    return Compiled(names=names, ops=ops, par=par, aux=aux,
                     blades=np.array(blades, dtype=np.int64).reshape(-1, 2),
                     blade_wiper=np.array(bw, dtype=np.int64),
                     body=np.array(body, dtype=np.int64).reshape(-1, 2),
@@ -334,3 +371,31 @@ def crank_rocker_from_swing(swing_deg, rocker_len, ground_len, time_ratio=1.0):
     r = abs(d2 - d1) / 2
     c = (d1 + d2) / 2
     return r, c
+
+
+def mirror_spec(spec):
+    """Mirror a mechanism left-right (u -> -u).  The motor then turns the other way round,
+    which is still one fixed direction."""
+    import copy
+    s = copy.deepcopy(spec)
+    for d in s["points"].values():
+        t = d["type"]
+        if t == "ground":
+            d["xy"] = [-d["xy"][0], d["xy"][1]]
+        elif t == "crank":
+            d["dir"] = -d.get("dir", 1.0)
+            d["phase_deg"] = 180.0 - d.get("phase_deg", 0.0)
+        elif t == "rock":
+            d["th_park_deg"] = 180.0 - d["th_park_deg"]
+            d["th_end_deg"] = 180.0 - d["th_end_deg"]
+        elif t == "dyad":
+            d["sign"] = -d.get("sign", 1)
+        elif t == "rigid":
+            d["xy"] = [d["xy"][0], -d["xy"][1]]
+        elif t == "gear":
+            d["offset_deg"] = 180.0 - d.get("offset_deg", 0.0) - 180.0 * d["ratio"]
+        elif t == "fold":
+            d["offset_deg"] = -d.get("offset_deg", 0.0)
+            d["coeffs_deg"] = [-v for v in d["coeffs_deg"]]
+    s.setdefault("meta", {})["mirrored"] = not s.get("meta", {}).get("mirrored", False)
+    return s

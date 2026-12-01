@@ -16,7 +16,7 @@ def count_links(spec):
     return spec.get("meta", {}).get("links"), spec.get("meta", {}).get("joints")
 
 
-def build(order=None, lede="", notes=None, out="viewer/index.html"):
+def build(order=None, lede="", notes=None, out="viewer/index.html", kpis=None, start=None):
     ws = Windshield()
     designs = []
     files = sorted(glob.glob(os.path.join(ROOT, "results/designs/*.json")))
@@ -31,7 +31,10 @@ def build(order=None, lede="", notes=None, out="viewer/index.html"):
         designs.append({"id": d["id"], "name": d["name"], "tag": d.get("tag", ""), "blurb": d.get("blurb", ""),
                         "kind": d.get("kind", ""), "spec": d["spec"], "res": d["res"],
                         "links": d.get("links", links), "joints": d.get("joints", joints)})
-    data = {"windshield": ws.export(), "designs": designs, "lede": lede, "notes": notes or []}
+    stock = next((d for d in designs if d["kind"] == "stock"), designs[0])
+    data = {"windshield": ws.export(), "designs": designs, "lede": lede, "notes": notes or [],
+            "kpis": kpis or [], "start": start or designs[0]["id"],
+            "stock_tip": max(stock["res"]["max_tip_speed_mm_per_rad"])}
     tpl = open(os.path.join(ROOT, "viewer/template.html")).read()
     html = tpl.replace("__DATA__", json.dumps(data, separators=(",", ":")).replace("</", "<\\/"))
     with open(os.path.join(ROOT, out), "w") as f:

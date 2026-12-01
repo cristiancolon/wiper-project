@@ -1,0 +1,6 @@
+  gen    0  best -1.2980  t=4s
+  gen   20  best -0.5649  t=14s
+  gen   40  best -0.3513  t=23s
+  gen   60  best -0.3400  t=31s
+  gen   80  best -0.3390  t=38s
+  gen  100  best -0.3386  t=45s

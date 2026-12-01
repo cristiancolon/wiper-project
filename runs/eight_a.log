@@ -1,0 +1,78 @@
+H5 fit0 sign+1 sign2-1 err 1.6 seed score -7.903 cov 0.791 asm True trans 6
+H5 fit0 sign-1 sign2-1 err 1.6 seed score -2.811 cov 0.715 asm True trans 6
+H5 fit1 sign+1 sign2-1 err 1.6 seed score -7.886 cov 0.791 asm True trans 6
+H5 fit1 sign-1 sign2-1 err 1.6 seed score -2.896 cov 0.711 asm True trans 6
+H5 fit2 sign+1 sign2-1 err 1.6 seed score -7.917 cov 0.794 asm True trans 6
+H5 fit2 sign-1 sign2-1 err 1.6 seed score -2.965 cov 0.689 asm True trans 6
+H6 fit0 sign+1 sign2+1 err 1.4 seed score -10.562 cov 0.797 asm False trans 1
+H6 fit0 sign-1 sign2+1 err 1.4 seed score -6.924 cov 0.774 asm False trans 1
+H6 fit1 sign+1 sign2+1 err 1.4 seed score -10.564 cov 0.798 asm False trans 1
+H6 fit1 sign-1 sign2+1 err 1.4 seed score -6.975 cov 0.772 asm False trans 1
+H6 fit2 sign+1 sign2+1 err 1.4 seed score -10.541 cov 0.796 asm False trans 1
+H6 fit2 sign-1 sign2+1 err 1.4 seed score -6.868 cov 0.778 asm False trans 1
+  gen    0  best -0.7387  t=3s
+  gen   20  best -0.4548  t=13s
+  gen   40  best 0.0574  t=22s
+  gen   60  best 0.4394  t=32s
+  gen   80  best 0.6503  t=42s
+  gen  100  best 0.7057  t=53s
+  gen  120  best 0.7090  t=63s
+  gen  140  best 0.7628  t=73s
+  gen  160  best 0.8035  t=84s
+  gen  180  best 0.8313  t=94s
+  gen  200  best 0.8470  t=104s
+  gen  220  best 0.8543  t=113s
+  gen  240  best 0.8583  t=124s
+  gen  260  best 0.8634  t=134s
+  gen  280  best 0.8695  t=143s
+  gen  300  best 0.8710  t=153s
+DE -1 -1 0.8721186918427787
+  cma it   25 best 0.7377 sigma 0.0177 t=3s
+  cma it   50 best 0.8425 sigma 0.0133 t=6s
+  cma it   75 best 0.8679 sigma 0.0106 t=8s
+  cma it  100 best 0.8856 sigma 0.0078 t=10s
+  cma it  125 best 0.8979 sigma 0.0065 t=12s
+  cma it  150 best 0.9011 sigma 0.0048 t=15s
+  cma it  175 best 0.9101 sigma 0.0071 t=18s
+  cma it  200 best 0.9248 sigma 0.0094 t=20s
+  cma it  225 best 0.9361 sigma 0.0081 t=22s
+  cma it  250 best 0.9416 sigma 0.0065 t=25s
+  cma it  275 best 0.9440 sigma 0.0064 t=27s
+  cma it  300 best 0.9471 sigma 0.0056 t=30s
+  cma it  325 best 0.9488 sigma 0.0045 t=32s
+  cma it  350 best 0.9501 sigma 0.0042 t=34s
+  cma it  375 best 0.9511 sigma 0.0032 t=36s
+CMA -1 -1 0.9513867025864599
+  gen    0  best -1.6589  t=3s
+  gen   20  best 0.1938  t=12s
+  gen   40  best 0.5751  t=21s
+  gen   60  best 0.8069  t=31s
+  gen   80  best 0.8345  t=40s
+  gen  100  best 0.8608  t=51s
+  gen  120  best 0.8994  t=63s
+  gen  140  best 0.9088  t=75s
+  gen  160  best 0.9147  t=88s
+  gen  180  best 0.9147  t=104s
+  gen  200  best 0.9272  t=121s
+  gen  220  best 0.9275  t=137s
+  gen  240  best 0.9305  t=161s
+  gen  260  best 0.9320  t=191s
+  gen  280  best 0.9320  t=230s
+  gen  300  best 0.9335  t=271s
+DE -1 1 0.9335714363534575
+  cma it   25 best 0.8732 sigma 0.0190 t=11s
+  cma it   50 best 0.9161 sigma 0.0115 t=17s
+  cma it   75 best 0.9277 sigma 0.0074 t=24s
+  cma it  100 best 0.9317 sigma 0.0059 t=30s
+  cma it  125 best 0.9360 sigma 0.0044 t=38s
+  cma it  150 best 0.9371 sigma 0.0035 t=45s
+  cma it  175 best 0.9377 sigma 0.0032 t=55s
+  cma it  200 best 0.9380 sigma 0.0026 t=64s
+  cma it  225 best 0.9383 sigma 0.0018 t=74s
+  cma it  250 best 0.9384 sigma 0.0013 t=82s
+  cma it  275 best 0.9385 sigma 0.0010 t=91s
+  cma it  300 best 0.9386 sigma 0.0006 t=100s
+  cma it  325 best 0.9386 sigma 0.0006 t=110s
+CMA -1 1 0.9386056081176924
+{"assembled": true, "fail_frac": 0.0, "deficit": 0.0, "min_trans_deg": 30.35438737616667, "cov_glass": 0.7346069401268032, "cov_dlo": 0.8412895959404006, "per_blade_dlo": [0.48296328052192466, 0.6388615069489475], "overlap_dlo": 0.2805351915304716, "blade_out_mm": 0.47505144828242685, "link_out_mm": 2.425519838966636, "min_clear_mm": 10.066861123540974, "park_viol_mm": -0.21768054247513646, "collide_frac": 0.0, "blade_out_frac": 0.0, "blade_len": [650.0, 450.0], "mid_travel_mm": [1589.0606456832286, 3035.4260583506184], "max_tip_speed_mm_per_rad": [689.8674923052444, 887.4993416578541], "feasible": false}
+{"px": -163.101764015577, "depth": 71.93128290512277, "mx": -385.8863945677641, "mdepth": 32.28527829859358, "R_D": 453.0272366658576, "th_park": 17.31235309693856, "swing": 100.48709279458768, "tilt_D": -6.955997326495088, "lever": 55.86440231092802, "hx": 888.727135568193, "hy": -72.96076950219742, "s": 164.82606593665895, "c": 835.315609796879, "fx": 208.0422826854217, "fy": 10.079083512125408, "bang": 33.590965507983384, "r2": 104.66510956787106, "psi2": -162.73359344025832, "g2x": 190.87748725797587, "g2depth": 390.2114175817638, "l2": 694.502906984805, "k2": 504.33520946566523, "qx": 102.35614407116714, "qy": 203.87899984111095}

@@ -1,0 +1,32 @@
+  gen    0  best -1.0662  t=6s
+  gen   20  best -0.3926  t=18s
+  gen   40  best -0.3311  t=36s
+  gen   60  best -0.3282  t=56s
+  gen   80  best -0.3273  t=77s
+  gen  100  best -0.2675  t=101s
+  gen  120  best -0.2382  t=118s
+  gen  140  best -0.2343  t=138s
+  gen  160  best -0.1037  t=156s
+  gen  180  best -0.0555  t=178s
+  gen  200  best -0.0368  t=198s
+  gen  220  best -0.0346  t=221s
+  gen  240  best -0.0334  t=245s
+  gen  260  best -0.0331  t=270s
+  gen  280  best -0.0331  t=295s
+DE done -0.03308552506438778 319.8988575935364
+  cma it   25 best 0.3394 sigma 0.0307 t=9s
+  cma it   50 best 0.7536 sigma 0.0284 t=14s
+  cma it   75 best 0.8275 sigma 0.0196 t=19s
+  cma it  100 best 0.8502 sigma 0.0164 t=23s
+  cma it  125 best 0.8614 sigma 0.0142 t=28s
+  cma it  150 best 0.8775 sigma 0.0166 t=33s
+  cma it  175 best 0.8847 sigma 0.0157 t=36s
+  cma it  200 best 0.8906 sigma 0.0205 t=40s
+  cma it  225 best 0.8979 sigma 0.0278 t=44s
+  cma it  250 best 0.9019 sigma 0.0255 t=47s
+  cma it  275 best 0.9033 sigma 0.0203 t=50s
+  cma it  300 best 0.9046 sigma 0.0151 t=55s
+  cma it  325 best 0.9052 sigma 0.0117 t=60s
+CMA done 0.9053504257030756 385.12934470176697
+{"assembled": true, "fail_frac": 0.0, "deficit": 0.0, "min_trans_deg": 90.0, "cov_glass": 0.6830786438774911, "cov_dlo": 0.8023363315945065, "per_blade_dlo": [0.7406063796741398, 0.4583974998908422], "overlap_dlo": 0.39666754797047554, "blade_out_mm": 0.43561769682486506, "link_out_mm": 0.013606189595037677, "min_clear_mm": 10.48522806793115, "park_viol_mm": -0.0821987238005022, "collide_frac": 0.0, "blade_out_frac": 0.0, "blade_len": [650.0, 450.0], "mid_travel_mm": [2428.3140570794567, 2150.465717203271], "max_tip_speed_mm_per_rad": [795.457325269737, 721.7568891157606], "feasible": true}
+{"D_px": 470.0387360080149, "D_depth": 440.4454459378485, "D_arm": 1019.8261903468716, "D_th_park": 149.32738771026052, "D_swing": -68.21370759673637, "D_tilt": 15.091021504796728, "P_px": 57.17883220290014, "P_depth": 243.05977478387135, "P_arm": 645.2134742902072, "P_th_park": 146.1112479716429, "P_swing": -95.48236676659477, "P_tilt": 12.560511058110833, "P_lead": 0.11038003437533916}

@@ -1,0 +1,72 @@
+H5 fit0 sign+1 fold_err 5.7deg  seed score -5.778 cov 0.770 asm False
+H5 fit0 sign-1 fold_err 5.7deg  seed score -2.885 cov 0.693 asm False
+H5 fit1 sign+1 fold_err 5.0deg  seed score -7.626 cov 0.744 asm True
+H5 fit1 sign-1 fold_err 5.0deg  seed score -5.008 cov 0.676 asm True
+H5 fit2 sign+1 fold_err 4.4deg  seed score -8.283 cov 0.719 asm True
+H5 fit2 sign-1 fold_err 4.4deg  seed score -5.946 cov 0.686 asm True
+H6 fit0 sign+1 fold_err 5.5deg  seed score -4.166 cov 0.703 asm True
+H6 fit0 sign-1 fold_err 5.5deg  seed score -2.258 cov 0.667 asm True
+H6 fit1 sign+1 fold_err 4.9deg  seed score -7.614 cov 0.700 asm True
+H6 fit1 sign-1 fold_err 4.9deg  seed score -4.777 cov 0.666 asm True
+H6 fit2 sign+1 fold_err 4.3deg  seed score -8.325 cov 0.698 asm True
+H6 fit2 sign-1 fold_err 4.3deg  seed score -5.733 cov 0.665 asm True
+  gen    0  best -0.4185  t=5s
+  gen   20  best 0.5172  t=25s
+  gen   40  best 0.5311  t=48s
+  gen   60  best 0.6037  t=72s
+  gen   80  best 0.8377  t=94s
+  gen  100  best 0.8723  t=115s
+  gen  120  best 0.8922  t=138s
+  gen  140  best 0.9010  t=162s
+  gen  160  best 0.9044  t=184s
+  gen  180  best 0.9084  t=197s
+  gen  200  best 0.9084  t=208s
+  gen  220  best 0.9099  t=219s
+  gen  240  best 0.9116  t=231s
+  gen  260  best 0.9164  t=243s
+  gen  280  best 0.9180  t=254s
+DE 1 0.9214228838684951
+  cma it   25 best 0.8730 sigma 0.0244 t=4s
+  cma it   50 best 0.9087 sigma 0.0144 t=7s
+  cma it   75 best 0.9196 sigma 0.0115 t=10s
+  cma it  100 best 0.9252 sigma 0.0103 t=12s
+  cma it  125 best 0.9307 sigma 0.0087 t=15s
+  cma it  150 best 0.9337 sigma 0.0066 t=17s
+  cma it  175 best 0.9363 sigma 0.0054 t=20s
+  cma it  200 best 0.9380 sigma 0.0041 t=22s
+  cma it  225 best 0.9389 sigma 0.0028 t=25s
+  cma it  250 best 0.9396 sigma 0.0025 t=27s
+  cma it  275 best 0.9399 sigma 0.0022 t=29s
+  cma it  300 best 0.9401 sigma 0.0021 t=32s
+CMA 1 0.9401697210425232
+  gen    0  best -1.0572  t=3s
+  gen   20  best 0.1339  t=11s
+  gen   40  best 0.5257  t=19s
+  gen   60  best 0.7126  t=36s
+  gen   80  best 0.7819  t=54s
+  gen  100  best 0.8392  t=71s
+  gen  120  best 0.8496  t=87s
+  gen  140  best 0.8549  t=105s
+  gen  160  best 0.8594  t=122s
+  gen  180  best 0.8612  t=139s
+  gen  200  best 0.8612  t=156s
+  gen  220  best 0.8633  t=172s
+  gen  240  best 0.8698  t=188s
+  gen  260  best 0.8704  t=204s
+  gen  280  best 0.8704  t=221s
+DE -1 0.8736578998034943
+  cma it   25 best 0.7282 sigma 0.0210 t=6s
+  cma it   50 best 0.8422 sigma 0.0141 t=10s
+  cma it   75 best 0.8714 sigma 0.0070 t=14s
+  cma it  100 best 0.8781 sigma 0.0067 t=18s
+  cma it  125 best 0.8921 sigma 0.0071 t=21s
+  cma it  150 best 0.8987 sigma 0.0072 t=25s
+  cma it  175 best 0.9027 sigma 0.0055 t=29s
+  cma it  200 best 0.9058 sigma 0.0057 t=32s
+  cma it  225 best 0.9078 sigma 0.0043 t=36s
+  cma it  250 best 0.9087 sigma 0.0026 t=41s
+  cma it  275 best 0.9093 sigma 0.0017 t=44s
+  cma it  300 best 0.9096 sigma 0.0013 t=48s
+CMA -1 0.9097804702441278
+{"assembled": true, "fail_frac": 0.0, "deficit": 0.0, "min_trans_deg": 29.99505414421182, "cov_glass": 0.7166831872465751, "cov_dlo": 0.8325174782075748, "per_blade_dlo": [0.5196109735928509, 0.5625145341721447], "overlap_dlo": 0.24960802955742079, "blade_out_mm": 0.5278139448838797, "link_out_mm": 0.0050155331723544805, "min_clear_mm": 10.00979146036967, "park_viol_mm": -0.0044494495125491085, "collide_frac": 0.0, "blade_out_frac": 0.002777777777777778, "blade_len": [650.0, 450.0], "mid_travel_mm": [1610.0014942608198, 2704.216998517347], "max_tip_speed_mm_per_rad": [630.6035355321271, 718.4927779313473], "feasible": false}
+{"px": -199.99804196093726, "depth": 27.443653643370393, "mx": -657.0629247976262, "mdepth": 434.8582274873103, "R_D": 399.1600526212613, "th_park": 16.101438035857512, "swing": 115.55122569125953, "tilt_D": -2.0192893319255756, "lever": 40.074624135027044, "hx": 513.9931637918534, "hy": -57.60627227629663, "s": 594.6268255304095, "c": 916.3780433185951, "fx": -109.4488297415453, "fy": 199.0538307789518, "bang": -53.59477366727262, "rq": 41.83058639065745, "psi": 52.07788169094948}

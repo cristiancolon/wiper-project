@@ -1,0 +1,74 @@
+H1 fit0 sign+1 fold_err 0.1deg  seed score -4.061 cov 0.771 asm False
+H1 fit0 sign-1 fold_err 0.1deg  seed score -1.823 cov 0.798 asm False
+H1 fit1 sign+1 fold_err 0.1deg  seed score -4.008 cov 0.774 asm False
+H1 fit1 sign-1 fold_err 0.1deg  seed score -1.788 cov 0.798 asm False
+H1 fit2 sign+1 fold_err 0.1deg  seed score -3.800 cov 0.793 asm False
+H1 fit2 sign-1 fold_err 0.1deg  seed score -1.685 cov 0.798 asm False
+H2 fit0 sign+1 fold_err 0.5deg  seed score 0.234 cov 0.823 asm True
+H2 fit0 sign-1 fold_err 0.5deg  seed score -1.792 cov 0.739 asm True
+H2 fit1 sign+1 fold_err 0.5deg  seed score 0.234 cov 0.823 asm True
+H2 fit1 sign-1 fold_err 0.5deg  seed score -1.792 cov 0.739 asm True
+H2 fit2 sign+1 fold_err 0.5deg  seed score 0.234 cov 0.823 asm True
+H2 fit2 sign-1 fold_err 0.5deg  seed score -1.792 cov 0.739 asm True
+H3 fit0 sign+1 fold_err 2.4deg  seed score -9.062 cov 0.778 asm False
+H3 fit0 sign-1 fold_err 2.4deg  seed score -7.316 cov 0.735 asm False
+H3 fit1 sign+1 fold_err 2.4deg  seed score -9.062 cov 0.778 asm False
+H3 fit1 sign-1 fold_err 2.4deg  seed score -7.316 cov 0.735 asm False
+H3 fit2 sign+1 fold_err 2.4deg  seed score -9.062 cov 0.778 asm False
+H3 fit2 sign-1 fold_err 2.4deg  seed score -7.316 cov 0.735 asm False
+  gen    0  best 0.2335  t=3s
+  gen   20  best 0.4351  t=11s
+  gen   40  best 0.8259  t=20s
+  gen   60  best 0.9073  t=29s
+  gen   80  best 0.9117  t=37s
+  gen  100  best 0.9221  t=45s
+  gen  120  best 0.9279  t=53s
+  gen  140  best 0.9323  t=61s
+  gen  160  best 0.9370  t=69s
+  gen  180  best 0.9405  t=78s
+  gen  200  best 0.9405  t=94s
+  gen  220  best 0.9414  t=112s
+  gen  240  best 0.9425  t=128s
+DE 1 0.942740132495704
+  cma it   25 best 0.8710 sigma 0.0202 t=5s
+  cma it   50 best 0.9241 sigma 0.0148 t=9s
+  cma it   75 best 0.9346 sigma 0.0120 t=13s
+  cma it  100 best 0.9405 sigma 0.0103 t=17s
+  cma it  125 best 0.9443 sigma 0.0089 t=21s
+  cma it  150 best 0.9475 sigma 0.0069 t=25s
+  cma it  175 best 0.9488 sigma 0.0045 t=29s
+  cma it  200 best 0.9504 sigma 0.0038 t=33s
+  cma it  225 best 0.9515 sigma 0.0038 t=37s
+  cma it  250 best 0.9525 sigma 0.0033 t=40s
+  cma it  275 best 0.9528 sigma 0.0027 t=45s
+  cma it  300 best 0.9530 sigma 0.0023 t=49s
+CMA 1 0.9530600095387661
+  gen    0  best -0.1472  t=5s
+  gen   20  best 0.0931  t=22s
+  gen   40  best 0.4841  t=40s
+  gen   60  best 0.5957  t=57s
+  gen   80  best 0.6604  t=75s
+  gen  100  best 0.7011  t=92s
+  gen  120  best 0.7236  t=110s
+  gen  140  best 0.7365  t=127s
+  gen  160  best 0.7497  t=145s
+  gen  180  best 0.7697  t=164s
+  gen  200  best 0.7740  t=182s
+  gen  220  best 0.7832  t=200s
+  gen  240  best 0.7865  t=217s
+DE -1 0.7883184126169142
+  cma it   25 best 0.5408 sigma 0.0310 t=6s
+  cma it   50 best 0.6949 sigma 0.0193 t=9s
+  cma it   75 best 0.7633 sigma 0.0117 t=14s
+  cma it  100 best 0.7833 sigma 0.0094 t=19s
+  cma it  125 best 0.7901 sigma 0.0059 t=23s
+  cma it  150 best 0.7983 sigma 0.0040 t=28s
+  cma it  175 best 0.8013 sigma 0.0026 t=32s
+  cma it  200 best 0.8027 sigma 0.0017 t=36s
+  cma it  225 best 0.8037 sigma 0.0011 t=40s
+  cma it  250 best 0.8041 sigma 0.0006 t=45s
+  cma it  275 best 0.8043 sigma 0.0004 t=49s
+  cma it  300 best 0.8044 sigma 0.0003 t=54s
+CMA -1 0.8043946737912795
+{"assembled": true, "fail_frac": 0.0, "deficit": 0.0, "min_trans_deg": 30.205581271758422, "cov_glass": 0.7324863687988377, "cov_dlo": 0.8429158082470574, "per_blade_dlo": [0.49415560265276165, 0.6476814276064488], "overlap_dlo": 0.2989212220121531, "blade_out_mm": 0.530210081825846, "link_out_mm": 2.583535197732033, "min_clear_mm": 10.07917376431461, "park_viol_mm": -0.07856947714867601, "collide_frac": 0.0, "blade_out_frac": 0.002777777777777778, "blade_len": [650.0, 450.0], "mid_travel_mm": [1619.7670365096465, 2980.757276582344], "max_tip_speed_mm_per_rad": [691.7792288960372, 863.6318633685701], "feasible": false}
+{"px": -174.09045620153069, "depth": 81.81244949522304, "mx": -239.6116285950119, "mdepth": 481.8213351090734, "R_D": 469.88408235246715, "th_park": 18.325657105977402, "swing": 98.75429758310241, "tilt_D": -8.524380728762736, "lever": 93.52685533873074, "hx": 885.3166098213403, "hy": -75.91991381243238, "s": 184.32002403981537, "c": 1218.7195522636878, "fx": -125.55675439430593, "fy": -141.25999465624216, "bang": -96.7106083190056, "rq": 122.61500159376763, "psi": 106.20533222726522}

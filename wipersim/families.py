@@ -244,10 +244,10 @@ class SixBarArticulated(Family):
 
     def __init__(self, sign=1, max_swing=150.0):
         self.sign = sign
-        self.lo = np.array([-200, 15, -700, 20, 330, 0, 60, -12, 40, 450, -110,
-                            40, 200, -650, -500, -180, 5, -180], float)
+        self.lo = np.array([-200, 15, -700, 15, 330, 0, 60, -12, 40, 450, -110,
+                            40, 200, -650, -650, -180, 5, -180], float)
         self.hi = np.array([200, 200, 700, 500, 470, 50, max_swing, 12, 160, 900, 110,
-                            400, 1400, 650, 500, 180, 400, 180], float)
+                            600, 1700, 650, 650, 180, 400, 180], float)
 
     def build(self, x, name="six-bar articulated"):
         from .designs import add_rocker_drive
@@ -281,4 +281,143 @@ class SixBarArticulated(Family):
         m.set_park(0.0)
         m.spec["meta"].update({"family": "SixBarArticulated", "x": [float(v) for v in x],
                                "drive": info, "links": 5, "joints": 7})
+        return m
+
+
+class EightBarArticulated(Family):
+    """Articulated layout with a coupler-point fold drive (eight-bar, 10 revolute joints).
+
+    As SixBarArticulated, but the drag link is anchored on a point Q of the coupler
+    of a small secondary crank-rocker (crank pin 2 -> coupler -> rocker on ground
+    pivot G2).  A coupler point traces a sextic curve, so the fold angle can follow a
+    much richer function of the motor angle than a plain crank pin allows.
+
+    Moving links: crank, drive rod, primary arm, secondary coupler, secondary rocker,
+    drag link, forearm (7).  DOF = 3*7 - 2*10 = 1.
+
+    x = [px, depth, mx, mdepth, R_D, th_park, swing, tilt_D, lever, hx, hy,
+         s, c, fx, fy, bang,  r2, psi2, g2x, g2depth, l2, k2, qx, qy]
+    """
+
+    names = ["px", "depth", "mx", "mdepth", "R_D", "th_park", "swing", "tilt_D", "lever",
+             "hx", "hy", "s", "c", "fx", "fy", "bang",
+             "r2", "psi2", "g2x", "g2depth", "l2", "k2", "qx", "qy"]
+
+    def __init__(self, sign=1, sign2=1, max_swing=150.0):
+        self.sign = sign
+        self.sign2 = sign2
+        self.lo = np.array([-200, 15, -700, 15, 330, 0, 60, -12, 40, 450, -110,
+                            40, 200, -650, -650, -180,
+                            10, -180, -800, 15, 60, 40, -700, -700], float)
+        self.hi = np.array([200, 200, 700, 500, 470, 50, max_swing, 12, 160, 900, 110,
+                            600, 1700, 650, 650, 180,
+                            300, 180, 800, 600, 900, 700, 700, 700], float)
+
+    def build(self, x, name="eight-bar articulated"):
+        from .designs import add_rocker_drive
+        (px, depth, mx, mdepth, R_D, th_park, swing, tilt_D, lever, hx, hy,
+         s, c, fx, fy, bang, r2, psi2, g2x, g2depth, l2, k2, qx, qy) = [float(v) for v in x]
+        m = Mechanism(name)
+        G = m.ground("G", *pivot_xy(px, depth))
+        M = m.ground("M", *pivot_xy(mx, mdepth))
+        K, pin, info = add_rocker_drive(m, "1", "M", G, th_park, th_park + swing, lever, None)
+        off = info["lever_off"]
+        blen = BLEN["D"]
+        b = math.radians(tilt_D)
+        T = m.rigid("TD", G, K, *_rot(R_D, 0.0, -off))
+        A = m.rigid("AD", G, K, *_rot(R_D - 0.5 * blen * math.cos(b), -0.5 * blen * math.sin(b), -off))
+        B = m.rigid("BD", G, K, *_rot(R_D + 0.5 * blen * math.cos(b), 0.5 * blen * math.sin(b), -off))
+        H = m.rigid("H", G, K, *_rot(hx, hy, -off))
+        ph1 = m.spec["points"][pin]["phase_deg"]
+        G2 = m.ground("G2", *pivot_xy(g2x, g2depth))
+        C2 = m.crank("C2", M, r2, phase_deg=ph1 + psi2)
+        B2 = m.dyad("B2", C2, G2, l2, k2, self.sign2)
+        Q = m.rigid("Q", C2, B2, qx, qy)
+        S = m.dyad("S", H, Q, s, c, self.sign)
+        blenp = BLEN["P"]
+        bb = math.radians(bang)
+        TP = m.rigid("TP", H, S, fx, fy)
+        AP = m.rigid("AP", H, S, fx - 0.5 * blenp * math.cos(bb), fy - 0.5 * blenp * math.sin(bb))
+        BP = m.rigid("BP", H, S, fx + 0.5 * blenp * math.cos(bb), fy + 0.5 * blenp * math.sin(bb))
+        Hs = m.rigid("Hs", H, TP, 40.0, 0.0)
+        m.wiper("driver", (A, B), [(G, T), (T, H)], color=COL["D"], blade_len=blen, assembly=0)
+        m.wiper("passenger", (AP, BP), [(Hs, TP)], color=COL["P"], blade_len=blenp, assembly=0,
+                stack=[(H, S), (S, TP), (Q, S)])
+        m.drive((M, C2), (C2, B2), (B2, G2), (C2, Q), (B2, Q))
+        m.set_park(0.0)
+        m.spec["meta"].update({"family": "EightBarArticulated", "x": [float(v) for v in x],
+                               "drive": info, "links": 7, "joints": 10})
+        return m
+
+
+class CamArticulated(Family):
+    """Articulated layout with the fold joint steered by a cam on the motor shaft.
+
+    The sweep is produced by the same crank-rocker as in the six-bar.  The fold
+    angle of the forearm is a prescribed periodic function of the motor angle
+    (H harmonics), which is what a cam and follower deliver.  This is *not* a pure
+    linkage; it is kept as a separate, clearly labelled variant.
+
+    x = [px, depth, mx, mdepth, R_D, th_park, swing, tilt_D, lever, hx, hy, cP, eps,
+         b0, a1, c1, ..., aH, cH]
+    """
+
+    def __init__(self, H=5, max_swing=150.0):
+        self.H = H
+        self.names = ["px", "depth", "mx", "mdepth", "R_D", "th_park", "swing", "tilt_D", "lever",
+                      "hx", "hy", "cP", "eps", "b0"] + [f"{c}{k}" for k in range(1, H + 1) for c in ("a", "c")]
+        self.lo = np.array([-200, 15, -700, 15, 330, 0, 60, -12, 40, 450, -110, 200, -75, 150] + [-150.0] * (2 * H), float)
+        self.hi = np.array([200, 200, 700, 500, 470, 50, max_swing, 12, 160, 900, 110, 560, 75, 210] + [150.0] * (2 * H), float)
+
+    def build(self, x, name="cam-steered articulated"):
+        from .designs import add_rocker_drive
+        px, depth, mx, mdepth, R_D, th_park, swing, tilt_D, lever, hx, hy, cP, eps = [float(v) for v in x[:13]]
+        coeffs = [float(v) for v in x[13:14 + 2 * self.H]]
+        m = Mechanism(name)
+        G = m.ground("G", *pivot_xy(px, depth))
+        M = m.ground("M", *pivot_xy(mx, mdepth))
+        K, pin, info = add_rocker_drive(m, "1", "M", G, th_park, th_park + swing, lever, None)
+        off = info["lever_off"]
+        blen = BLEN["D"]
+        b = math.radians(tilt_D)
+        T = m.rigid("TD", G, K, *_rot(R_D, 0.0, -off))
+        A = m.rigid("AD", G, K, *_rot(R_D - 0.5 * blen * math.cos(b), -0.5 * blen * math.sin(b), -off))
+        B = m.rigid("BD", G, K, *_rot(R_D + 0.5 * blen * math.cos(b), 0.5 * blen * math.sin(b), -off))
+        H = m.rigid("H", G, K, *_rot(hx, hy, -off))
+        # forearm direction = arm direction + beta(phi); the arm direction is (G->K) rotated by -off
+        TP = m.fold("TP", H, G, K, cP, coeffs, offset_deg=-off)
+        blenp = BLEN["P"]
+        e = math.radians(eps)
+        AP = m.rigid("AP", H, TP, cP - 0.5 * blenp * math.cos(e), -0.5 * blenp * math.sin(e))
+        BP = m.rigid("BP", H, TP, cP + 0.5 * blenp * math.cos(e), 0.5 * blenp * math.sin(e))
+        Hs = m.rigid("Hs", H, TP, 40.0, 0.0)
+        m.wiper("driver", (A, B), [(G, T), (T, H)], color=COL["D"], blade_len=blen, assembly=0)
+        m.wiper("passenger", (AP, BP), [(Hs, TP)], color=COL["P"], blade_len=blenp, assembly=0, stack=[(H, Hs)])
+        m.set_park(0.0)
+        m.spec["meta"].update({"family": "CamArticulated", "x": [float(v) for v in x], "drive": info,
+                               "links": "4 + cam follower", "joints": "5 + cam"})
+        return m
+
+
+class SimpleArmsReal(Family):
+    """Two plain pivot arms with a real drive: one motor crank, one rod per arm (two crank pins)."""
+
+    per = ["px", "depth", "arm", "th_park", "swing", "tilt"]
+
+    def __init__(self, max_swing=118.0):
+        self.names = [f"D_{k}" for k in self.per] + [f"P_{k}" for k in self.per] + ["P_lead", "mx", "mdepth"]
+        lo1 = [-850, 15, 150, -90, -max_swing, -70]
+        hi1 = [850, 450, 1100, 270, max_swing, 70]
+        self.lo = np.array(lo1 + lo1 + [-70.0, -800, 20], float)
+        self.hi = np.array(hi1 + hi1 + [70.0, 800, 600], float)
+
+    def build(self, x, name="plain arms"):
+        from .designs import tandem_simple
+        p = {"motor": pivot_xy(float(x[13]), float(x[14]))}
+        for i, tag in enumerate("DP"):
+            px, depth, arm, th_park, swing, tilt = [float(v) for v in x[6 * i:6 * i + 6]]
+            p[tag] = dict(pivot=pivot_xy(px, depth), arm=arm, th_park=th_park, th_end=th_park + swing,
+                          tilt=tilt, lever=70.0, lead=float(x[12]) if tag == "P" else 0.0)
+        m = tandem_simple(p, name)
+        m.spec["meta"].update({"family": "SimpleArmsReal", "x": [float(v) for v in x], "links": 5, "joints": 7})
         return m

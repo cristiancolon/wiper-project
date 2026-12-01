@@ -1,0 +1,29 @@
+  cma it   25 best 0.7220 sigma 0.0420 t=4s
+  cma it   50 best 0.8366 sigma 0.0275 t=7s
+  cma it   75 best 0.9373 sigma 0.0187 t=10s
+  cma it  100 best 0.9544 sigma 0.0134 t=12s
+  cma it  125 best 0.9672 sigma 0.0110 t=14s
+  cma it  150 best 0.9835 sigma 0.0104 t=17s
+  cma it  175 best 0.9942 sigma 0.0097 t=20s
+  cma it  200 best 1.0148 sigma 0.0095 t=22s
+  cma it  225 best 1.0228 sigma 0.0078 t=25s
+  cma it  250 best 1.0281 sigma 0.0064 t=27s
+  cma it  275 best 1.0303 sigma 0.0039 t=29s
+  cma it  300 best 1.0323 sigma 0.0028 t=32s
+  cma it  325 best 1.0334 sigma 0.0024 t=34s
+CMA 0.05 1.0341895462914257
+  cma it   25 best 0.9323 sigma 0.0145 t=4s
+  cma it   50 best 1.0017 sigma 0.0085 t=7s
+  cma it   75 best 1.0161 sigma 0.0050 t=10s
+  cma it  100 best 1.0254 sigma 0.0034 t=13s
+  cma it  125 best 1.0302 sigma 0.0022 t=16s
+  cma it  150 best 1.0318 sigma 0.0015 t=19s
+  cma it  175 best 1.0328 sigma 0.0013 t=21s
+  cma it  200 best 1.0336 sigma 0.0009 t=24s
+  cma it  225 best 1.0342 sigma 0.0007 t=26s
+  cma it  250 best 1.0344 sigma 0.0007 t=28s
+  cma it  275 best 1.0345 sigma 0.0005 t=31s
+  cma it  300 best 1.0346 sigma 0.0004 t=33s
+  cma it  325 best 1.0347 sigma 0.0003 t=35s
+CMA 0.02 1.0347106007319284
+{"assembled": true, "fail_frac": 0.0, "deficit": 0.0, "min_trans_deg": 36.12871054333829, "cov_glass": 0.7953239016308591, "cov_dlo": 0.9151300051574439, "per_blade_dlo": [0.49410777492696056, 0.6414823460066279], "overlap_dlo": 0.22046011577614466, "blade_out_mm": 0.7585594038769177, "link_out_mm": 0.2691380608434404, "min_clear_mm": 9.918532873692495, "park_viol_mm": -0.0008908071183668653, "collide_frac": 0.0, "blade_out_frac": 0.004166666666666667, "blade_len": [650.0, 450.0], "mid_travel_mm": [1621.8759648696762, 3498.5565608684074], "max_tip_speed_mm_per_rad": [618.7855464577015, 1500.6012249602388], "feasible": false}

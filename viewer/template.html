@@ -169,7 +169,7 @@ td:first-child { font-family: var(--f-body); }
   <section class="card">
     <h2>Checks for every design</h2>
     <div class="tablewrap"><table id="tbl"></table></div>
-    <p class="muted" style="font-size:13px">Clearance is the smallest air gap between the two wipers (blades and arms, 20 mm wide each) over the whole cycle. Park margin is how far the parked blades and arms sit outside the see-through area. Numbers come from the Python test rig; the browser recomputes coverage independently (last column).</p>
+    <p class="muted" style="font-size:13px">Clearance is the smallest air gap between the two wipers (blades and arms, 20 mm wide each) over the whole cycle. Park margin is the gap between the edges of the parked blades and arms and the see-through area. Areas A / B / C are the FMVSS 104 vision areas built from one assumed driver eye point (the rule requires 80 / 94 / 99% wiped), so they are indicative. Tip speed is the fastest blade-tip speed relative to the factory-style layout at the same motor speed. Numbers come from the Python test rig; the browser recomputes coverage independently (last column).</p>
   </section>
 
   <section class="notes" id="notes"></section>
@@ -198,6 +198,7 @@ function compile(spec) {
     else if (d.type === "rock") { o.c = idx[d.center]; o.r = d.r; o.a0 = d.th_park_deg * Math.PI / 180; o.a1 = d.th_end_deg * Math.PI / 180; o.lead = (d.lead_deg || 0) * Math.PI / 180; }
     else if (d.type === "dyad") { o.a = idx[d.a]; o.b = idx[d.b]; o.la = d.la; o.lb = d.lb; o.sg = d.sign === undefined ? 1 : d.sign; }
     else if (d.type === "rigid") { o.a = idx[d.a]; o.b = idx[d.b]; o.x = d.xy[0]; o.y = d.xy[1]; }
+    else if (d.type === "fold") { o.a = idx[d.a]; o.b = idx[d.b]; o.c = idx[d.center]; o.r = d.r; o.off = (d.offset_deg || 0) * Math.PI / 180; o.cf = d.coeffs_deg.map((v) => v * Math.PI / 180); }
     else if (d.type === "gear") { o.a = idx[d.a]; o.b = idx[d.b]; o.c = idx[d.center]; o.r = d.r; o.k = d.ratio; o.off = (d.offset_deg || 0) * Math.PI / 180; }
     return o;
   });
@@ -228,6 +229,12 @@ function solve(c, phi, P) {
       const ax = P[2 * o.a], ay = P[2 * o.a + 1], dx = P[2 * o.b] - ax, dy = P[2 * o.b + 1] - ay;
       const d = Math.hypot(dx, dy) || 1e-9, ex = dx / d, ey = dy / d;
       x = ax + o.x * ex - o.y * ey; y = ay + o.x * ey + o.y * ex;
+    }
+    else if (o.t === "fold") {
+      let be = o.cf[0]; const nh = (o.cf.length - 1) / 2;
+      for (let q = 1; q <= nh; q++) be += o.cf[2 * q - 1] * (Math.cos(q * phi) - 1) + o.cf[2 * q] * Math.sin(q * phi);
+      const a = Math.atan2(P[2 * o.b + 1] - P[2 * o.a + 1], P[2 * o.b] - P[2 * o.a]) + o.off + be;
+      x = P[2 * o.c] + o.r * Math.cos(a); y = P[2 * o.c + 1] + o.r * Math.sin(a);
     }
     else if (o.t === "gear") {
       const a = o.k * Math.atan2(P[2 * o.b + 1] - P[2 * o.a + 1], P[2 * o.b] - P[2 * o.a]) + o.off;
@@ -416,30 +423,28 @@ function select(i) {
   const r = cur.res, rows = [
     ["See-through area wiped", pct(r.cov_dlo)], ["Whole glass wiped", pct(r.cov_glass)],
     ["by 650 mm blade / 450 mm blade", pct(r.per_blade_dlo[0]) + " / " + pct(r.per_blade_dlo[1])],
+    ["Legal vision areas A / B / C", (100 * r.zone_A).toFixed(0) + " / " + (100 * r.zone_B).toFixed(0) + " / " + (100 * r.zone_C).toFixed(0) + "%"],
     ["Smallest gap between wipers", r.min_clear_mm > 900 ? "n/a" : r.min_clear_mm.toFixed(0) + " mm"],
-    ["Parked out of view", chip(r.park_viol_mm <= 0, r.park_viol_mm <= 0 ? "yes, " + (-r.park_viol_mm + 10).toFixed(0) + " mm clear" : "no")],
+    ["Parked out of view", chip(r.park_viol_mm <= 0, r.park_viol_mm <= 0 ? "yes, edges " + (-r.park_viol_mm).toFixed(0) + " mm clear" : "no")],
     ["Blades stay on the glass", chip(r.blade_out_mm <= 0.5, r.blade_out_mm <= 0.5 ? "yes" : "no")],
     ["Worst transmission angle", r.min_trans_deg.toFixed(0) + "°"],
     ["Blade travel per cycle", (r.mid_travel_mm[0] / 1000).toFixed(2) + " / " + (r.mid_travel_mm[1] / 1000).toFixed(2) + " m"],
+    ["Fastest blade tip vs factory", (Math.max(r.max_tip_speed_mm_per_rad[0], r.max_tip_speed_mm_per_rad[1]) / DATA.stock_tip).toFixed(1) + "\u00d7"],
     ["Moving links / joints", (cur.links || "–") + " / " + (cur.joints || "–")],
   ];
   $("dmetrics").innerHTML = rows.map((x) => "<dt>" + x[0] + "</dt><dd>" + x[1] + "</dd>").join("");
   if (!playing) draw();
 }
 function build() {
-  const best = DESIGNS.reduce((a, b) => (b.res.feasible_final && b.res.cov_dlo > a.res.cov_dlo ? b : a), DESIGNS.find((d) => d.res.feasible_final) || DESIGNS[0]);
-  const stock = DESIGNS.find((d) => d.kind === "stock") || DESIGNS[0];
-  $("kpis").innerHTML = '<div class="kpi"><b>' + pct(best.res.cov_dlo) + "</b><span>of the see-through area wiped<br>by the best design</span></div>" +
-    '<div class="kpi"><b>' + pct(stock.res.cov_dlo) + "</b><span>estimated factory<br>tandem layout</span></div>" +
-    '<div class="kpi"><b>' + pct(best.res.cov_glass) + "</b><span>of the whole glass,<br>frit band included</span></div>";
+  $("kpis").innerHTML = DATA.kpis.map((k) => '<div class="kpi"><b>' + k.value + "</b><span>" + k.label + "</span></div>").join("");
   $("lede").textContent = DATA.lede;
   $("picks").innerHTML = DESIGNS.map((d, i) => '<button type="button" class="pick" data-i="' + i + '" aria-pressed="false"><span class="nm">' + d.name + '</span><span class="cv">' + pct(d.res.cov_dlo) + '</span><span class="sub">' + (d.tag || "") + "</span></button>").join("");
   $("picks").addEventListener("click", (e) => { const b = e.target.closest(".pick"); if (b) select(+b.dataset.i); });
   $("bars").innerHTML = DESIGNS.map((d) => '<div class="bar"><div class="lab"><span>' + d.name + '</span><span class="num">' + pct(d.res.cov_dlo) + '</span></div><div class="track"><div class="fill" style="width:' + (100 * d.res.cov_dlo).toFixed(1) + '%"></div><div class="fill g" style="width:' + (100 * d.res.cov_glass).toFixed(1) + '%"></div></div></div>').join("");
-  $("tbl").innerHTML = "<tr><th>Design</th><th>See-through area</th><th>Whole glass</th><th>Clearance</th><th>Park margin</th><th>On glass</th><th>Min. transmission</th><th>Browser check</th></tr>" +
-    DESIGNS.map((d) => { const r = d.res, c = d._cyc || (d._cyc = fullCycle(compile(d.spec), 720)); return "<tr><td>" + d.name + "</td><td>" + pct(r.cov_dlo) + "</td><td>" + pct(r.cov_glass) + "</td><td>" + (r.min_clear_mm > 900 ? "n/a" : r.min_clear_mm.toFixed(0) + " mm") + "</td><td>" + (-r.park_viol_mm + 10).toFixed(0) + " mm</td><td>" + (r.blade_out_mm <= 0.5 ? "yes" : "no") + "</td><td>" + r.min_trans_deg.toFixed(0) + "°</td><td>" + pct(c.dlo) + "</td></tr>"; }).join("");
+  $("tbl").innerHTML = "<tr><th>Design</th><th>See-through area</th><th>Whole glass</th><th>Areas A / B / C</th><th>Clearance</th><th>Park margin</th><th>On glass</th><th>Min. transmission</th><th>Tip speed</th><th>Browser check</th></tr>" +
+    DESIGNS.map((d) => { const r = d.res, c = d._cyc || (d._cyc = fullCycle(compile(d.spec), 720)); return "<tr><td>" + d.name + "</td><td>" + pct(r.cov_dlo) + "</td><td>" + pct(r.cov_glass) + "</td><td>" + (100 * r.zone_A).toFixed(0) + " / " + (100 * r.zone_B).toFixed(0) + " / " + (100 * r.zone_C).toFixed(0) + "</td><td>" + (r.min_clear_mm > 900 ? "n/a" : r.min_clear_mm.toFixed(0) + " mm") + "</td><td>" + (-r.park_viol_mm).toFixed(0) + " mm</td><td>" + (r.blade_out_mm <= 0.5 ? "yes" : "no") + "</td><td>" + r.min_trans_deg.toFixed(0) + "°</td><td>" + (Math.max(r.max_tip_speed_mm_per_rad[0], r.max_tip_speed_mm_per_rad[1]) / DATA.stock_tip).toFixed(1) + "\u00d7</td><td>" + pct(c.dlo) + "</td></tr>"; }).join("");
   $("notes").innerHTML = DATA.notes.map((n) => "<div><h3>" + n.title + "</h3>" + n.html + "</div>").join("");
-  const start = Math.max(0, DESIGNS.indexOf(best)); select(start);
+  const start = Math.max(0, DESIGNS.findIndex((d) => d.id === DATA.start)); select(start);
 }
 $("play").addEventListener("click", () => { playing = !playing; $("play").textContent = playing ? "Pause" : "Play"; if (playing) { lastT = 0; requestAnimationFrame(tick); } });
 $("reset").addEventListener("click", () => { clearWipe(); if (!playing) draw(); });

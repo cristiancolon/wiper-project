@@ -1,0 +1,6 @@
+H4 0.9756
+H5 1.1095
+H6 1.1171
+4 {"assembled": true, "fail_frac": 0.0, "deficit": 0.0, "min_trans_deg": 90.0, "cov_glass": 0.7495734666144188, "cov_dlo": 0.8626984838043892, "per_blade_dlo": [0.4463347265432971, 0.6218912140550263], "blade_out_mm": 0.6882658615735657, "link_out_mm": 2.934630762129757, "min_clear_mm": 9.998608775017669, "park_viol_mm": -0.02375107679768007, "collide_frac": 0.0, "blade_out_frac": 0.006944444444444444}
+5 {"assembled": true, "fail_frac": 0.0, "deficit": 0.0, "min_trans_deg": 90.0, "cov_glass": 0.8484890094870822, "cov_dlo": 0.9815566728578505, "per_blade_dlo": [0.5279239030521332, 0.8566904703736236], "blade_out_mm": 1.1648684541650347, "link_out_mm": 0.4705512299474798, "min_clear_mm": 10.832796549048076, "park_viol_mm": -0.31425208950918204, "collide_frac": 0.0, "blade_out_frac": 0.004166666666666667}
+6 {"assembled": true, "fail_frac": 0.0, "deficit": 0.0, "min_trans_deg": 90.0, "cov_glass": 0.8604766099089778, "cov_dlo": 0.9878989670898464, "per_blade_dlo": [0.5383700732234232, 0.8458424918964695], "blade_out_mm": 1.187217932379113, "link_out_mm": 0.410564134641291, "min_clear_mm": 9.731484944440293, "park_viol_mm": -0.05485115445799238, "collide_frac": 0.0, "blade_out_frac": 0.011111111111111112}

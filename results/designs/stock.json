@@ -4,9 +4,9 @@
  "kind": "stock",
  "name": "Factory-style tandem",
  "tag": "estimated OEM geometry",
- "blurb": "Two plain pivot arms sweeping the same way, as fitted to the 2016 Civic. Pivot positions and arm lengths are photo-scaled estimates.",
+ "blurb": "Two plain pivot arms sweeping the same way, as fitted to the 2016 Civic. Honda does not publish the pivot positions or arm lengths, so these are photo-scaled estimates; across the plausible range the see-through coverage is 62 to 71 %.",
  "spec": {
-  "name": "Stock tandem (estimated OEM geometry)",
+  "name": "Factory-style tandem",
   "description": "",
   "points": {
    "M": {
@@ -196,25 +196,32 @@
     "dend": 100.5,
     "ppark": 16.5,
     "pend": 104.5
-   }
+   },
+   "links": 5,
+   "joints": 7
   }
  },
  "res": {
   "assembled": true,
   "fail_frac": 0.0,
   "deficit": 0.0,
-  "min_trans_deg": 28.86793255987817,
-  "cov_glass": 0.5262927408920449,
-  "cov_dlo": 0.642874563341622,
+  "min_trans_deg": 28.867236000711863,
+  "cov_glass": 0.526306073624233,
+  "cov_dlo": 0.6431895515966607,
   "per_blade_dlo": [
-   0.5294321326484575,
-   0.32079125877794734
+   0.5297820882516528,
+   0.32101865708187893
   ],
-  "overlap_dlo": 0.20734882808478283,
+  "zone_A": 0.8916855232440141,
+  "zone_B": 0.994188732007665,
+  "zone_C": 1.0,
+  "cov_dlo_driver_half": 0.7631254014009867,
+  "cov_dlo_passenger_half": 0.5232526817591945,
+  "overlap_dlo": 0.2076111937368711,
   "blade_out_mm": 0.0,
-  "link_out_mm": 0.0,
+  "link_out_mm": 0.010577518525165114,
   "min_clear_mm": 19.403005234727523,
-  "park_viol_mm": -3.7135292875112675,
+  "park_viol_mm": -3.685850534513065,
   "collide_frac": 0.0,
   "blade_out_frac": 0.0,
   "blade_len": [
@@ -222,16 +229,29 @@
    450.0
   ],
   "mid_travel_mm": [
-   1602.7794808362155,
-   1485.6343862670099
+   1602.7885247644372,
+   1485.6440139544045
   ],
   "max_tip_speed_mm_per_rad": [
-   807.2511344022039,
-   508.90546354201285
+   807.293423291354,
+   508.92031783235683
   ],
   "feasible": false,
   "feasible_final": true
  },
  "links": 5,
- "joints": 7
+ "joints": 7,
+ "range": {
+  "n": 32,
+  "dlo": [
+   0.6216040717120704,
+   0.6633033836010359,
+   0.7095253681082728
+  ],
+  "glass": [
+   0.5079523332370404,
+   0.5406636784523902,
+   0.5739521330480655
+  ]
+ }
 }

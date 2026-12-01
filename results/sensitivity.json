@@ -1,0 +1,212 @@
+{
+ "nominal": {
+  "stock": {
+   "cov_dlo": 0.6431664078623497,
+   "cov_glass": 0.5262730897406332,
+   "park_margin_mm": 13.685850534513065,
+   "min_clear_mm": 19.403005234727523,
+   "blade_out_mm": 0.0
+  },
+  "plain": {
+   "cov_dlo": 0.7978211381893859,
+   "cov_glass": 0.6779720078768845,
+   "park_margin_mm": 12.502412060678125,
+   "min_clear_mm": 12.501699255426047,
+   "blade_out_mm": 0.0
+  },
+  "sixbar": {
+   "cov_dlo": 0.8340767341436791,
+   "cov_glass": 0.7250283510773325,
+   "park_margin_mm": 12.557816493000246,
+   "min_clear_mm": 12.730987602515192,
+   "blade_out_mm": 0.0
+  },
+  "cam": {
+   "cov_dlo": 0.9805235300300069,
+   "cov_glass": 0.8374101882968656,
+   "park_margin_mm": 12.735511409415722,
+   "min_clear_mm": 12.870636495330132,
+   "blade_out_mm": 0.0
+  }
+ },
+ "lower band 90 mm": {
+  "stock": {
+   "cov_dlo": 0.6436335530989925,
+   "cov_glass": 0.5262730897406332,
+   "park_margin_mm": -1.3141494654869348,
+   "min_clear_mm": 19.403005234727523,
+   "blade_out_mm": 0.0
+  },
+  "plain": {
+   "cov_dlo": 0.7921375372092136,
+   "cov_glass": 0.6779720078768845,
+   "park_margin_mm": -2.4975879393218747,
+   "min_clear_mm": 12.501699255426047,
+   "blade_out_mm": 0.0
+  },
+  "sixbar": {
+   "cov_dlo": 0.8315823372305704,
+   "cov_glass": 0.7250283510773325,
+   "park_margin_mm": -2.442183506999754,
+   "min_clear_mm": 12.730987602515192,
+   "blade_out_mm": 0.0
+  },
+  "cam": {
+   "cov_dlo": 0.9768231904883803,
+   "cov_glass": 0.8374101882968656,
+   "park_margin_mm": -2.2644885905842784,
+   "min_clear_mm": 12.870636495330132,
+   "blade_out_mm": 0.0
+  }
+ },
+ "lower band 120 mm": {
+  "stock": {
+   "cov_dlo": 0.6421517592229385,
+   "cov_glass": 0.5262730897406332,
+   "park_margin_mm": 28.685850534513065,
+   "min_clear_mm": 19.403005234727523,
+   "blade_out_mm": 0.0
+  },
+  "plain": {
+   "cov_dlo": 0.8031203682035708,
+   "cov_glass": 0.6779720078768845,
+   "park_margin_mm": 27.502412060678125,
+   "min_clear_mm": 12.501699255426047,
+   "blade_out_mm": 0.0
+  },
+  "sixbar": {
+   "cov_dlo": 0.8365834357391567,
+   "cov_glass": 0.7250283510773325,
+   "park_margin_mm": 27.557816493000246,
+   "min_clear_mm": 12.730987602515192,
+   "blade_out_mm": 0.0
+  },
+  "cam": {
+   "cov_dlo": 0.983772950067893,
+   "cov_glass": 0.8374101882968656,
+   "park_margin_mm": 27.73551140941572,
+   "min_clear_mm": 12.870636495330132,
+   "blade_out_mm": 0.0
+  }
+ },
+ "side band 25 mm": {
+  "stock": {
+   "cov_dlo": 0.6339207671445815,
+   "cov_glass": 0.5262730897406332,
+   "park_margin_mm": 13.685850534513065,
+   "min_clear_mm": 19.403005234727523,
+   "blade_out_mm": 0.0
+  },
+  "plain": {
+   "cov_dlo": 0.7882881719458239,
+   "cov_glass": 0.6779720078768845,
+   "park_margin_mm": 12.502412060678125,
+   "min_clear_mm": 12.501699255426047,
+   "blade_out_mm": 0.0
+  },
+  "sixbar": {
+   "cov_dlo": 0.8260624196520969,
+   "cov_glass": 0.7250283510773325,
+   "park_margin_mm": 12.557816493000246,
+   "min_clear_mm": 12.730987602515192,
+   "blade_out_mm": 0.0
+  },
+  "cam": {
+   "cov_dlo": 0.9746131174747839,
+   "cov_glass": 0.8374101882968656,
+   "park_margin_mm": 12.735511409415722,
+   "min_clear_mm": 12.870636495330132,
+   "blade_out_mm": 0.0
+  }
+ },
+ "side band 45 mm": {
+  "stock": {
+   "cov_dlo": 0.6524740539485435,
+   "cov_glass": 0.5262730897406332,
+   "park_margin_mm": 13.685850534513065,
+   "min_clear_mm": 19.403005234727523,
+   "blade_out_mm": 0.0
+  },
+  "plain": {
+   "cov_dlo": 0.8064089809376379,
+   "cov_glass": 0.6779720078768845,
+   "park_margin_mm": 12.502412060678125,
+   "min_clear_mm": 12.501699255426047,
+   "blade_out_mm": 0.0
+  },
+  "sixbar": {
+   "cov_dlo": 0.8403946405199512,
+   "cov_glass": 0.7250283510773325,
+   "park_margin_mm": 12.557816493000246,
+   "min_clear_mm": 12.730987602515192,
+   "blade_out_mm": 0.0
+  },
+  "cam": {
+   "cov_dlo": 0.9822401865229966,
+   "cov_glass": 0.8374101882968656,
+   "park_margin_mm": 12.735511409415722,
+   "min_clear_mm": 12.870636495330132,
+   "blade_out_mm": 0.0
+  }
+ },
+ "top band 60 mm": {
+  "stock": {
+   "cov_dlo": 0.6539087526034826,
+   "cov_glass": 0.5262730897406332,
+   "park_margin_mm": 13.685850534513065,
+   "min_clear_mm": 19.403005234727523,
+   "blade_out_mm": 0.0
+  },
+  "plain": {
+   "cov_dlo": 0.8010545910768675,
+   "cov_glass": 0.6779720078768845,
+   "park_margin_mm": 12.502412060678125,
+   "min_clear_mm": 12.501699255426047,
+   "blade_out_mm": 0.0
+  },
+  "sixbar": {
+   "cov_dlo": 0.8408984117162188,
+   "cov_glass": 0.7250283510773325,
+   "park_margin_mm": 12.557816493000246,
+   "min_clear_mm": 12.730987602515192,
+   "blade_out_mm": 0.0
+  },
+  "cam": {
+   "cov_dlo": 0.9827627026085942,
+   "cov_glass": 0.8374101882968656,
+   "park_margin_mm": 12.735511409415722,
+   "min_clear_mm": 12.870636495330132,
+   "blade_out_mm": 0.0
+  }
+ },
+ "no mirror patch": {
+  "stock": {
+   "cov_dlo": 0.6147530439011263,
+   "cov_glass": 0.5262730897406332,
+   "park_margin_mm": 13.685850534513065,
+   "min_clear_mm": 19.403005234727523,
+   "blade_out_mm": 0.0
+  },
+  "plain": {
+   "cov_dlo": 0.7969387465983606,
+   "cov_glass": 0.6779720078768845,
+   "park_margin_mm": 12.502412060678125,
+   "min_clear_mm": 12.501699255426047,
+   "blade_out_mm": 0.0
+  },
+  "sixbar": {
+   "cov_dlo": 0.8401782359136808,
+   "cov_glass": 0.7250283510773325,
+   "park_margin_mm": 12.557816493000246,
+   "min_clear_mm": 12.730987602515192,
+   "blade_out_mm": 0.0
+  },
+  "cam": {
+   "cov_dlo": 0.9676504177523295,
+   "cov_glass": 0.8374101882968656,
+   "park_margin_mm": 12.735511409415722,
+   "min_clear_mm": 12.870636495330132,
+   "blade_out_mm": 0.0
+  }
+ }
+}

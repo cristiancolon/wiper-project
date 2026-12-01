@@ -35,6 +35,8 @@ def objective(x):
     s = r["cov_dlo"] + _OPTS.get("w_glass", 0.15) * r["cov_glass"] - _OPTS.get("pen_scale", 1.0) * _EV.penalty(r)
     # mild regularisers: prefer smaller mechanisms and slower blades when coverage ties
     s -= _OPTS.get("w_travel", 0.0) * sum(r["mid_travel_mm"]) / 1e4
+    if "speed_limit" in _OPTS:      # blade-tip speed cap, mm per radian of motor rotation
+        s -= _OPTS.get("w_speed", 0.3) * max(0.0, max(r["max_tip_speed_mm_per_rad"]) - _OPTS["speed_limit"]) / 1000.0
     return -s
 
 
