@@ -1,0 +1,237 @@
+{
+ "id": "stock",
+ "rank": 0,
+ "kind": "stock",
+ "name": "Factory-style tandem",
+ "tag": "estimated OEM geometry",
+ "blurb": "Two plain pivot arms sweeping the same way, as fitted to the 2016 Civic. Pivot positions and arm lengths are photo-scaled estimates.",
+ "spec": {
+  "name": "Stock tandem (estimated OEM geometry)",
+  "description": "",
+  "points": {
+   "M": {
+    "type": "ground",
+    "xy": [
+     -532.6319078939732,
+     -86.88926084406398
+    ]
+   },
+   "GD": {
+    "type": "ground",
+    "xy": [
+     -452.6319078939732,
+     33.11073915593602
+    ]
+   },
+   "CD": {
+    "type": "crank",
+    "center": "M",
+    "r": 42.1621876441846,
+    "phase_deg": 68.5493156475675,
+    "dir": 1.0
+   },
+   "KD": {
+    "type": "dyad",
+    "a": "CD",
+    "b": "GD",
+    "la": 150.40728018635457,
+    "lb": 60.0,
+    "sign": 1
+   },
+   "TD": {
+    "type": "rigid",
+    "a": "GD",
+    "b": "KD",
+    "xy": [
+     -24.94441693061288,
+     -486.5391491332321
+    ]
+   },
+   "AD": {
+    "type": "rigid",
+    "a": "GD",
+    "b": "KD",
+    "xy": [
+     -8.303820057555399,
+     -161.96544327320964
+    ]
+   },
+   "BD": {
+    "type": "rigid",
+    "a": "GD",
+    "b": "KD",
+    "xy": [
+     -41.585013803670364,
+     -811.1128549932546
+    ]
+   },
+   "GP": {
+    "type": "ground",
+    "xy": [
+     -33.73312680589819,
+     -34.630030013430314
+    ]
+   },
+   "CP": {
+    "type": "crank",
+    "center": "M",
+    "r": 41.52502458463496,
+    "phase_deg": 10.52191689458993,
+    "dir": 1.0
+   },
+   "KP": {
+    "type": "dyad",
+    "a": "CP",
+    "b": "GP",
+    "la": 503.4944819076193,
+    "lb": 60.0,
+    "sign": 1
+   },
+   "TP": {
+    "type": "rigid",
+    "a": "GP",
+    "b": "KP",
+    "xy": [
+     393.8399773668409,
+     -280.71468562834764
+    ]
+   },
+   "AP": {
+    "type": "rigid",
+    "a": "GP",
+    "b": "KP",
+    "xy": [
+     210.61810943434244,
+     -150.1208606926866
+    ]
+   },
+   "BP": {
+    "type": "rigid",
+    "a": "GP",
+    "b": "KP",
+    "xy": [
+     577.0618452993394,
+     -411.30851056400866
+    ]
+   }
+  },
+  "wipers": [
+   {
+    "name": "driver",
+    "blade": [
+     "AD",
+     "BD"
+    ],
+    "body": [
+     [
+      "GD",
+      "TD"
+     ]
+    ],
+    "color": "#1f77b4",
+    "blade_len": 650.0
+   },
+   {
+    "name": "passenger",
+    "blade": [
+     "AP",
+     "BP"
+    ],
+    "body": [
+     [
+      "GP",
+      "TP"
+     ]
+    ],
+    "color": "#d95f02",
+    "blade_len": 450.0
+   }
+  ],
+  "drive_links": [
+   [
+    "M",
+    "CD"
+   ],
+   [
+    "CD",
+    "KD"
+   ],
+   [
+    "KD",
+    "GD"
+   ],
+   [
+    "M",
+    "CP"
+   ],
+   [
+    "CP",
+    "KP"
+   ],
+   [
+    "KP",
+    "GP"
+   ]
+  ],
+  "park_deg": 0.0,
+  "meta": {
+   "drive_D": {
+    "crank": 42.1621876441846,
+    "rod": 150.40728018635457,
+    "lever": 60,
+    "lever_off": 92.93493247402023
+   },
+   "drive_P": {
+    "crank": 41.52502458463496,
+    "rod": 503.4944819076193,
+    "lever": 60,
+    "lever_off": 35.47987752379409
+   },
+   "params": {
+    "dpx": -452.6319078939732,
+    "ppx": -33.73312680589819,
+    "darm": 487.1781682047111,
+    "parm": 483.6431148065025,
+    "dpark": 6.25,
+    "dend": 100.5,
+    "ppark": 16.5,
+    "pend": 104.5
+   }
+  }
+ },
+ "res": {
+  "assembled": true,
+  "fail_frac": 0.0,
+  "deficit": 0.0,
+  "min_trans_deg": 28.86793255987817,
+  "cov_glass": 0.5262927408920449,
+  "cov_dlo": 0.642874563341622,
+  "per_blade_dlo": [
+   0.5294321326484575,
+   0.32079125877794734
+  ],
+  "overlap_dlo": 0.20734882808478283,
+  "blade_out_mm": 0.0,
+  "link_out_mm": 0.0,
+  "min_clear_mm": 19.403005234727523,
+  "park_viol_mm": -3.7135292875112675,
+  "collide_frac": 0.0,
+  "blade_out_frac": 0.0,
+  "blade_len": [
+   650.0,
+   450.0
+  ],
+  "mid_travel_mm": [
+   1602.7794808362155,
+   1485.6343862670099
+  ],
+  "max_tip_speed_mm_per_rad": [
+   807.2511344022039,
+   508.90546354201285
+  ],
+  "feasible": false,
+  "feasible_final": true
+ },
+ "links": 5,
+ "joints": 7
+}

@@ -144,6 +144,8 @@ class Compiled:
     body_wiper: np.ndarray      # (ns,) wiper index
     body_rad: np.ndarray        # (ns,) half width used for clearance
     body_isblade: np.ndarray    # (ns,) bool
+    body_owner: np.ndarray      # (ns,) wiper index owning the segment
+    body_stack: np.ndarray      # (ns,) bool: arm-level stack link (exempt inside its assembly)
     park_phi: float
     dyads: list = field(default_factory=list)
 
@@ -188,11 +190,15 @@ class Mechanism:
                                      "r": float(r), "ratio": float(ratio), "offset_deg": float(offset_deg)}
         return name
 
-    def wiper(self, name, blade, body, color=None, blade_len=None):
+    def wiper(self, name, blade, body, color=None, blade_len=None, assembly=None, stack=()):
         """blade = (pointA, pointB); body = list of (pointA, pointB) arm segments."""
-        self.spec["wipers"].append({"name": name, "blade": list(blade),
-                                    "body": [list(s) for s in body], "color": color,
-                                    "blade_len": blade_len})
+        w = {"name": name, "blade": list(blade), "body": [list(s) for s in body],
+             "color": color, "blade_len": blade_len}
+        if stack:
+            w["stack"] = [list(s) for s in stack]
+        if assembly is not None:
+            w["assembly"] = int(assembly)
+        self.spec["wipers"].append(w)
 
     def drive(self, *segments):
         for s in segments:
@@ -271,20 +277,23 @@ def compile_spec(spec) -> Compiled:
             used = {GROUND: (), CRANK: (1,), ROCK: (1,), DYAD: (1, 2), RIGID: (1, 2), GEAR: (1, 2, 3)}[t]
             if j in used and ops[k, j] >= k:
                 raise ValueError(f"point {nm} references a point defined later")
-    blades, bw, body, bodyw, brad, bisb = [], [], [], [], [], []
+    blades, bw, body, bodyw, brad, bisb, bown, bstack = [], [], [], [], [], [], [], []
     for wi, w in enumerate(spec["wipers"]):
         a, b = w["blade"]
+        # Links of the same *assembly* (one articulated arm carrying several blades) nest
+        # at arm level: inside an assembly only blade-vs-(other wiper's blade or links)
+        # pairs are checked, and "stack" links (drag links riding above the arm) are exempt.
+        asm = w.get("assembly", wi)
         blades.append((idx[a], idx[b]))
         bw.append(wi)
-        body.append((idx[a], idx[b]))
-        bodyw.append(wi)
-        brad.append(Mechanism.BLADE_HALF_WIDTH)
-        bisb.append(True)
+        body.append((idx[a], idx[b])); bodyw.append(asm); brad.append(Mechanism.BLADE_HALF_WIDTH)
+        bisb.append(True); bown.append(wi); bstack.append(False)
         for s in w["body"]:
-            body.append((idx[s[0]], idx[s[1]]))
-            bodyw.append(wi)
-            brad.append(Mechanism.ARM_HALF_WIDTH)
-            bisb.append(False)
+            body.append((idx[s[0]], idx[s[1]])); bodyw.append(asm); brad.append(Mechanism.ARM_HALF_WIDTH)
+            bisb.append(False); bown.append(wi); bstack.append(False)
+        for s in w.get("stack", []):
+            body.append((idx[s[0]], idx[s[1]])); bodyw.append(asm); brad.append(Mechanism.ARM_HALF_WIDTH)
+            bisb.append(False); bown.append(wi); bstack.append(True)
     return Compiled(names=names, ops=ops, par=par,
                     blades=np.array(blades, dtype=np.int64).reshape(-1, 2),
                     blade_wiper=np.array(bw, dtype=np.int64),
@@ -292,6 +301,8 @@ def compile_spec(spec) -> Compiled:
                     body_wiper=np.array(bodyw, dtype=np.int64),
                     body_rad=np.array(brad, dtype=float),
                     body_isblade=np.array(bisb, dtype=np.bool_),
+                    body_owner=np.array(bown, dtype=np.int64),
+                    body_stack=np.array(bstack, dtype=np.bool_),
                     park_phi=math.radians(spec.get("park_deg", 0.0)),
                     dyads=dyads)
 

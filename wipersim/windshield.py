@@ -43,9 +43,9 @@ class WindshieldParams:
     bottom_fillet: float = 120.0       # lower corner radius
     top_fillet: float = 45.0           # upper corner radius
     # ---- black ceramic frit band / daylight opening (DLO) -----------------
-    frit_bottom: float = 115.0
-    frit_side: float = 30.0
-    frit_top: float = 40.0
+    frit_bottom: float = 105.0
+    frit_side: float = 35.0
+    frit_top: float = 45.0
     dlo_fillet: float = 40.0
     patch_top_w: float = 360.0         # mirror / "third visor" dot-matrix patch
     patch_bot_w: float = 260.0

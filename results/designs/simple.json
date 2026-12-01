@@ -1,0 +1,165 @@
+{
+ "id": "simple",
+ "rank": 1,
+ "kind": "explore",
+ "name": "Optimised plain arms",
+ "tag": "idealised rocker drive",
+ "blurb": "Best pair of plain pivot arms found by the optimiser.",
+ "spec": {
+  "name": "simple_s0",
+  "description": "",
+  "points": {
+   "GD": {
+    "type": "ground",
+    "xy": [
+     458.3637733412895,
+     -361.3721192428725
+    ]
+   },
+   "TD": {
+    "type": "rock",
+    "center": "GD",
+    "r": 1012.8077276408957,
+    "th_park_deg": 148.76125792922008,
+    "th_end_deg": 80.35591203303295,
+    "lead_deg": 0.0
+   },
+   "AD": {
+    "type": "rigid",
+    "a": "GD",
+    "b": "TD",
+    "xy": [
+     700.3327397864521,
+     -89.3553689789557
+    ]
+   },
+   "BD": {
+    "type": "rigid",
+    "a": "GD",
+    "b": "TD",
+    "xy": [
+     1325.2827154953393,
+     89.3553689789557
+    ]
+   },
+   "GP": {
+    "type": "ground",
+    "xy": [
+     88.17272866854319,
+     -270.38857327263025
+    ]
+   },
+   "TP": {
+    "type": "rock",
+    "center": "GP",
+    "r": 668.367972114446,
+    "th_park_deg": 144.6579778486075,
+    "th_end_deg": 54.12923780048142,
+    "lead_deg": -0.9642559792255838
+   },
+   "AP": {
+    "type": "rigid",
+    "a": "GP",
+    "b": "TP",
+    "xy": [
+     449.45668168236637,
+     -51.98891152314743
+    ]
+   },
+   "BP": {
+    "type": "rigid",
+    "a": "GP",
+    "b": "TP",
+    "xy": [
+     887.2792625465257,
+     51.98891152314743
+    ]
+   }
+  },
+  "wipers": [
+   {
+    "name": "driver",
+    "blade": [
+     "AD",
+     "BD"
+    ],
+    "body": [
+     [
+      "GD",
+      "TD"
+     ]
+    ],
+    "color": "#1f77b4",
+    "blade_len": 650.0
+   },
+   {
+    "name": "passenger",
+    "blade": [
+     "AP",
+     "BP"
+    ],
+    "body": [
+     [
+      "GP",
+      "TP"
+     ]
+    ],
+    "color": "#d95f02",
+    "blade_len": 450.0
+   }
+  ],
+  "drive_links": [],
+  "park_deg": 0.0,
+  "meta": {
+   "family": "SimpleArms",
+   "x": [
+    458.3637733412895,
+    431.2601026691491,
+    1012.8077276408957,
+    148.76125792922008,
+    -68.40534589618713,
+    15.958414563514694,
+    88.17272866854319,
+    272.91802785899694,
+    668.367972114446,
+    144.6579778486075,
+    -90.52874004812607,
+    13.359594110273832,
+    -0.9642559792255838
+   ]
+  }
+ },
+ "res": {
+  "assembled": true,
+  "fail_frac": 0.0,
+  "deficit": 0.0,
+  "min_trans_deg": 90.0,
+  "cov_glass": 0.6823790238241855,
+  "cov_dlo": 0.8040228186800945,
+  "per_blade_dlo": [
+   0.7410776175130523,
+   0.4440006797949158
+  ],
+  "overlap_dlo": 0.3810554786278736,
+  "blade_out_mm": 0.37345148668091,
+  "link_out_mm": 0.0,
+  "min_clear_mm": 9.991975279827493,
+  "park_viol_mm": -0.022671902800059485,
+  "collide_frac": 0.0,
+  "blade_out_frac": 0.0,
+  "blade_len": [
+   650.0,
+   450.0
+  ],
+  "mid_travel_mm": [
+   2418.377454647134,
+   2112.0724514220765
+  ],
+  "max_tip_speed_mm_per_rad": [
+   792.9117404042206,
+   702.1552390216557
+  ],
+  "feasible": false,
+  "feasible_final": true
+ }
+}

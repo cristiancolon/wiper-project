@@ -1,0 +1,27 @@
+  gen    0  best -1.0662  t=4s
+  gen   20  best -0.3305  t=10s
+  gen   40  best -0.2758  t=16s
+  gen   60  best -0.1703  t=24s
+  gen   80  best -0.1246  t=32s
+  gen  100  best -0.1140  t=41s
+  gen  120  best 0.3632  t=51s
+  gen  140  best 0.7595  t=60s
+  gen  160  best 0.8234  t=70s
+  gen  180  best 0.8405  t=79s
+  gen  200  best 0.8517  t=89s
+  gen  220  best 0.8542  t=98s
+  gen  240  best 0.8558  t=106s
+DE done 0.8659796929697028 114.36902260780334
+  cma it   25 best 0.7555 sigma 0.0247 t=3s
+  cma it   50 best 0.8488 sigma 0.0175 t=5s
+  cma it   75 best 0.8664 sigma 0.0108 t=6s
+  cma it  100 best 0.8768 sigma 0.0098 t=8s
+  cma it  125 best 0.8827 sigma 0.0052 t=10s
+  cma it  150 best 0.8853 sigma 0.0040 t=12s
+  cma it  175 best 0.8895 sigma 0.0067 t=14s
+  cma it  200 best 0.8945 sigma 0.0171 t=16s
+  cma it  225 best 0.9014 sigma 0.0279 t=18s
+  cma it  250 best 0.9051 sigma 0.0268 t=20s
+CMA done 0.9068647163957253 138.42481112480164
+{"assembled": true, "fail_frac": 0.0, "deficit": 0.0, "min_trans_deg": 90.0, "cov_glass": 0.6823790238241855, "cov_dlo": 0.8040228186800945, "per_blade_dlo": [0.7410776175130523, 0.4440006797949158], "overlap_dlo": 0.3810554786278736, "blade_out_mm": 0.37345148668091, "link_out_mm": 0.0, "min_clear_mm": 9.991975279827493, "park_viol_mm": -0.022671902800059485, "collide_frac": 0.0, "blade_out_frac": 0.0, "blade_len": [650.0, 450.0], "mid_travel_mm": [2418.377454647134, 2112.0724514220765], "max_tip_speed_mm_per_rad": [792.9117404042206, 702.1552390216557], "feasible": false}
+{"D_px": 458.3637733412895, "D_depth": 431.2601026691491, "D_arm": 1012.8077276408957, "D_th_park": 148.76125792922008, "D_swing": -68.40534589618713, "D_tilt": 15.958414563514694, "P_px": 88.17272866854319, "P_depth": 272.91802785899694, "P_arm": 668.367972114446, "P_th_park": 144.6579778486075, "P_swing": -90.52874004812607, "P_tilt": 13.359594110273832, "P_lead": -0.9642559792255838}

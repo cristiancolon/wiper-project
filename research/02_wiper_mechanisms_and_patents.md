@@ -240,8 +240,9 @@ Wikipedia Fig. 5
   corners of the windscreen, and pulls in at the ends and middle of the stroke, sweeping out a somewhat M-shaped path."
   Examples (Wikipedia Fig. 5): Subaru XT, Mercedes-Benz W124, R129, W201, W202, C208, W210.
   [UNVERIFIED]: Wikipedia lists the Subaru XT under this figure; I found no primary description of the XT mechanism.
-- Diagram description (US 4,447,928 Fig. 1, viewed in the saved PDF): the arm is drawn in three positions - lying down-left,
-  upright, lying down-right (a sweep of nearly 180 deg) - with the lower portion as a round gear housing; a dash-dot curve 13
+- Diagram description (US 4,447,928 Fig. 1, viewed in the saved PDF): the arm is drawn in three positions - low to the
+  left, upright, low to the right (as drawn roughly 150-180 deg apart; the text states no angle) - with the lower portion
+  as a round gear housing; a dash-dot curve 13
   around the hub shows the path of the rod/slide joint as a two-lobed loop, and arrow 15 the swing direction. Spannerhead's
   article reproduces a handbook-style figure comparing wipe patterns in which this type is labelled "single arm
   (controlled)". https://www.spannerhead.com/2012/11/28/technical-curiosities-mercedes-monoblade-wiper/

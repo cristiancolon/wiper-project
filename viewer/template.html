@@ -1,0 +1,460 @@
+<title>Civic Wiper Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a test bench. Stage (flat windshield) + readout rail on wide screens, stacked on phones;
+   below it the 3-D glass view, the design comparison and the method notes. */
+:root {
+  --bg: #eef1f4; --panel: #f8fafb; --ink: #17212b; --muted: #5a6875; --rule: #cfd6dd;
+  --accent: #0b6e8e; --accent-ink: #ffffff;
+  --frit: #2b3138; --glass: #dfeef0; --hood: #dfe3e8;
+  --drv: #1f5fbf; --pas: #d9730d; --both: #6a4bb5; --miss: #d0342c; --link: #39434d; --joint: #f8fafb;
+  --ok: #1e7d4f; --warn: #b26a00; --bad: #c0392b;
+  --f-display: "Barlow Semi Condensed", "Arial Narrow", Arial, sans-serif;
+  --f-body: Inter, "Segoe UI", Helvetica, Arial, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #10161c; --panel: #171f27; --ink: #e6ecf1; --muted: #93a1ae; --rule: #2b3742;
+  --accent: #4fb6d6; --accent-ink: #0b151c;
+  --frit: #05080b; --glass: #24333b; --hood: #1b242d;
+  --drv: #6ea8ff; --pas: #ffa24a; --both: #b79cff; --miss: #ff6b5e; --link: #c9d3dc; --joint: #171f27;
+  --ok: #5fd19a; --warn: #f0b24d; --bad: #ff7a6e; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #10161c; --panel: #171f27; --ink: #e6ecf1; --muted: #93a1ae; --rule: #2b3742;
+  --accent: #4fb6d6; --accent-ink: #0b151c;
+  --frit: #05080b; --glass: #24333b; --hood: #1b242d;
+  --drv: #6ea8ff; --pas: #ffa24a; --both: #b79cff; --miss: #ff6b5e; --link: #c9d3dc; --joint: #171f27;
+  --ok: #5fd19a; --warn: #f0b24d; --bad: #ff7a6e; color-scheme: dark }
+
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; line-height: 1.1; }
+h1 { font-size: clamp(30px, 5vw, 46px); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 24px; font-weight: 600; }
+h3 { font-size: 17px; font-weight: 600; }
+p { margin: 0; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { max-width: 68ch; color: var(--ink); }
+.muted { color: var(--muted); }
+.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+
+header.top { display: flex; flex-direction: column; gap: 10px; }
+.headline { display: flex; flex-wrap: wrap; gap: 12px 40px; align-items: flex-end; }
+.kpis { display: flex; flex-wrap: wrap; gap: 8px 32px; }
+.kpi { display: flex; flex-direction: column; }
+.kpi b { font-family: var(--f-display); font-weight: 700; font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; }
+.kpi span { font-size: 12.5px; color: var(--muted); }
+
+.bench { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+@media (max-width: 900px) { .bench { grid-template-columns: minmax(0, 1fr); } }
+.stage { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; min-width: 0; }
+.stage canvas { display: block; width: 100%; height: auto; touch-action: none; }
+.stagebar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 10px 14px; border-top: 1px solid var(--rule); }
+.stagebar label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.stagebar input[type="range"] { width: 150px; max-width: 40vw; accent-color: var(--accent); }
+.stagebar .grow { flex: 1 1 160px; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.stagebar .grow input { flex: 1; width: auto; min-width: 60px; }
+button, select { font: inherit; color: inherit; }
+.btn { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 4px; padding: 7px 14px; font-weight: 600; cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--rule); font-weight: 500; }
+.btn:focus-visible, select:focus-visible, input:focus-visible, .pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+select { background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; padding: 5px 8px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 14px; border-top: 1px solid var(--rule); font-size: 12.5px; color: var(--muted); }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+
+.rail { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.picks { display: flex; flex-direction: column; gap: 6px; }
+.pick { text-align: left; background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; padding: 9px 11px; cursor: pointer;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; }
+.pick[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.pick .nm { font-weight: 600; font-size: 14px; }
+.pick .cv { font-family: var(--f-mono); font-size: 14px; }
+.pick .sub { grid-column: 1 / -1; font-size: 12px; color: var(--muted); }
+.readout { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.readout dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 12px; margin: 0; font-size: 13.5px; }
+.readout dt { color: var(--muted); }
+.readout dd { margin: 0; font-family: var(--f-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.chip { display: inline-block; font-family: var(--f-mono); font-size: 11.5px; padding: 1px 7px; border-radius: 10px; border: 1px solid currentColor; }
+.chip.ok { color: var(--ok); } .chip.bad { color: var(--bad); } .chip.warn { color: var(--warn); }
+
+.two { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 900px) { .two { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+#gl { width: 100%; height: auto; display: block; border-radius: 4px; cursor: grab; touch-action: none; background: var(--bg); }
+.bars { display: flex; flex-direction: column; gap: 9px; }
+.bar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; }
+.bar .lab { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; }
+.bar .track { position: relative; height: 14px; background: var(--hood); border-radius: 2px; overflow: hidden; }
+.bar .fill { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
+.bar .fill.g { background: var(--muted); opacity: 0.55; height: 5px; top: auto; bottom: 0; }
+.bar.sel .lab { font-weight: 600; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; white-space: normal; min-width: 150px; }
+th { font-weight: 600; color: var(--muted); font-size: 12px; }
+td { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+td:first-child { font-family: var(--f-body); }
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+.notes p, .notes li { max-width: 65ch; }
+.notes ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">2016 Honda Civic LX sedan · 650 mm + 450 mm blades · one motor, one direction</span>
+    <div class="headline">
+      <h1>Civic Wiper Lab</h1>
+      <div class="kpis" id="kpis"></div>
+    </div>
+    <p class="lede" id="lede"></p>
+  </header>
+
+  <section class="bench" aria-label="Simulation">
+    <div class="stage">
+      <canvas id="cv" width="1400" height="1000" aria-label="Animated wiper mechanism on the flattened windshield"></canvas>
+      <div class="stagebar">
+        <button class="btn" id="play" type="button">Pause</button>
+        <button class="btn ghost" id="reset" type="button">Clear wipe</button>
+        <label>Speed
+          <select id="speed">
+            <option value="6">slow motion</option>
+            <option value="20" selected>20 cycles/min</option>
+            <option value="45">45 cycles/min</option>
+          </select>
+        </label>
+        <span class="grow"><label for="scrub">Motor angle</label><input id="scrub" type="range" min="0" max="360" step="0.5" value="0"><span class="num" id="phi">0°</span></span>
+        <label><input type="checkbox" id="tLinks" checked> linkage</label>
+        <label><input type="checkbox" id="tMiss" checked> unwiped</label>
+        <label><input type="checkbox" id="tGhost"> blade trails</label>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--drv)"></i>wiped by the 650 mm blade</span>
+        <span><i style="background:var(--pas)"></i>wiped by the 450 mm blade</span>
+        <span><i style="background:var(--both)"></i>both</span>
+        <span><i style="background:var(--miss)"></i>never wiped (see-through area)</span>
+        <span><i style="background:var(--frit)"></i>black frit band (not see-through)</span>
+      </div>
+    </div>
+    <aside class="rail">
+      <div>
+        <span class="eyebrow">Designs</span>
+        <div class="picks" id="picks" role="group" aria-label="Choose a design"></div>
+      </div>
+      <div class="readout">
+        <h3 id="dname"></h3>
+        <p class="muted" id="dblurb" style="font-size:13.5px"></p>
+        <dl id="dmetrics"></dl>
+      </div>
+    </aside>
+  </section>
+
+  <section class="two">
+    <div class="card">
+      <h2>On the curved glass</h2>
+      <p class="muted" style="font-size:13.5px">The same motion mapped onto the 3-D windshield surface (rake 26°, cross-car bow 85 mm). Seen from outside, ahead of the car, so the driver side is on the right. Drag to turn the view.</p>
+      <canvas id="gl" width="900" height="600" aria-label="3-D view of the windshield"></canvas>
+    </div>
+    <div class="card">
+      <h2>Coverage by design</h2>
+      <p class="muted" style="font-size:13.5px">Bar: share of the see-through area wiped in one motor revolution. Thin grey bar: share of the whole glass including the frit band.</p>
+      <div class="bars" id="bars"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Checks for every design</h2>
+    <div class="tablewrap"><table id="tbl"></table></div>
+    <p class="muted" style="font-size:13px">Clearance is the smallest air gap between the two wipers (blades and arms, 20 mm wide each) over the whole cycle. Park margin is how far the parked blades and arms sit outside the see-through area. Numbers come from the Python test rig; the browser recomputes coverage independently (last column).</p>
+  </section>
+
+  <section class="notes" id="notes"></section>
+</div>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>
+(function () {
+"use strict";
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const WS = DATA.windshield;
+const DESIGNS = DATA.designs;
+const $ = (id) => document.getElementById(id);
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const TAU = Math.PI * 2;
+
+/* ---------------- kinematics: same construction ops as the Python rig ---------------- */
+function compile(spec) {
+  const names = Object.keys(spec.points), idx = {};
+  names.forEach((n, i) => idx[n] = i);
+  const ops = names.map((n) => {
+    const d = spec.points[n];
+    const o = { t: d.type };
+    if (d.type === "ground") { o.x = d.xy[0]; o.y = d.xy[1]; }
+    else if (d.type === "crank") { o.c = idx[d.center]; o.r = d.r; o.ph = (d.phase_deg || 0) * Math.PI / 180; o.dir = d.dir === undefined ? 1 : d.dir; }
+    else if (d.type === "rock") { o.c = idx[d.center]; o.r = d.r; o.a0 = d.th_park_deg * Math.PI / 180; o.a1 = d.th_end_deg * Math.PI / 180; o.lead = (d.lead_deg || 0) * Math.PI / 180; }
+    else if (d.type === "dyad") { o.a = idx[d.a]; o.b = idx[d.b]; o.la = d.la; o.lb = d.lb; o.sg = d.sign === undefined ? 1 : d.sign; }
+    else if (d.type === "rigid") { o.a = idx[d.a]; o.b = idx[d.b]; o.x = d.xy[0]; o.y = d.xy[1]; }
+    else if (d.type === "gear") { o.a = idx[d.a]; o.b = idx[d.b]; o.c = idx[d.center]; o.r = d.r; o.k = d.ratio; o.off = (d.offset_deg || 0) * Math.PI / 180; }
+    return o;
+  });
+  const seg = (s) => [idx[s[0]], idx[s[1]]];
+  return {
+    names, idx, ops, n: names.length, park: (spec.park_deg || 0) * Math.PI / 180,
+    wipers: spec.wipers.map((w) => ({ name: w.name, blade: seg(w.blade), body: (w.body || []).map(seg), stack: (w.stack || []).map(seg) })),
+    drive: (spec.drive_links || []).map(seg),
+    grounds: names.filter((n) => spec.points[n].type === "ground").map((n) => idx[n]),
+    cranks: names.filter((n) => spec.points[n].type === "crank").map((n) => idx[n]),
+  };
+}
+function solve(c, phi, P) {
+  for (let k = 0; k < c.n; k++) {
+    const o = c.ops[k]; let x = 0, y = 0;
+    if (o.t === "ground") { x = o.x; y = o.y; }
+    else if (o.t === "crank") { const a = o.dir * phi + o.ph; x = P[2 * o.c] + o.r * Math.cos(a); y = P[2 * o.c + 1] + o.r * Math.sin(a); }
+    else if (o.t === "rock") { const a = o.a0 + (o.a1 - o.a0) * 0.5 * (1 - Math.cos(phi + o.lead)); x = P[2 * o.c] + o.r * Math.cos(a); y = P[2 * o.c + 1] + o.r * Math.sin(a); }
+    else if (o.t === "dyad") {
+      const ax = P[2 * o.a], ay = P[2 * o.a + 1], dx = P[2 * o.b] - ax, dy = P[2 * o.b + 1] - ay;
+      const d = Math.hypot(dx, dy) || 1e-9, ex = dx / d, ey = dy / d;
+      let u = (o.la * o.la - o.lb * o.lb + d * d) / (2 * d);
+      const h2 = o.la * o.la - u * u; const h = h2 > 0 ? Math.sqrt(h2) : 0;
+      if (h2 < 0) u = Math.max(-o.la, Math.min(o.la, u));
+      x = ax + u * ex - o.sg * h * ey; y = ay + u * ey + o.sg * h * ex;
+    }
+    else if (o.t === "rigid") {
+      const ax = P[2 * o.a], ay = P[2 * o.a + 1], dx = P[2 * o.b] - ax, dy = P[2 * o.b + 1] - ay;
+      const d = Math.hypot(dx, dy) || 1e-9, ex = dx / d, ey = dy / d;
+      x = ax + o.x * ex - o.y * ey; y = ay + o.x * ey + o.y * ex;
+    }
+    else if (o.t === "gear") {
+      const a = o.k * Math.atan2(P[2 * o.b + 1] - P[2 * o.a + 1], P[2 * o.b] - P[2 * o.a]) + o.off;
+      x = P[2 * o.c] + o.r * Math.cos(a); y = P[2 * o.c + 1] + o.r * Math.sin(a);
+    }
+    P[2 * k] = x; P[2 * k + 1] = y;
+  }
+  return P;
+}
+
+/* ---------------- windshield geometry ---------------- */
+const GLASS = WS.glass, DLO = WS.dlo;
+function pathOf(ctx, poly) { ctx.beginPath(); for (let i = 0; i < poly.length; i++) { const p = poly[i]; if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); } ctx.closePath(); }
+function inPoly(poly, x, y) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1]; if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) c = !c; } return c; }
+function interp(xs, ys, x) { if (x <= xs[0]) return ys[0]; const n = xs.length; if (x >= xs[n - 1]) return ys[n - 1] + (ys[n - 1] - ys[n - 2]) / (xs[n - 1] - xs[n - 2]) * (x - xs[n - 1]); let lo = 0, hi = n - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (xs[m] <= x) lo = m; else hi = m; } const t = (x - xs[lo]) / (xs[hi] - xs[lo]); return ys[lo] + t * (ys[hi] - ys[lo]); }
+function to3d(u, v) {
+  const p = WS.params, a = Math.abs(u), T = WS.cross_tab;
+  const y = Math.sign(u) * interp(T.s, T.y, a), d = interp(T.s, T.d, a);
+  const beta = (v - WS.v_mid) / p.long_R, Tt = WS.v_mid + p.long_R * Math.sin(beta), dl = p.long_R * (1 - Math.cos(beta));
+  const rho = p.rake_deg * Math.PI / 180, dep = d + dl;
+  return [Tt * Math.cos(rho) + dep * Math.sin(rho), y, Tt * Math.sin(rho) - dep * Math.cos(rho)];
+}
+
+/* ---------------- coverage raster (independent of the Python rig) ---------------- */
+const RH = 4, gb = (() => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; GLASS.forEach((p) => { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }); return { x0: x0 - 8, y0: y0 - 8, x1: x1 + 8, y1: y1 + 8 }; })();
+const RNU = Math.ceil((gb.x1 - gb.x0) / RH), RNV = Math.ceil((gb.y1 - gb.y0) / RH);
+const MG = new Uint8Array(RNU * RNV), MD = new Uint8Array(RNU * RNV); let NG = 0, ND = 0;
+for (let j = 0; j < RNV; j++) for (let i = 0; i < RNU; i++) { const x = gb.x0 + (i + 0.5) * RH, y = gb.y0 + (j + 0.5) * RH; if (inPoly(GLASS, x, y)) { MG[j * RNU + i] = 1; NG++; if (inPoly(DLO, x, y)) { MD[j * RNU + i] = 1; ND++; } } }
+function fillTri(m, bit, x1, y1, x2, y2, x3, y3) {
+  const i0 = Math.max(0, Math.floor((Math.min(x1, x2, x3) - gb.x0) / RH - 0.5)), i1 = Math.min(RNU - 1, Math.ceil((Math.max(x1, x2, x3) - gb.x0) / RH - 0.5));
+  const j0 = Math.max(0, Math.floor((Math.min(y1, y2, y3) - gb.y0) / RH - 0.5)), j1 = Math.min(RNV - 1, Math.ceil((Math.max(y1, y2, y3) - gb.y0) / RH - 0.5));
+  const ar = (x2 - x1) * (y3 - y1) - (x3 - x1) * (y2 - y1); if (Math.abs(ar) < 1e-12) return; const s = ar > 0 ? 1 : -1, e = -1e-9;
+  for (let j = j0; j <= j1; j++) { const py = gb.y0 + (j + 0.5) * RH; for (let i = i0; i <= i1; i++) { const px = gb.x0 + (i + 0.5) * RH;
+    if (((x2 - x1) * (py - y1) - (y2 - y1) * (px - x1)) * s < e) continue; if (((x3 - x2) * (py - y2) - (y3 - y2) * (px - x2)) * s < e) continue; if (((x1 - x3) * (py - y3) - (y1 - y3) * (px - x3)) * s < e) continue; m[j * RNU + i] |= bit; } }
+}
+function fullCycle(c, N) {
+  const m = new Uint8Array(RNU * RNV), P = new Float64Array(2 * c.n), Q = new Float64Array(2 * c.n);
+  let bx = [1e9, 1e9, -1e9, -1e9];
+  solve(c, c.park, P);
+  for (let i = 1; i <= N; i++) { solve(c, c.park + i / N * TAU, Q);
+    c.wipers.forEach((w, wi) => { const a = w.blade[0], b = w.blade[1]; fillTri(m, 1 << wi, P[2 * a], P[2 * a + 1], P[2 * b], P[2 * b + 1], Q[2 * b], Q[2 * b + 1]); fillTri(m, 1 << wi, P[2 * a], P[2 * a + 1], Q[2 * b], Q[2 * b + 1], Q[2 * a], Q[2 * a + 1]); });
+    for (let k = 0; k < c.n; k++) { bx[0] = Math.min(bx[0], Q[2 * k]); bx[1] = Math.min(bx[1], Q[2 * k + 1]); bx[2] = Math.max(bx[2], Q[2 * k]); bx[3] = Math.max(bx[3], Q[2 * k + 1]); }
+    P.set(Q); }
+  let cg = 0, cd = 0; for (let k = 0; k < m.length; k++) if (m[k]) { if (MG[k]) cg++; if (MD[k]) cd++; }
+  return { mask: m, glass: cg / NG, dlo: cd / ND, bbox: bx };
+}
+
+/* ---------------- state ---------------- */
+const cv = $("cv"), ctx = cv.getContext("2d");
+const scene = document.createElement("canvas"); scene.width = cv.width; scene.height = cv.height; const sx = scene.getContext("2d");
+const layers = [0, 1].map(() => { const c = document.createElement("canvas"); c.width = cv.width; c.height = cv.height; return c; });
+const missCv = document.createElement("canvas");
+let cur = null, comp = null, cyc = null, view = null, phi = 0, playing = true, lastT = 0, cpm = 20, prevP = null, swept = 0;
+const P = new Float64Array(400);
+
+function setView() {
+  const b = cyc.bbox, x0 = Math.min(gb.x0, b[0]) - 40, x1 = Math.max(gb.x1, b[2]) + 40, y0 = Math.min(gb.y0, b[1]) - 40, y1 = Math.max(gb.y1, b[3]) + 30;
+  const cxm = (x0 + x1) / 2, w = Math.max(x1 - x0, (y1 - y0) * cv.width / cv.height * 0 + (x1 - x0));
+  const s = Math.min(cv.width / w, cv.height / (y1 - y0));
+  view = { s, ox: cv.width / 2 - cxm * s, oy: cv.height / 2 + (y0 + y1) / 2 * s, x0, x1, y0, y1 };
+}
+function tf(c2) { c2.setTransform(view.s, 0, 0, -view.s, view.ox, view.oy); }
+function buildMiss() {
+  missCv.width = RNU; missCv.height = RNV; const g = missCv.getContext("2d"), im = g.createImageData(RNU, RNV);
+  const col = css("--miss"); const tmp = document.createElement("canvas").getContext("2d"); tmp.fillStyle = col; tmp.fillRect(0, 0, 1, 1); const rgb = tmp.getImageData(0, 0, 1, 1).data;
+  for (let j = 0; j < RNV; j++) for (let i = 0; i < RNU; i++) { const k = j * RNU + i, o = ((RNV - 1 - j) * RNU + i) * 4; if (MD[k] && !cyc.mask[k]) { im.data[o] = rgb[0]; im.data[o + 1] = rgb[1]; im.data[o + 2] = rgb[2]; im.data[o + 3] = 150; } }
+  g.putImageData(im, 0, 0);
+}
+function clearWipe() { layers.forEach((l) => { const g = l.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, l.width, l.height); }); prevP = null; swept = 0; }
+function paintSweep(Pa, Pb) {
+  comp.wipers.forEach((w, wi) => { const g = layers[Math.min(wi, 1)].getContext("2d"); tf(g); g.fillStyle = "#000"; const a = w.blade[0], b = w.blade[1];
+    g.beginPath(); g.moveTo(Pa[2 * a], Pa[2 * a + 1]); g.lineTo(Pa[2 * b], Pa[2 * b + 1]); g.lineTo(Pb[2 * b], Pb[2 * b + 1]); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(Pa[2 * a], Pa[2 * a + 1]); g.lineTo(Pb[2 * b], Pb[2 * b + 1]); g.lineTo(Pb[2 * a], Pb[2 * a + 1]); g.closePath(); g.fill(); });
+}
+function advanceTo(target) {            // paint in small steps so fast frames leave no gaps
+  if (!prevP) { prevP = new Float64Array(2 * comp.n); solve(comp, comp.park + phi, prevP); }
+  const q = new Float64Array(2 * comp.n); let d = target - phi; if (d < 0) d += TAU; const n = Math.max(1, Math.ceil(d / (TAU / 360)));
+  for (let i = 1; i <= n; i++) { solve(comp, comp.park + phi + d * i / n, q); paintSweep(prevP, q); prevP.set(q); }
+  swept += d; phi = target % TAU;
+}
+function seg(c2, a, b) { c2.beginPath(); c2.moveTo(P[2 * a], P[2 * a + 1]); c2.lineTo(P[2 * b], P[2 * b + 1]); c2.stroke(); }
+function tint(layer, color, alpha) {
+  const t = tint.c || (tint.c = document.createElement("canvas")); t.width = cv.width; t.height = cv.height; const g = t.getContext("2d");
+  g.drawImage(layer, 0, 0); g.globalCompositeOperation = "source-in"; g.fillStyle = color; g.fillRect(0, 0, t.width, t.height);
+  sx.save(); sx.setTransform(1, 0, 0, 1, 0, 0); sx.globalAlpha = alpha; sx.drawImage(t, 0, 0); sx.restore();
+}
+function draw() {
+  solve(comp, comp.park + phi, P);
+  sx.setTransform(1, 0, 0, 1, 0, 0); sx.clearRect(0, 0, scene.width, scene.height);
+  tf(sx); sx.lineJoin = "round"; sx.lineCap = "round";
+  pathOf(sx, GLASS); sx.fillStyle = css("--frit"); sx.fill();
+  pathOf(sx, DLO); sx.fillStyle = css("--glass"); sx.fill();
+  // wiped layers, clipped to the glass
+  sx.save(); pathOf(sx, GLASS); sx.clip();
+  if ($("tMiss").checked && swept >= TAU * 0.999) { sx.imageSmoothingEnabled = false; sx.drawImage(missCv, gb.x0, gb.y0 + RNV * RH, RNU * RH, -RNV * RH); }
+  tint(layers[0], css("--drv"), 0.42); tint(layers[1], css("--pas"), 0.42);
+  // overlap in the 'both' colour
+  { const t = draw.c || (draw.c = document.createElement("canvas")); t.width = cv.width; t.height = cv.height; const g = t.getContext("2d"); g.drawImage(layers[0], 0, 0); g.globalCompositeOperation = "source-in"; g.drawImage(layers[1], 0, 0); g.fillStyle = css("--both"); g.fillRect(0, 0, t.width, t.height);
+    g.globalCompositeOperation = "destination-in"; g.drawImage(layers[0], 0, 0); g.globalCompositeOperation = "source-over";
+    sx.save(); sx.setTransform(1, 0, 0, 1, 0, 0); sx.globalAlpha = 0.5; sx.drawImage(t, 0, 0); sx.restore(); }
+  sx.restore(); tf(sx);
+  pathOf(sx, GLASS); sx.strokeStyle = css("--link"); sx.lineWidth = 1.5 / view.s; sx.stroke();
+  if ($("tGhost").checked) { const G = new Float64Array(2 * comp.n); sx.lineWidth = 1.2 / view.s; for (let k = 0; k < 36; k++) { solve(comp, comp.park + k / 36 * TAU, G); comp.wipers.forEach((w, wi) => { sx.strokeStyle = css(wi ? "--pas" : "--drv"); sx.globalAlpha = 0.45; sx.beginPath(); sx.moveTo(G[2 * w.blade[0]], G[2 * w.blade[0] + 1]); sx.lineTo(G[2 * w.blade[1]], G[2 * w.blade[1] + 1]); sx.stroke(); }); } sx.globalAlpha = 1; }
+  const link = css("--link"), joint = css("--joint");
+  if ($("tLinks").checked) {
+    sx.strokeStyle = link; sx.globalAlpha = 0.6; sx.lineWidth = 5 / view.s; comp.drive.forEach((s) => seg(sx, s[0], s[1])); sx.globalAlpha = 1;
+    comp.wipers.forEach((w) => { sx.strokeStyle = link; sx.globalAlpha = 0.55; sx.lineWidth = 5 / view.s; w.stack.forEach((s) => seg(sx, s[0], s[1])); sx.globalAlpha = 1; });
+    comp.cranks.forEach((k) => { const c = comp.ops[k].c; sx.beginPath(); sx.arc(P[2 * c], P[2 * c + 1], comp.ops[k].r, 0, TAU); sx.setLineDash([6 / view.s, 6 / view.s]); sx.lineWidth = 1.5 / view.s; sx.strokeStyle = link; sx.stroke(); sx.setLineDash([]); });
+  }
+  comp.wipers.forEach((w, wi) => {
+    sx.strokeStyle = link; sx.lineWidth = 9 / view.s; w.body.forEach((s) => seg(sx, s[0], s[1]));
+    sx.strokeStyle = css(wi ? "--pas" : "--drv"); sx.lineWidth = 16 / view.s; seg(sx, w.blade[0], w.blade[1]);
+  });
+  if ($("tLinks").checked) {
+    const pts = new Set(); comp.drive.forEach((s) => { pts.add(s[0]); pts.add(s[1]); }); comp.wipers.forEach((w) => { w.body.concat(w.stack).forEach((s) => { pts.add(s[0]); pts.add(s[1]); }); });
+    pts.forEach((k) => { sx.beginPath(); sx.arc(P[2 * k], P[2 * k + 1], 7 / view.s, 0, TAU); sx.fillStyle = joint; sx.fill(); sx.lineWidth = 2.5 / view.s; sx.strokeStyle = link; sx.stroke(); });
+    comp.grounds.forEach((k) => { const x = P[2 * k], y = P[2 * k + 1], r = 15 / view.s; sx.beginPath(); sx.moveTo(x, y); sx.lineTo(x - r, y - 1.6 * r); sx.lineTo(x + r, y - 1.6 * r); sx.closePath(); sx.fillStyle = link; sx.fill(); sx.beginPath(); sx.arc(x, y, 5 / view.s, 0, TAU); sx.fillStyle = joint; sx.fill(); });
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = css("--panel"); ctx.fillRect(0, 0, cv.width, cv.height);
+  // cowl / hood side of the bench
+  ctx.save(); tf(ctx); const A = WS.bottom_arc; ctx.beginPath(); ctx.moveTo(view.x0 - 500, view.y0 - 500);
+  for (let u = -760; u <= 760; u += 20) { const uu = Math.min(Math.abs(u), 747); ctx.lineTo(u, A.cy - Math.sqrt(A.R * A.R - uu * uu)); }
+  ctx.lineTo(view.x1 + 500, view.y0 - 500); ctx.closePath(); ctx.fillStyle = css("--hood"); ctx.globalAlpha = 0.6; ctx.fill(); ctx.restore();
+  ctx.drawImage(scene, 0, 0);
+  ctx.fillStyle = css("--muted"); ctx.font = "500 22px " + css("--f-mono"); ctx.textBaseline = "top";
+  ctx.fillText("driver side (LHD)", 24, 20); ctx.textAlign = "right"; ctx.fillText("passenger side", cv.width - 24, 20); ctx.textAlign = "left";
+  ctx.textBaseline = "bottom"; ctx.fillText("cowl / under-hood zone", 24, cv.height - 18);
+  ctx.textAlign = "right"; ctx.fillText("wiped so far " + (100 * Math.min(1, liveCov())).toFixed(0) + "%", cv.width - 24, cv.height - 18); ctx.textAlign = "left";
+  $("phi").textContent = (phi * 180 / Math.PI).toFixed(0) + "°"; if (document.activeElement !== $("scrub")) $("scrub").value = (phi * 180 / Math.PI).toFixed(1);
+  drawGL();
+}
+function liveCov() { return swept >= TAU ? cyc.dlo : cyc.dlo * (0.5 - 0.5 * Math.cos(Math.min(1, swept / TAU) * Math.PI)); }
+
+/* ---------------- 3-D view (WebGL, the scene canvas is the texture) ---------------- */
+const glc = $("gl"); let gl = null, glp = null, glN = 0, yaw = 0.5, pitch = 0.62, tex = null;
+function initGL() {
+  try { gl = glc.getContext("webgl", { premultipliedAlpha: false, alpha: true }); } catch (e) { gl = null; }
+  if (!gl) { glc.insertAdjacentHTML("afterend", '<p class="muted">This browser has no WebGL, so the 3-D view is not shown.</p>'); glc.hidden = true; return; }
+  const vs = "attribute vec3 p;attribute vec2 t;uniform mat4 m;varying vec2 v;void main(){v=t;gl_Position=m*vec4(p,1.);}";
+  const fs = "precision mediump float;varying vec2 v;uniform sampler2D s;void main(){vec4 c=texture2D(s,v);if(c.a<0.02)discard;gl_FragColor=c;}";
+  const mk = (ty, src) => { const s = gl.createShader(ty); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  glp = gl.createProgram(); gl.attachShader(glp, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(glp, mk(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(glp); gl.useProgram(glp);
+  tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+}
+function meshGL() {
+  if (!gl) return; const NX = 56, NY = 40, pos = [], uv = [], ix = [];
+  for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) { const fx = i / NX, fy = j / NY; const px = fx * cv.width, py = fy * cv.height; const u = (px - view.ox) / view.s, v = (view.oy - py) / view.s; const q = to3d(u, v); pos.push(q[0], q[1], q[2]); uv.push(fx, fy); }
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const a = j * (NX + 1) + i; ix.push(a, a + 1, a + NX + 1, a + 1, a + NX + 2, a + NX + 1); }
+  const b1 = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b1); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pos), gl.STATIC_DRAW); const lp = gl.getAttribLocation(glp, "p"); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 3, gl.FLOAT, false, 0, 0);
+  const b2 = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b2); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(uv), gl.STATIC_DRAW); const lt = gl.getAttribLocation(glp, "t"); gl.enableVertexAttribArray(lt); gl.vertexAttribPointer(lt, 2, gl.FLOAT, false, 0, 0);
+  const b3 = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b3); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW); glN = ix.length;
+}
+function mul(a, b) { const o = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; }
+function drawGL() {
+  if (!gl) return;
+  gl.viewport(0, 0, glc.width, glc.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, scene);
+  // vehicle axes: X rearward, Y to the car's right, Z up.  The eye orbits ahead of and above the glass.
+  const c = to3d(0, WS.v_mid), cp = Math.cos(pitch), sp = Math.sin(pitch), dist = 1750;
+  const eye = [c[0] - dist * cp * Math.cos(yaw), c[1] + dist * cp * Math.sin(yaw), c[2] + dist * sp];
+  let fz = [eye[0] - c[0], eye[1] - c[1], eye[2] - c[2]]; const fl = Math.hypot(fz[0], fz[1], fz[2]); fz = fz.map((v) => v / fl);
+  let rx = [-fz[1], fz[0], 0]; const rl = Math.hypot(rx[0], rx[1]) || 1; rx = rx.map((v) => v / rl);      // up(0,0,1) x fz
+  const uy = [fz[1] * rx[2] - fz[2] * rx[1], fz[2] * rx[0] - fz[0] * rx[2], fz[0] * rx[1] - fz[1] * rx[0]];
+  const dotE = (v) => -(v[0] * eye[0] + v[1] * eye[1] + v[2] * eye[2]);
+  const V = new Float32Array([rx[0], uy[0], fz[0], 0, rx[1], uy[1], fz[1], 0, rx[2], uy[2], fz[2], 0, dotE(rx), dotE(uy), dotE(fz), 1]);
+  const f = 2.3, asp = glc.width / glc.height, n = 100, fa = 9000;
+  const Pm = new Float32Array([f / asp, 0, 0, 0, 0, f, 0, 0, 0, 0, (fa + n) / (n - fa), -1, 0, 0, 2 * fa * n / (n - fa), 0]);
+  gl.uniformMatrix4fv(gl.getUniformLocation(glp, "m"), false, mul(Pm, V));
+  gl.drawElements(gl.TRIANGLES, glN, gl.UNSIGNED_SHORT, 0);
+}
+(function orbit() { let drag = null; glc.addEventListener("pointerdown", (e) => { drag = [e.clientX, e.clientY, yaw, pitch]; glc.setPointerCapture(e.pointerId); glc.style.cursor = "grabbing"; });
+  glc.addEventListener("pointermove", (e) => { if (!drag) return; yaw = drag[2] - (e.clientX - drag[0]) * 0.006; pitch = Math.max(0.05, Math.min(1.45, drag[3] + (e.clientY - drag[1]) * 0.006)); if (!playing) draw(); });
+  const up = () => { drag = null; glc.style.cursor = "grab"; }; glc.addEventListener("pointerup", up); glc.addEventListener("pointercancel", up); })();
+
+/* ---------------- panels ---------------- */
+const pct = (x) => (100 * x).toFixed(1) + "%";
+function chip(ok, t) { return '<span class="chip ' + (ok ? "ok" : "bad") + '">' + t + "</span>"; }
+function select(i) {
+  cur = DESIGNS[i]; comp = compile(cur.spec); cyc = cur._cyc || (cur._cyc = fullCycle(comp, 720)); setView(); buildMiss(); clearWipe(); phi = 0; meshGL();
+  document.querySelectorAll(".pick").forEach((b, k) => b.setAttribute("aria-pressed", k === i ? "true" : "false"));
+  document.querySelectorAll(".bar").forEach((b, k) => b.classList.toggle("sel", k === i));
+  $("dname").textContent = cur.name; $("dblurb").textContent = cur.blurb || "";
+  const r = cur.res, rows = [
+    ["See-through area wiped", pct(r.cov_dlo)], ["Whole glass wiped", pct(r.cov_glass)],
+    ["by 650 mm blade / 450 mm blade", pct(r.per_blade_dlo[0]) + " / " + pct(r.per_blade_dlo[1])],
+    ["Smallest gap between wipers", r.min_clear_mm > 900 ? "n/a" : r.min_clear_mm.toFixed(0) + " mm"],
+    ["Parked out of view", chip(r.park_viol_mm <= 0, r.park_viol_mm <= 0 ? "yes, " + (-r.park_viol_mm + 10).toFixed(0) + " mm clear" : "no")],
+    ["Blades stay on the glass", chip(r.blade_out_mm <= 0.5, r.blade_out_mm <= 0.5 ? "yes" : "no")],
+    ["Worst transmission angle", r.min_trans_deg.toFixed(0) + "°"],
+    ["Blade travel per cycle", (r.mid_travel_mm[0] / 1000).toFixed(2) + " / " + (r.mid_travel_mm[1] / 1000).toFixed(2) + " m"],
+    ["Moving links / joints", (cur.links || "–") + " / " + (cur.joints || "–")],
+  ];
+  $("dmetrics").innerHTML = rows.map((x) => "<dt>" + x[0] + "</dt><dd>" + x[1] + "</dd>").join("");
+  if (!playing) draw();
+}
+function build() {
+  const best = DESIGNS.reduce((a, b) => (b.res.feasible_final && b.res.cov_dlo > a.res.cov_dlo ? b : a), DESIGNS.find((d) => d.res.feasible_final) || DESIGNS[0]);
+  const stock = DESIGNS.find((d) => d.kind === "stock") || DESIGNS[0];
+  $("kpis").innerHTML = '<div class="kpi"><b>' + pct(best.res.cov_dlo) + "</b><span>of the see-through area wiped<br>by the best design</span></div>" +
+    '<div class="kpi"><b>' + pct(stock.res.cov_dlo) + "</b><span>estimated factory<br>tandem layout</span></div>" +
+    '<div class="kpi"><b>' + pct(best.res.cov_glass) + "</b><span>of the whole glass,<br>frit band included</span></div>";
+  $("lede").textContent = DATA.lede;
+  $("picks").innerHTML = DESIGNS.map((d, i) => '<button type="button" class="pick" data-i="' + i + '" aria-pressed="false"><span class="nm">' + d.name + '</span><span class="cv">' + pct(d.res.cov_dlo) + '</span><span class="sub">' + (d.tag || "") + "</span></button>").join("");
+  $("picks").addEventListener("click", (e) => { const b = e.target.closest(".pick"); if (b) select(+b.dataset.i); });
+  $("bars").innerHTML = DESIGNS.map((d) => '<div class="bar"><div class="lab"><span>' + d.name + '</span><span class="num">' + pct(d.res.cov_dlo) + '</span></div><div class="track"><div class="fill" style="width:' + (100 * d.res.cov_dlo).toFixed(1) + '%"></div><div class="fill g" style="width:' + (100 * d.res.cov_glass).toFixed(1) + '%"></div></div></div>').join("");
+  $("tbl").innerHTML = "<tr><th>Design</th><th>See-through area</th><th>Whole glass</th><th>Clearance</th><th>Park margin</th><th>On glass</th><th>Min. transmission</th><th>Browser check</th></tr>" +
+    DESIGNS.map((d) => { const r = d.res, c = d._cyc || (d._cyc = fullCycle(compile(d.spec), 720)); return "<tr><td>" + d.name + "</td><td>" + pct(r.cov_dlo) + "</td><td>" + pct(r.cov_glass) + "</td><td>" + (r.min_clear_mm > 900 ? "n/a" : r.min_clear_mm.toFixed(0) + " mm") + "</td><td>" + (-r.park_viol_mm + 10).toFixed(0) + " mm</td><td>" + (r.blade_out_mm <= 0.5 ? "yes" : "no") + "</td><td>" + r.min_trans_deg.toFixed(0) + "°</td><td>" + pct(c.dlo) + "</td></tr>"; }).join("");
+  $("notes").innerHTML = DATA.notes.map((n) => "<div><h3>" + n.title + "</h3>" + n.html + "</div>").join("");
+  const start = Math.max(0, DESIGNS.indexOf(best)); select(start);
+}
+$("play").addEventListener("click", () => { playing = !playing; $("play").textContent = playing ? "Pause" : "Play"; if (playing) { lastT = 0; requestAnimationFrame(tick); } });
+$("reset").addEventListener("click", () => { clearWipe(); if (!playing) draw(); });
+$("speed").addEventListener("change", (e) => { cpm = +e.target.value; });
+$("scrub").addEventListener("input", (e) => { playing = false; $("play").textContent = "Play"; const t = (+e.target.value) * Math.PI / 180; if (t >= phi) advanceTo(t); else { clearWipe(); phi = 0; advanceTo(t); } draw(); });
+["tLinks", "tMiss", "tGhost"].forEach((id) => $(id).addEventListener("change", () => { if (!playing) draw(); }));
+function tick(t) {
+  if (!playing) return; const dt = lastT ? Math.min(0.1, (t - lastT) / 1000) : 0; lastT = t;
+  advanceTo(phi + dt * cpm / 60 * TAU); draw(); requestAnimationFrame(tick);
+}
+const themeWatch = () => { if (cur) { buildMiss(); if (!playing) draw(); } };
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", themeWatch);
+new MutationObserver(themeWatch).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+initGL(); build();
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { playing = false; $("play").textContent = "Play"; advanceTo(TAU * 0.999); swept = TAU; draw(); }
+else requestAnimationFrame(tick);
+})();
+</script>

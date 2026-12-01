@@ -1,0 +1,34 @@
+  gen    0  best -1.2980  t=11s
+  gen   20  best -0.3290  t=24s
+  gen   40  best 0.3537  t=40s
+  gen   60  best 0.4646  t=57s
+  gen   80  best 0.7830  t=74s
+  gen  100  best 0.8470  t=94s
+  gen  120  best 0.8795  t=113s
+  gen  140  best 0.9035  t=130s
+  gen  160  best 0.9092  t=151s
+  gen  180  best 0.9167  t=169s
+  gen  200  best 0.9188  t=187s
+  gen  220  best 0.9188  t=204s
+  gen  240  best 0.9190  t=220s
+  gen  260  best 0.9190  t=237s
+  gen  280  best 0.9194  t=253s
+  gen  300  best 0.9194  t=270s
+  gen  320  best 0.9229  t=288s
+  gen  340  best 0.9247  t=305s
+DE done 0.9246792148481542 314.2474162578583
+  cma it   25 best 0.8575 sigma 0.0200 t=6s
+  cma it   50 best 0.9065 sigma 0.0123 t=10s
+  cma it   75 best 0.9196 sigma 0.0096 t=14s
+  cma it  100 best 0.9285 sigma 0.0071 t=18s
+  cma it  125 best 0.9330 sigma 0.0053 t=22s
+  cma it  150 best 0.9354 sigma 0.0049 t=26s
+  cma it  175 best 0.9394 sigma 0.0047 t=31s
+  cma it  200 best 0.9415 sigma 0.0034 t=35s
+  cma it  225 best 0.9432 sigma 0.0034 t=38s
+  cma it  250 best 0.9448 sigma 0.0031 t=41s
+  cma it  275 best 0.9455 sigma 0.0027 t=43s
+  cma it  300 best 0.9468 sigma 0.0031 t=46s
+CMA done 0.9473502845446433 362.9146349430084
+{"assembled": true, "fail_frac": 0.0, "deficit": 0.0, "min_trans_deg": 31.343334651112773, "cov_glass": 0.7249418193336717, "cov_dlo": 0.8385058597666004, "per_blade_dlo": [0.5551585585258438, 0.5734294575911698], "overlap_dlo": 0.29008215635041323, "blade_out_mm": 0.4210083713572832, "link_out_mm": 0.014482598204791253, "min_clear_mm": 10.359851494184408, "park_viol_mm": -0.252279411698499, "collide_frac": 0.0, "blade_out_frac": 0.0, "blade_len": [650.0, 450.0], "mid_travel_mm": [1720.091814727648, 2634.7839731020413], "max_tip_speed_mm_per_rad": [750.4983749694597, 1022.2269388584085], "feasible": true}
+{"px": -173.79641191643134, "depth": 47.37612685585005, "R_D": 435.78007668480484, "th_park": 18.999848478118324, "swing": 113.07791434236356, "tilt_D": -2.8084948463364086, "hx": 327.06110069708177, "hy": -149.18354384907715, "s": 343.12216169220045, "c": 656.6262793514976, "mx": -131.71155552416997, "my": 377.2347036943394, "bang": 102.67554823232854, "qx": -393.63268592108034, "qdepth": 38.170098037796166, "rq": 124.25607327281219, "thq_park": -110.1838832985571, "swing_q": 106.61290285859974, "lead_q": 120.27927733321337}

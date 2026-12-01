@@ -142,7 +142,7 @@ def _seg_seg(ax, ay, bx, by, cx, cy, dx, dy):
 
 
 @njit(cache=True)
-def constraint_scan(pts, blades, body, body_wiper, body_rad, body_isblade,
+def constraint_scan(pts, blades, body, body_wiper, body_rad, body_isblade, body_owner, body_stack,
                     sdf_glass, sdf_dlo, u0, v0, h, edge_margin,
                     cyb, Rb, cowl_half_u, cowl_corner_v, half_car_width,
                     park_index, park_margin, nsamp):
@@ -224,7 +224,13 @@ def constraint_scan(pts, blades, body, body_wiper, body_rad, body_isblade,
         for s1 in range(ns):
             for s2 in range(s1 + 1, ns):
                 if body_wiper[s1] == body_wiper[s2]:
-                    continue
+                    # same assembly: only a blade against the *other* wiper's blade/links
+                    if body_owner[s1] == body_owner[s2]:
+                        continue
+                    if body_stack[s1] or body_stack[s2]:
+                        continue
+                    if not (body_isblade[s1] or body_isblade[s2]):
+                        continue
                 dd = _seg_seg(pts[i, body[s1, 0], 0], pts[i, body[s1, 0], 1],
                               pts[i, body[s1, 1], 0], pts[i, body[s1, 1], 1],
                               pts[i, body[s2, 0], 0], pts[i, body[s2, 0], 1],
@@ -308,7 +314,7 @@ class Evaluator:
         res["per_blade_dlo"] = [float((self._wd * cov[b]).sum() / g.dlo_area) for b in range(cov.shape[0])]
         res["overlap_dlo"] = float(sum(res["per_blade_dlo"]) - res["cov_dlo"])
         c = constraint_scan(pts, comp.blades, comp.body, comp.body_wiper, comp.body_rad,
-                            comp.body_isblade, g.sdf_glass, g.sdf_dlo, g.u0, g.v0, g.h,
+                            comp.body_isblade, comp.body_owner, comp.body_stack, g.sdf_glass, g.sdf_dlo, g.u0, g.v0, g.h,
                             cfg.edge_margin, self.ws._cyb, self.ws._Rb,
                             self._cowl_half_u, self._cowl_corner_v, cfg.half_car_width,
                             0, cfg.park_margin, cfg.nsamp)
