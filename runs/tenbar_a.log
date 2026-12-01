@@ -1,0 +1,62 @@
+fit 0 sign (1, 1, -1) start: score -3.515 cov 0.927 out 78 clear 27 park 152 link 111 rms 11.6
+   wfit 6.0 sig 0.015 -> best score 0.8967 cov 0.8532 trans 32.1 out 1.3 clear 9.3 park 8.2 rms 14.2 t=21s
+   wfit 3.0 sig 0.015 -> best score 0.9775 cov 0.8718 trans 31.9 out 0.4 clear 10.3 park 0.2 rms 15.6 t=42s
+   wfit 1.5 sig 0.012 -> best score 0.9955 cov 0.8856 trans 32.5 out 0.3 clear 10.0 park -1.5 rms 16.4 t=61s
+   wfit 0.7 sig 0.01 -> best score 0.9994 cov 0.8890 trans 32.3 out 0.2 clear 10.5 park -0.3 rms 16.1 t=79s
+   wfit 0.7 sig 0.006 -> best score 1.0072 cov 0.8976 trans 31.9 out 0.5 clear 10.6 park 0.2 rms 16.1 t=98s
+   wfit 0.3 sig 0.006 -> best score 1.0081 cov 0.8976 trans 31.9 out 0.5 clear 10.1 park -2.5 rms 16.6 t=116s
+   wfit 0.1 sig 0.005 -> best score 1.0134 cov 0.9017 trans 31.9 out 0.2 clear 10.8 park -1.2 rms 17.1 t=134s
+   wfit 0.0 sig 0.005 -> best score 1.0196 cov 0.9066 trans 32.2 out 0.2 clear 10.6 park -0.4 rms 17.6 t=154s
+   wfit 0.0 sig 0.004 -> best score 1.0209 cov 0.9075 trans 32.2 out 0.5 clear 10.9 park -1.2 rms 17.8 t=172s
+fit 1 sign (1, 1, 1) start: score -5.654 cov 0.925 out 79 clear 27 park 101 link 192 rms 11.8
+   wfit 6.0 sig 0.015 -> best score 0.5088 cov 0.8304 trans 30.6 out 60.6 clear 11.1 park 15.0 rms 14.9 t=18s
+   wfit 3.0 sig 0.015 -> best score 0.7283 cov 0.8500 trans 33.1 out 43.0 clear 10.4 park 0.2 rms 15.7 t=36s
+   wfit 1.5 sig 0.012 -> best score 0.8279 cov 0.8191 trans 32.4 out 8.6 clear 7.1 park 4.2 rms 18.3 t=54s
+   wfit 0.7 sig 0.01 -> best score 0.9079 cov 0.8097 trans 32.2 out 0.0 clear 10.2 park 0.3 rms 20.5 t=73s
+   wfit 0.7 sig 0.006 -> best score 0.9119 cov 0.8114 trans 32.0 out 0.4 clear 10.0 park -0.2 rms 19.9 t=91s
+   wfit 0.3 sig 0.006 -> best score 0.9198 cov 0.8182 trans 32.8 out 0.4 clear 10.2 park -0.5 rms 20.8 t=109s
+   wfit 0.1 sig 0.005 -> best score 0.9213 cov 0.8196 trans 32.5 out 0.5 clear 10.4 park -0.2 rms 21.7 t=127s
+   wfit 0.0 sig 0.005 -> best score 0.9224 cov 0.8205 trans 32.4 out 0.3 clear 10.1 park -1.2 rms 21.8 t=145s
+   wfit 0.0 sig 0.004 -> best score 0.9281 cov 0.8256 trans 32.0 out 0.4 clear 10.1 park -0.5 rms 21.7 t=164s
+fit 2 sign (-1, 1, -1) start: score -0.056 cov 0.933 out 106 clear 26 park 104 link 2 rms 12.4
+   wfit 6.0 sig 0.015 -> best score 0.9691 cov 0.8948 trans 30.6 out 0.6 clear 9.8 park 3.3 rms 14.5 t=21s
+   wfit 3.0 sig 0.015 -> best score 0.9990 cov 0.8975 trans 31.0 out 0.0 clear 10.0 park 0.2 rms 15.6 t=41s
+   wfit 1.5 sig 0.012 -> best score 0.9990 cov 0.8975 trans 31.0 out 0.0 clear 10.0 park 0.2 rms 15.6 t=61s
+   wfit 0.7 sig 0.01 -> best score 1.0187 cov 0.9066 trans 31.8 out 0.0 clear 10.2 park -0.1 rms 16.7 t=80s
+   wfit 0.7 sig 0.006 -> best score 1.0217 cov 0.9072 trans 32.7 out 0.0 clear 10.9 park -0.1 rms 16.8 t=100s
+   wfit 0.3 sig 0.006 -> best score 1.0389 cov 0.9226 trans 32.5 out 0.0 clear 11.3 park -0.1 rms 17.3 t=119s
+   wfit 0.1 sig 0.005 -> best score 1.0389 cov 0.9226 trans 32.5 out 0.0 clear 11.3 park -0.1 rms 17.3 t=138s
+   wfit 0.0 sig 0.005 -> best score 1.0430 cov 0.9257 trans 32.4 out 0.5 clear 10.9 park -1.1 rms 17.7 t=158s
+   wfit 0.0 sig 0.004 -> best score 1.0447 cov 0.9275 trans 32.1 out 0.0 clear 10.9 park -0.3 rms 18.0 t=178s
+fit 3 sign (1, -1, -1) start: score -3.742 cov 0.949 out 104 clear 27 park 227 link 100 rms 12.5
+   wfit 6.0 sig 0.015 -> best score 0.6524 cov 0.8238 trans 32.0 out 0.4 clear 33.7 park 45.8 rms 14.8 t=20s
+   wfit 3.0 sig 0.015 -> best score 0.8501 cov 0.8336 trans 31.0 out 0.2 clear 9.6 park 12.7 rms 15.5 t=40s
+   wfit 1.5 sig 0.012 -> best score 0.9366 cov 0.8438 trans 30.6 out 0.0 clear 12.0 park 0.1 rms 16.2 t=59s
+   wfit 0.7 sig 0.01 -> best score 0.9471 cov 0.8449 trans 31.5 out 0.0 clear 10.8 park -0.4 rms 17.1 t=79s
+   wfit 0.7 sig 0.006 -> best score 0.9579 cov 0.8585 trans 31.0 out 0.4 clear 10.1 park -2.8 rms 17.3 t=99s
+   wfit 0.3 sig 0.006 -> best score 0.9653 cov 0.8587 trans 31.7 out 0.0 clear 11.9 park -1.9 rms 18.5 t=119s
+   wfit 0.1 sig 0.005 -> best score 0.9772 cov 0.8694 trans 31.7 out 0.3 clear 14.6 park -0.5 rms 19.9 t=138s
+   wfit 0.0 sig 0.005 -> best score 0.9842 cov 0.8748 trans 31.8 out 0.2 clear 12.5 park -1.0 rms 22.3 t=159s
+   wfit 0.0 sig 0.004 -> best score 0.9881 cov 0.8770 trans 31.9 out 0.0 clear 11.4 park -1.4 rms 23.5 t=178s
+fit 4 sign (1, -1, 1) start: score -3.755 cov 0.940 out 69 clear 27 park 377 link 75 rms 12.5
+   wfit 6.0 sig 0.015 -> best score -0.8542 cov 0.8349 trans 31.7 out 0.4 clear 23.0 park 298.7 rms 17.1 t=22s
+   wfit 3.0 sig 0.015 -> best score 0.6853 cov 0.7697 trans 31.0 out 8.1 clear 10.2 park 17.1 rms 27.2 t=44s
+   wfit 1.5 sig 0.012 -> best score 0.8709 cov 0.8067 trans 30.3 out 3.8 clear 10.3 park -0.0 rms 26.5 t=64s
+   wfit 0.7 sig 0.01 -> best score 0.9011 cov 0.8134 trans 30.6 out 0.2 clear 10.0 park 0.5 rms 26.7 t=83s
+   wfit 0.7 sig 0.006 -> best score 0.9104 cov 0.8143 trans 31.1 out 0.3 clear 10.1 park -0.2 rms 27.4 t=102s
+   wfit 0.3 sig 0.006 -> best score 0.9201 cov 0.8175 trans 31.6 out 0.1 clear 10.5 park -0.1 rms 28.7 t=122s
+   wfit 0.1 sig 0.005 -> best score 0.9204 cov 0.8179 trans 31.5 out 0.3 clear 10.9 park -1.7 rms 30.0 t=143s
+   wfit 0.0 sig 0.005 -> best score 0.9300 cov 0.8258 trans 31.6 out 0.4 clear 11.0 park -0.5 rms 30.2 t=163s
+   wfit 0.0 sig 0.004 -> best score 0.9345 cov 0.8264 trans 32.0 out 0.0 clear 11.5 park -0.0 rms 31.0 t=183s
+fit 5 sign (-1, -1, -1) start: score -0.501 cov 0.940 out 82 clear 27 park 200 link 0 rms 12.8
+   wfit 6.0 sig 0.015 -> best score 0.8924 cov 0.8454 trans 32.9 out 0.2 clear 10.3 park 9.9 rms 15.6 t=22s
+   wfit 3.0 sig 0.015 -> best score 0.9769 cov 0.8677 trans 32.6 out 0.0 clear 11.2 park -0.4 rms 16.8 t=45s
+   wfit 1.5 sig 0.012 -> best score 1.0062 cov 0.8941 trans 32.0 out 0.0 clear 16.3 park -0.2 rms 18.2 t=67s
+   wfit 0.7 sig 0.01 -> best score 1.0227 cov 0.9089 trans 32.0 out 0.0 clear 12.6 park -0.2 rms 19.1 t=89s
+   wfit 0.7 sig 0.006 -> best score 1.0319 cov 0.9179 trans 31.8 out 0.5 clear 10.6 park -1.2 rms 19.1 t=111s
+   wfit 0.3 sig 0.006 -> best score 1.0362 cov 0.9197 trans 32.0 out 0.1 clear 10.5 park -0.2 rms 19.3 t=134s
+   wfit 0.1 sig 0.005 -> best score 1.0386 cov 0.9214 trans 32.1 out 0.4 clear 10.2 park -1.8 rms 20.5 t=156s
+   wfit 0.0 sig 0.005 -> best score 1.0403 cov 0.9229 trans 32.0 out 0.2 clear 10.8 park -0.3 rms 20.7 t=179s
+   wfit 0.0 sig 0.004 -> best score 1.0434 cov 0.9256 trans 32.0 out 0.4 clear 11.7 park -0.5 rms 20.8 t=200s
+ranking [(1.0447, (-1, 1, -1)), (1.0434, (-1, -1, -1)), (1.0209, (1, 1, -1)), (0.9881, (1, -1, -1)), (0.9345, (1, -1, 1)), (0.9281, (1, 1, 1))]
+exact rig: {"assembled": true, "fail_frac": 0.0, "deficit": 0.0, "min_trans_deg": 32.05512234042303, "cov_glass": 0.7818071059223567, "cov_dlo": 0.9275658831722194, "per_blade_dlo": [0.534591467087847, 0.7746518953055924], "zone_A": 1.0, "zone_B": 1.0, "zone_C": 1.0, "cov_dlo_driver_half": 0.9651986499819472, "cov_dlo_passenger_half": 0.8899331163620923, "overlap_dlo": 0.38167747922122, "blade_out_mm": 0.4461776817946017, "link_out_mm": 0.013553620085750506, "min_clear_mm": 10.880735765384394, "park_viol_mm": -0.26081922552589276, "collide_frac": 0.0, "blade_out_frac": 0.0, "blade_len": [650.0, 450.0], "mid_travel_mm": [1734.2724153866977, 4076.905839309223], "max_tip_speed_mm_per_rad": [661.7100980895825, 2078.588933828194], "feasible": true}

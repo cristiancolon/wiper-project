@@ -1,0 +1,11 @@
+  gen    0  best 0.2503  t=4s
+  gen   20  best 0.7221  t=14s
+  gen   40  best 0.7532  t=23s
+  gen   60  best 0.7598  t=33s
+  gen   80  best 0.7686  t=43s
+  gen  100  best 0.7716  t=53s
+  elitist start 0.7713
+  elitist sigma 0.02: best 0.7713
+  elitist sigma 0.008: best 0.7714
+high dlo 77.15 glass 62.23 A/B/C [94.4, 98.4, 100.0] feasible True clear 10.5 park -0.2 out 0.0 trans 37.2
+{'D_px': -559.9, 'D_depth': 65.5, 'D_arm': 517.3, 'D_th_park': 5.6, 'D_swing': 88.7, 'D_tilt': -2.7, 'P_px': -13.5, 'P_depth': 16.1, 'P_arm': 559.8, 'P_th_park': 17.3, 'P_swing': 92.4, 'P_tilt': 10.0, 'P_lead': -1.1, 'mx': -392.7, 'mdepth': 277.0}

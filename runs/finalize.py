@@ -17,8 +17,15 @@ import os
 strict = {'cfg': dict(clearance=12.5, park_margin=12.5, edge_margin=14.0, min_trans_deg=32.0)}
 if os.environ.get('SPEED_LIMIT'):
     strict.update({'speed_limit': float(os.environ['SPEED_LIMIT']), 'w_speed': 0.5})
+if os.environ.get('ROBUST_W'):       # soft penalty on tolerance sensitivity (mm of blade-end movement above 8 mm)
+    strict['robust'] = {'allow': 8.0, 'w': float(os.environ['ROBUST_W'])}
+if os.environ.get('ZT'):             # wiped fractions of legal areas A, B, C to reach
+    strict['zone_targets'] = dict(zip('ABC', [float(v) for v in os.environ['ZT'].split(',')])); strict['w_zone'] = 6.0
 if fe > 0:
-    x, f = optimize.run_cma(fam, x, sigma0=0.012, maxfevals=fe, seed=7, opts=strict, h=3.0, n_steps=720)
+    if os.environ.get('ELITIST'):
+        x, f = optimize.run_cma_elitist(fam, x, maxfevals=fe, seed=7, opts=strict, h=3.0, n_steps=720)
+    else:
+        x, f = optimize.run_cma(fam, x, sigma0=0.012, maxfevals=fe, seed=7, opts=strict, h=3.0, n_steps=720)
     print('polished score', f)
 ws = Windshield(); families.set_windshield(ws)
 ev = Evaluator(ws, h=2.0, cfg=EvalConfig(n_steps=1440))

@@ -1,10 +1,10 @@
 {
  "id": "cam",
- "rank": 5,
+ "rank": 7,
  "kind": "CamArticulated",
- "name": "Articulated, cam-steered fold",
- "tag": "crank-rocker sweep + cam for the fold (not a pure linkage)",
- "blurb": "Same arm layout, but the fold joint follows a five-harmonic function of the motor angle, as a cam on the motor shaft would deliver. Shown as the coverage ceiling of this layout; the fold drive is not a pure linkage.",
+ "name": "Cam-steered fold",
+ "tag": "reference only \u00b7 fold driven by a cam, not a linkage",
+ "blurb": "Reference, not a candidate: the coverage ceiling of this arm layout when the fold joint follows an ideal five-harmonic function of the motor angle. A cam breaks the rule that a linkage must produce the motion.",
  "spec": {
   "name": "Articulated, cam-steered fold",
   "description": "",
@@ -232,8 +232,8 @@
    0.5313683818366025,
    0.7895695647263177
   ],
-  "zone_A": 1.0,
-  "zone_B": 1.0,
+  "zone_A": 0.988517559032389,
+  "zone_B": 0.997548792561659,
   "zone_C": 1.0,
   "cov_dlo_driver_half": 0.9639993970384287,
   "cov_dlo_passenger_half": 0.9970998824473796,
@@ -316,5 +316,6 @@
   "H": 5
  },
  "links": "4 + cam follower",
- "joints": "5 + cam"
+ "joints": "5 + cam",
+ "tol": null
 }

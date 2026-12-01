@@ -1,0 +1,28 @@
+fit 0.13669 -1 -1 {'fail_frac': 0.0, 'deficit': 0.0, 'min_trans_deg': 32.0, 'fold_gap_deg': 43.93, 'fold_rms_deg': 21.18}
+fit 0.13692 -1 1 {'fail_frac': 0.0, 'deficit': 0.0, 'min_trans_deg': 32.0, 'fold_gap_deg': 44.49, 'fold_rms_deg': 21.2}
+fit 0.13703 -1 1 {'fail_frac': 0.0, 'deficit': 0.0, 'min_trans_deg': 32.0, 'fold_gap_deg': 44.57, 'fold_rms_deg': 21.21}
+fit 0.13721 -1 1 {'fail_frac': 0.0, 'deficit': 0.0, 'min_trans_deg': 32.0, 'fold_gap_deg': 44.44, 'fold_rms_deg': 21.22}
+fit 0.13787 -1 1 {'fail_frac': 0.0, 'deficit': 0.0, 'min_trans_deg': 32.0, 'fold_gap_deg': 43.33, 'fold_rms_deg': 21.27}
+fit 0.13798 -1 1 {'fail_frac': 0.0, 'deficit': 0.0, 'min_trans_deg': 28.3, 'fold_gap_deg': 45.48, 'fold_rms_deg': 20.7}
+  sign -1-1 lam 0.20 score 1.1037 cov 0.9779 trans 33.1 fail 0.000 gap 114.2 t=37s
+  sign -1-1 lam 0.40 score 1.1075 cov 0.9805 trans 32.9 fail 0.000 gap 143.1 t=73s
+  sign -1-1 lam 0.60 score 1.1093 cov 0.9825 trans 32.8 fail 0.000 gap 169.3 t=112s
+  sign -1-1 lam 0.80 score 1.1031 cov 0.9770 trans 32.3 fail 0.000 gap 179.7 t=159s
+  sign -1-1 lam 0.92 score 1.0008 cov 0.8861 trans 32.0 fail 0.000 gap 179.4 t=206s
+  sign -1-1 lam 1.00 score 0.9470 cov 0.8377 trans 33.3 fail 0.000 gap 180.0 t=251s
+  sign -1-1 lam 1.00 score 0.9533 cov 0.8435 trans 33.1 fail 0.000 gap 179.9 t=290s
+  sign -1+1 lam 0.20 score 1.0969 cov 0.9714 trans 32.4 fail 0.000 gap 120.7 t=34s
+  sign -1+1 lam 0.40 score 1.1004 cov 0.9750 trans 34.2 fail 0.000 gap 172.3 t=70s
+  sign -1+1 lam 0.60 score 1.1026 cov 0.9770 trans 33.2 fail 0.000 gap 178.4 t=104s
+  sign -1+1 lam 0.80 score 0.9628 cov 0.8536 trans 32.5 fail 0.000 gap 175.7 t=139s
+  sign -1+1 lam 0.92 score 0.9405 cov 0.8322 trans 32.1 fail 0.000 gap 178.9 t=172s
+  sign -1+1 lam 1.00 score 0.9421 cov 0.8330 trans 33.1 fail 0.000 gap 177.8 t=205s
+  sign -1+1 lam 1.00 score 0.9496 cov 0.8397 trans 33.1 fail 0.000 gap 179.7 t=236s
+  sign -1+1 lam 0.20 score 1.0967 cov 0.9718 trans 34.8 fail 0.000 gap 129.7 t=34s
+  sign -1+1 lam 0.40 score 1.1047 cov 0.9778 trans 34.1 fail 0.000 gap 168.7 t=80s
+  sign -1+1 lam 0.60 score 1.1040 cov 0.9779 trans 33.3 fail 0.000 gap 178.8 t=130s
+  sign -1+1 lam 0.80 score 0.9613 cov 0.8515 trans 35.8 fail 0.000 gap 169.6 t=182s
+  sign -1+1 lam 0.92 score 0.9303 cov 0.8241 trans 35.7 fail 0.000 gap 180.0 t=232s
+  sign -1+1 lam 1.00 score 0.9506 cov 0.8406 trans 33.7 fail 0.000 gap 173.3 t=280s
+  sign -1+1 lam 1.00 score 0.9535 cov 0.8431 trans 32.5 fail 0.000 gap 180.0 t=327s
+exact rig: {"assembled": true, "fail_frac": 0.0, "deficit": 0.0, "min_trans_deg": 32.5444641329014, "cov_glass": 0.7355950888499956, "cov_dlo": 0.8430880133027775, "per_blade_dlo": [0.48419730530374994, 0.5332518164713996], "zone_A": 0.9722427327465538, "zone_B": 0.9942720964817678, "zone_C": 1.0, "cov_dlo_driver_half": 0.8532948932077308, "cov_dlo_passenger_half": 0.832881133397716, "overlap_dlo": 0.17436110847237207, "blade_out_mm": 0.49684037015399163, "link_out_mm": 1.4499618143099156, "min_clear_mm": 10.234691813487991, "park_viol_mm": -0.25292779601318216, "collide_frac": 0.0, "blade_out_frac": 0.0, "blade_len": [650.0, 450.0], "mid_travel_mm": [1594.1395375365928, 3131.0232095904707], "max_tip_speed_mm_per_rad": [610.7902543845595, 862.8583064968369], "feasible": false}

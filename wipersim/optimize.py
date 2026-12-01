@@ -29,10 +29,25 @@ def _init(fam, h, n_steps, opts):
 def objective(x):
     try:
         m = _FAM.build(x)
+        if _OPTS.get("mirror"):     # score the left-right mirror image (matters only for the legal areas)
+            from .linkage import Mechanism, mirror_spec
+            m = Mechanism.from_spec(mirror_spec(m.spec))
         r = _EV.evaluate(m)
     except Exception:
         return 10.0
-    s = r["cov_dlo"] + _OPTS.get("w_glass", 0.15) * r["cov_glass"] - _OPTS.get("pen_scale", 1.0) * _EV.penalty(r)
+    s = (_OPTS.get("w_cov", 1.0) * r["cov_dlo"] + _OPTS.get("w_glass", 0.15) * r["cov_glass"]
+         - _OPTS.get("pen_scale", 1.0) * _EV.penalty(r))
+    if "zone_targets" in _OPTS:     # shortfall against given wiped fractions of legal areas A, B, C
+        short = sum(max(0.0, t - r["zone_" + k]) for k, t in _OPTS["zone_targets"].items())
+        s -= _OPTS.get("w_zone", 20.0) * short
+    if "robust" in _OPTS:           # tolerance sensitivity: blade-end movement (mm, RSS) above the allowance
+        from .robust import sensitivity
+        rb = _OPTS["robust"]
+        rss, _, _ = sensitivity(_FAM, x, tol=rb.get("tol"), n=rb.get("n", 120))
+        s -= rb.get("w", 0.02) * max(0.0, rss - rb["allow"])
+    if "anchor" in _OPTS:           # stay near a reference parameter vector (used for the factory-style baseline)
+        ax, asc = _OPTS["anchor"]
+        s -= _OPTS.get("w_anchor", 0.1) * float(np.mean(((np.asarray(x, float) - ax) / asc) ** 2))
     # mild regularisers: prefer smaller mechanisms and slower blades when coverage ties
     s -= _OPTS.get("w_travel", 0.0) * sum(r["mid_travel_mm"]) / 1e4
     if "speed_limit" in _OPTS:      # blade-tip speed cap, mm per radian of motor rotation
@@ -113,3 +128,39 @@ def report(fam, x, h=3.0, n_steps=720, opts=None):
     m = fam.build(x)
     r = ev.evaluate(m)
     return ev, m, r
+
+
+def run_cma_elitist(fam, x0, sigmas=(0.008, 0.005, 0.003), maxfevals=6000, h=3.0, n_steps=720, workers=4,
+                    seed=0, opts=None, verbose=True):
+    """Local polish that never returns something worse than its starting point.
+
+    The coverage landscape is finely rugged (raster and time-step effects), so a plain CMA
+    run started on a sharp optimum can drift away.  Each stage restarts from the best point
+    seen so far; the start point itself is always evaluated.
+    """
+    import cma
+    from multiprocessing import get_context
+    opts = opts or {}
+    span = fam.hi - fam.lo
+    ctx = get_context("fork")
+    _init(fam, h, n_steps, opts)
+    xbest = fam.clip(np.asarray(x0, float))
+    fbest = objective(xbest)
+    if verbose:
+        print(f"  elitist start {-fbest:.4f}", flush=True)
+    with ctx.Pool(workers, initializer=_init, initargs=(fam, h, n_steps, opts)) as pool:
+        for k, sg in enumerate(sigmas):
+            z0 = (xbest - fam.lo) / span
+            es = cma.CMAEvolutionStrategy(z0.tolist(), sg, {"bounds": [0, 1], "seed": seed + 11 * k + 1, "verbose": -9,
+                                                            "maxfevals": maxfevals, "popsize": 32})
+            while not es.stop():
+                Z = es.ask()
+                X = [fam.lo + np.asarray(z) * span for z in Z]
+                F = pool.map(objective, X)
+                es.tell(Z, F)
+                i = int(np.argmin(F))
+                if F[i] < fbest:
+                    fbest, xbest = F[i], X[i].copy()
+            if verbose:
+                print(f"  elitist sigma {sg}: best {-fbest:.4f}", flush=True)
+    return xbest, -fbest

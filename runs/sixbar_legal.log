@@ -1,0 +1,11 @@
+  elitist start 0.7958
+  elitist sigma 0.02: best 0.8200
+  elitist sigma 0.012: best 0.8245
+  elitist start 0.8245
+  elitist sigma 0.008: best 0.8273
+  elitist sigma 0.005: best 0.8350
+  elitist sigma 0.003: best 0.8394
+  elitist start 0.8135
+  elitist sigma 0.004: best 0.8398
+  elitist sigma 0.002: best 0.8426
+sixbar dlo 82.42 A/B/C [91.9, 95.0, 99.5] feasible False clear 12.5 park -2.5 out 8.7 trans 32.0 tip 827

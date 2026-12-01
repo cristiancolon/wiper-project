@@ -17,7 +17,7 @@ cases = {
     "top band 60 mm": {"frit_top": 60.0},
     "no mirror patch": {"patch_h": 1.0, "stem_h": 1.0, "patch_top_w": 20.0, "patch_bot_w": 10.0, "stem_w": 5.0},
 }
-ids = ["stock", "plain", "sixbar", "cam"]
+ids = ["stock", "plain", "sixbar", "tenbar_tol", "tenbar", "tenbar_max", "cam"]
 out = {}
 for cname, kw in cases.items():
     ws = Windshield(WindshieldParams(**kw)); families.set_windshield(ws)
@@ -26,8 +26,8 @@ for cname, kw in cases.items():
     for i in ids:
         d = json.load(open(f'results/designs/{i}.json'))
         r = ev.evaluate(Mechanism.from_spec(d['spec']))
-        row[i] = {"cov_dlo": r["cov_dlo"], "cov_glass": r["cov_glass"], "park_margin_mm": -r["park_viol_mm"] + 10,
+        row[i] = {"cov_dlo": r["cov_dlo"], "cov_glass": r["cov_glass"], "park_edge_margin_mm": -r["park_viol_mm"],
                   "min_clear_mm": r["min_clear_mm"], "blade_out_mm": r["blade_out_mm"]}
     out[cname] = row
-    print(f"{cname:20s} " + "  ".join(f"{i}: {100*row[i]['cov_dlo']:.1f}% park {row[i]['park_margin_mm']:.0f}" for i in ids), flush=True)
+    print(f"{cname:20s} " + "  ".join(f"{i}: {100*row[i]['cov_dlo']:.1f}% park {row[i]['park_edge_margin_mm']:.0f}" for i in ids), flush=True)
 json.dump(out, open('results/sensitivity.json', 'w'), indent=1)

@@ -423,6 +423,26 @@ class SimpleArmsReal(Family):
         return m
 
 
+class SimpleArmsFactory(SimpleArmsReal):
+    """Plain tandem arms confined to the photo-scaled ranges of the production Civic layout.
+
+    Used only to build the factory-style baseline: driver pivot 380-560 mm left of centre,
+    centre pivot within about 120 mm of the centreline, arm lengths 440-620 / 400-560 mm
+    (research/01_vehicle_data.md), both arms sweeping the same way from a park along the cowl.
+    """
+
+    def __init__(self):
+        super().__init__()
+        self.lo = np.array([-560, 15, 440, -10, 70, -15,   -120, 15, 400, -10, 70, -15,   -20, -700, 60], float)
+        self.hi = np.array([-380, 90, 620, 30, 112, 15,      40, 90, 560, 40, 112, 15,    20, 100, 300], float)
+        self.nominal = np.array([-460, 35, 530, 8, 95, 0,   -40, 35, 480, 20, 92, 0,   0, -540, 160], float)
+
+    def build(self, x, name="factory-style tandem"):
+        m = super().build(x, name)
+        m.spec["meta"]["family"] = "SimpleArmsFactory"
+        return m
+
+
 class SixBarRodAnchor(Family):
     """Six-bar variant: the drag link is anchored on a point Q of the *drive rod*.
 
@@ -475,4 +495,124 @@ class SixBarRodAnchor(Family):
         m.set_park(0.0)
         m.spec["meta"].update({"family": "SixBarRodAnchor", "x": [float(v) for v in x],
                                "drive": info, "links": 5, "joints": 7})
+        return m
+
+
+class EightBarRelay(Family):
+    """Articulated layout with a relay-lever fold drive (eight-bar, 10 revolute joints).
+
+    crank pin 2 -> rod A -> relay lever pivoted on the primary arm at R -> drag link ->
+    forearm lever.  See blend.BlendRelay for why the relay stage matters.
+
+    x = [px, depth, mx, mdepth, R_D, th_park, swing, tilt_D, lever, hx, hy,
+         s, c, fx, fy, bang, rq, psi, rx, ry, r1, a, bx, by]
+    """
+
+    names = ["px", "depth", "mx", "mdepth", "R_D", "th_park", "swing", "tilt_D", "lever",
+             "hx", "hy", "s", "c", "fx", "fy", "bang", "rq", "psi", "rx", "ry", "r1", "a", "bx", "by"]
+
+    def __init__(self, sign=1, sign2=1, max_swing=150.0):
+        self.sign = sign
+        self.sign2 = sign2
+        self.lo = np.array([-200, 15, -700, 15, 330, 0, 60, -12, 40, 450, -110,
+                            50, 60, -650, -650, -180, 15, -180, 0, -150, 40, 100, -450, -450], float)
+        self.hi = np.array([200, 200, 700, 500, 470, 50, max_swing, 12, 160, 900, 110,
+                            450, 1300, 650, 650, 180, 320, 180, 900, 150, 400, 1700, 450, 450], float)
+
+    def build(self, x, name="eight-bar, relay fold drive"):
+        from .designs import add_rocker_drive
+        (px, depth, mx, mdepth, R_D, th_park, swing, tilt_D, lever, hx, hy,
+         s, c, fx, fy, bang, rq, psi, rx, ry, r1, a, bx, by) = [float(v) for v in x]
+        m = Mechanism(name)
+        G = m.ground("G", *pivot_xy(px, depth))
+        M = m.ground("M", *pivot_xy(mx, mdepth))
+        K, pin, info = add_rocker_drive(m, "1", "M", G, th_park, th_park + swing, lever, None)
+        off = info["lever_off"]
+        blen = BLEN["D"]
+        b = math.radians(tilt_D)
+        T = m.rigid("TD", G, K, *_rot(R_D, 0.0, -off))
+        A = m.rigid("AD", G, K, *_rot(R_D - 0.5 * blen * math.cos(b), -0.5 * blen * math.sin(b), -off))
+        B = m.rigid("BD", G, K, *_rot(R_D + 0.5 * blen * math.cos(b), 0.5 * blen * math.sin(b), -off))
+        H = m.rigid("H", G, K, *_rot(hx, hy, -off))
+        R = m.rigid("R", G, K, *_rot(rx, ry, -off))
+        ph1 = m.spec["points"][pin]["phase_deg"]
+        Q = m.crank("Q", M, rq, phase_deg=ph1 + psi)
+        A1 = m.dyad("A1", R, Q, r1, a, self.sign2)
+        B1 = m.rigid("B1", R, A1, bx, by)
+        S = m.dyad("S", H, B1, s, c, self.sign)
+        blenp = BLEN["P"]
+        bb = math.radians(bang)
+        TP = m.rigid("TP", H, S, fx, fy)
+        AP = m.rigid("AP", H, S, fx - 0.5 * blenp * math.cos(bb), fy - 0.5 * blenp * math.sin(bb))
+        BP = m.rigid("BP", H, S, fx + 0.5 * blenp * math.cos(bb), fy + 0.5 * blenp * math.sin(bb))
+        Hs = m.rigid("Hs", H, TP, 40.0, 0.0)
+        m.wiper("driver", (A, B), [(G, T), (T, H)], color=COL["D"], blade_len=blen, assembly=0)
+        m.wiper("passenger", (AP, BP), [(Hs, TP)], color=COL["P"], blade_len=blenp, assembly=0,
+                stack=[(H, S), (S, TP), (B1, S), (R, B1), (R, A1), (A1, B1), (Q, A1)])
+        m.drive((M, Q))
+        m.set_park(0.0)
+        m.spec["meta"].update({"family": "EightBarRelay", "x": [float(v) for v in x],
+                               "drive": info, "links": 7, "joints": 10})
+        return m
+
+
+class TenBarDoubleRelay(Family):
+    """Articulated layout with a two-relay fold drive (ten-bar, 13 revolute joints, DOF 1).
+
+    crank pin 2 -> rod a -> relay 1 -> link e -> relay 2 -> drag link -> forearm lever, both
+    relays pivoted on the primary arm.  See blend.BlendDoubleRelay.
+
+    x = [px, depth, mx, mdepth, R_D, th_park, swing, tilt_D, lever, hx, hy, s, c, fx, fy, bang,
+         rq, psi, r1x, r1y, r1, a, b1x, b1y, r2x, r2y, r2, e, b2x, b2y]
+    """
+
+    names = ["px", "depth", "mx", "mdepth", "R_D", "th_park", "swing", "tilt_D", "lever",
+             "hx", "hy", "s", "c", "fx", "fy", "bang",
+             "rq", "psi", "r1x", "r1y", "r1", "a", "b1x", "b1y", "r2x", "r2y", "r2", "e", "b2x", "b2y"]
+
+    def __init__(self, sign=1, sign2=1, sign3=1, max_swing=150.0):
+        self.sign, self.sign2, self.sign3 = sign, sign2, sign3
+        self.lo = np.array([-200, 15, -700, 15, 330, 0, 60, -12, 40, 450, -110, 50, 60, -650, -650, -180,
+                            15, -180, 0, -150, 40, 100, -400, -400, 0, -150, 40, 40, -400, -400], float)
+        self.hi = np.array([200, 200, 700, 500, 470, 50, max_swing, 12, 160, 900, 110, 450, 1300, 650, 650, 180,
+                            320, 180, 900, 150, 400, 1700, 400, 400, 900, 150, 400, 1000, 400, 400], float)
+
+    def build(self, x, name="ten-bar, double-relay fold drive"):
+        from .designs import add_rocker_drive
+        (px, depth, mx, mdepth, R_D, th_park, swing, tilt_D, lever, hx, hy, s, c, fx, fy, bang,
+         rq, psi, r1x, r1y, r1, a, b1x, b1y, r2x, r2y, r2, e_, b2x, b2y) = [float(v) for v in x]
+        m = Mechanism(name)
+        G = m.ground("G", *pivot_xy(px, depth))
+        M = m.ground("M", *pivot_xy(mx, mdepth))
+        K, pin, info = add_rocker_drive(m, "1", "M", G, th_park, th_park + swing, lever, None)
+        off = info["lever_off"]
+        blen = BLEN["D"]
+        b = math.radians(tilt_D)
+        T = m.rigid("TD", G, K, *_rot(R_D, 0.0, -off))
+        A = m.rigid("AD", G, K, *_rot(R_D - 0.5 * blen * math.cos(b), -0.5 * blen * math.sin(b), -off))
+        B = m.rigid("BD", G, K, *_rot(R_D + 0.5 * blen * math.cos(b), 0.5 * blen * math.sin(b), -off))
+        H = m.rigid("H", G, K, *_rot(hx, hy, -off))
+        R1 = m.rigid("R1", G, K, *_rot(r1x, r1y, -off))
+        R2 = m.rigid("R2", G, K, *_rot(r2x, r2y, -off))
+        ph1 = m.spec["points"][pin]["phase_deg"]
+        Q = m.crank("Q", M, rq, phase_deg=ph1 + psi)
+        A1 = m.dyad("A1", R1, Q, r1, a, self.sign2)
+        B1 = m.rigid("B1", R1, A1, b1x, b1y)
+        A2 = m.dyad("A2", R2, B1, r2, e_, self.sign3)
+        B2 = m.rigid("B2", R2, A2, b2x, b2y)
+        S = m.dyad("S", H, B2, s, c, self.sign)
+        blenp = BLEN["P"]
+        bb = math.radians(bang)
+        TP = m.rigid("TP", H, S, fx, fy)
+        AP = m.rigid("AP", H, S, fx - 0.5 * blenp * math.cos(bb), fy - 0.5 * blenp * math.sin(bb))
+        BP = m.rigid("BP", H, S, fx + 0.5 * blenp * math.cos(bb), fy + 0.5 * blenp * math.sin(bb))
+        Hs = m.rigid("Hs", H, TP, 40.0, 0.0)
+        m.wiper("driver", (A, B), [(G, T), (T, H)], color=COL["D"], blade_len=blen, assembly=0)
+        m.wiper("passenger", (AP, BP), [(Hs, TP)], color=COL["P"], blade_len=blenp, assembly=0,
+                stack=[(H, S), (S, TP), (B2, S), (R2, B2), (R2, A2), (A2, B2), (B1, A2),
+                       (R1, B1), (R1, A1), (A1, B1), (Q, A1)])
+        m.drive((M, Q))
+        m.set_park(0.0)
+        m.spec["meta"].update({"family": "TenBarDoubleRelay", "x": [float(v) for v in x],
+                               "drive": info, "links": 9, "joints": 13})
         return m

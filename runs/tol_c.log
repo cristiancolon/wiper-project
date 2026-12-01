@@ -1,0 +1,10 @@
+sixbar t 0.5 pass True cov [83.2, 83.4, 83.6] gap min 8.3 inside edge min 8.7 park min -2.4 trans min 31.0
+sixbar t 0.25 pass True cov [83.3, 83.4, 83.5] gap min 10.5 inside edge min 11.4 park min 0.1 trans min 31.6
+sixbar t 0.1 pass True cov [83.4, 83.4, 83.4] gap min 11.9 inside edge min 12.0 park min 1.6 trans min 32.0
+sixbar t 0.05 pass True cov [83.4, 83.4, 83.4] gap min 12.3 inside edge min 12.0 park min 2.1 trans min 32.1
+sixbar rss at 0.5 mm: 6.1 mm; build accuracy needed: +/- 0.5 mm
+tenbar_r2 t 0.5 pass False cov [86.3, 88.3, 89.6] gap min -0.2 inside edge min -3.9 park min -5.7 trans min 29.9
+tenbar_r2 t 0.25 pass True cov [87.2, 88.2, 88.9] gap min 6.2 inside edge min 5.0 park min -1.4 trans min 31.0
+tenbar_r2 t 0.1 pass True cov [87.8, 88.1, 88.4] gap min 10.0 inside edge min 10.4 park min 1.0 trans min 31.6
+tenbar_r2 t 0.05 pass True cov [87.9, 88.1, 88.3] gap min 11.2 inside edge min 12.0 park min 1.8 trans min 31.8
+tenbar_r2 rss at 0.5 mm: 25.8 mm; build accuracy needed: +/- 0.25 mm

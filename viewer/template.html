@@ -131,6 +131,7 @@ td:first-child { font-family: var(--f-body); }
         <label><input type="checkbox" id="tLinks" checked> linkage</label>
         <label><input type="checkbox" id="tMiss" checked> unwiped</label>
         <label><input type="checkbox" id="tGhost"> blade trails</label>
+        <label><input type="checkbox" id="tZones"> legal areas</label>
       </div>
       <div class="legend">
         <span><i style="background:var(--drv)"></i>wiped by the 650 mm blade</span>
@@ -169,7 +170,7 @@ td:first-child { font-family: var(--f-body); }
   <section class="card">
     <h2>Checks for every design</h2>
     <div class="tablewrap"><table id="tbl"></table></div>
-    <p class="muted" style="font-size:13px">Clearance is the smallest air gap between the two wipers (blades and arms, 20 mm wide each) over the whole cycle. Park margin is the gap between the edges of the parked blades and arms and the see-through area. Areas A / B / C are the FMVSS 104 vision areas built from one assumed driver eye point (the rule requires 80 / 94 / 99% wiped), so they are indicative. Tip speed is the fastest blade-tip speed relative to the factory-style layout at the same motor speed. Numbers come from the Python test rig; the browser recomputes coverage independently (last column).</p>
+    <p class="muted" style="font-size:13px">Clearance is the smallest air gap between the two wipers (blades and arms, 20 mm wide each) over the whole cycle. Park margin is the gap between the edges of the parked blades and arms and the see-through area. Areas A / B / C are the FMVSS 104 vision areas (the rule requires 80 / 94 / 99% wiped; ✗ marks a design below a minimum); tick "legal areas" above the bench to see them. They are built from the standard eye-range ellipse at an assumed seat position, so treat them as close estimates. Tip speed is the fastest blade-tip speed relative to the factory-style layout at the same motor speed. Build accuracy is the largest error on every length and pivot position (with 0.4° per mm on every angle) at which 120 randomly mis-built copies all still keep the wipers apart and the blades on the glass. Numbers come from the Python test rig; the browser recomputes coverage independently (last column).</p>
   </section>
 
   <section class="notes" id="notes"></section>
@@ -337,6 +338,9 @@ function draw() {
     sx.save(); sx.setTransform(1, 0, 0, 1, 0, 0); sx.globalAlpha = 0.5; sx.drawImage(t, 0, 0); sx.restore(); }
   sx.restore(); tf(sx);
   pathOf(sx, GLASS); sx.strokeStyle = css("--link"); sx.lineWidth = 1.5 / view.s; sx.stroke();
+  if ($("tZones").checked && DATA.zones) { ["A", "B", "C"].forEach((k) => { const z = DATA.zones[k]; if (!z) return; pathOf(sx, z.poly); sx.setLineDash([14 / view.s, 9 / view.s]); sx.lineWidth = 2.5 / view.s; sx.strokeStyle = css("--ink"); sx.stroke(); sx.setLineDash([]);
+      let bx = -1e9, by = -1e9; z.poly.forEach((q) => { if (q[0] + q[1] > bx + by) { bx = q[0]; by = q[1]; } });
+      sx.save(); sx.setTransform(1, 0, 0, 1, 0, 0); sx.font = "600 22px " + css("--f-mono"); sx.fillStyle = css("--ink"); sx.textAlign = "right"; sx.textBaseline = "top"; sx.fillText(k, view.ox + (bx - 14) * view.s, view.oy - (by - 12) * view.s); sx.restore(); }); }
   if ($("tGhost").checked) { const G = new Float64Array(2 * comp.n); sx.lineWidth = 1.2 / view.s; for (let k = 0; k < 36; k++) { solve(comp, comp.park + k / 36 * TAU, G); comp.wipers.forEach((w, wi) => { sx.strokeStyle = css(wi ? "--pas" : "--drv"); sx.globalAlpha = 0.45; sx.beginPath(); sx.moveTo(G[2 * w.blade[0]], G[2 * w.blade[0] + 1]); sx.lineTo(G[2 * w.blade[1]], G[2 * w.blade[1] + 1]); sx.stroke(); }); } sx.globalAlpha = 1; }
   const link = css("--link"), joint = css("--joint");
   if ($("tLinks").checked) {
@@ -423,7 +427,7 @@ function select(i) {
   const r = cur.res, rows = [
     ["See-through area wiped", pct(r.cov_dlo)], ["Whole glass wiped", pct(r.cov_glass)],
     ["by 650 mm blade / 450 mm blade", pct(r.per_blade_dlo[0]) + " / " + pct(r.per_blade_dlo[1])],
-    ["Legal vision areas A / B / C", (100 * r.zone_A).toFixed(0) + " / " + (100 * r.zone_B).toFixed(0) + " / " + (100 * r.zone_C).toFixed(0) + "%"],
+    ["Legal vision areas A / B / C", chip(zoneOk(r), zoneTxt(r) + "%" + (zoneOk(r) ? "" : " (below minimum)"))],
     ["Smallest gap between wipers", r.min_clear_mm > 900 ? "n/a" : r.min_clear_mm.toFixed(0) + " mm"],
     ["Parked out of view", chip(r.park_viol_mm <= 0, r.park_viol_mm <= 0 ? "yes, edges " + (-r.park_viol_mm).toFixed(0) + " mm clear" : "no")],
     ["Blades stay on the glass", chip(r.blade_out_mm <= 0.5, r.blade_out_mm <= 0.5 ? "yes" : "no")],
@@ -431,18 +435,22 @@ function select(i) {
     ["Blade travel per cycle", (r.mid_travel_mm[0] / 1000).toFixed(2) + " / " + (r.mid_travel_mm[1] / 1000).toFixed(2) + " m"],
     ["Fastest blade tip vs factory", (Math.max(r.max_tip_speed_mm_per_rad[0], r.max_tip_speed_mm_per_rad[1]) / DATA.stock_tip).toFixed(1) + "\u00d7"],
     ["Moving links / joints", (cur.links || "–") + " / " + (cur.joints || "–")],
+    ["Build accuracy needed", tolTxt(cur)],
   ];
   $("dmetrics").innerHTML = rows.map((x) => "<dt>" + x[0] + "</dt><dd>" + x[1] + "</dd>").join("");
   if (!playing) draw();
 }
+function tolTxt(d) { return d.tol && d.tol.needs_mm ? "\u00b1" + d.tol.needs_mm + " mm" : (d.tol ? "tighter than \u00b10.05 mm" : "not assessed (cam)"); }
+function zoneTxt(r) { return ["A", "B", "C"].map((k) => (Math.floor(1000 * r["zone_" + k]) / 10).toFixed(1).replace(/\.0$/, "")).join(" / "); }
+function zoneOk(r) { return r.zone_A >= 0.80 && r.zone_B >= 0.94 && r.zone_C >= 0.99; }
 function build() {
   $("kpis").innerHTML = DATA.kpis.map((k) => '<div class="kpi"><b>' + k.value + "</b><span>" + k.label + "</span></div>").join("");
   $("lede").textContent = DATA.lede;
   $("picks").innerHTML = DESIGNS.map((d, i) => '<button type="button" class="pick" data-i="' + i + '" aria-pressed="false"><span class="nm">' + d.name + '</span><span class="cv">' + pct(d.res.cov_dlo) + '</span><span class="sub">' + (d.tag || "") + "</span></button>").join("");
   $("picks").addEventListener("click", (e) => { const b = e.target.closest(".pick"); if (b) select(+b.dataset.i); });
   $("bars").innerHTML = DESIGNS.map((d) => '<div class="bar"><div class="lab"><span>' + d.name + '</span><span class="num">' + pct(d.res.cov_dlo) + '</span></div><div class="track"><div class="fill" style="width:' + (100 * d.res.cov_dlo).toFixed(1) + '%"></div><div class="fill g" style="width:' + (100 * d.res.cov_glass).toFixed(1) + '%"></div></div></div>').join("");
-  $("tbl").innerHTML = "<tr><th>Design</th><th>See-through area</th><th>Whole glass</th><th>Areas A / B / C</th><th>Clearance</th><th>Park margin</th><th>On glass</th><th>Min. transmission</th><th>Tip speed</th><th>Browser check</th></tr>" +
-    DESIGNS.map((d) => { const r = d.res, c = d._cyc || (d._cyc = fullCycle(compile(d.spec), 720)); return "<tr><td>" + d.name + "</td><td>" + pct(r.cov_dlo) + "</td><td>" + pct(r.cov_glass) + "</td><td>" + (100 * r.zone_A).toFixed(0) + " / " + (100 * r.zone_B).toFixed(0) + " / " + (100 * r.zone_C).toFixed(0) + "</td><td>" + (r.min_clear_mm > 900 ? "n/a" : r.min_clear_mm.toFixed(0) + " mm") + "</td><td>" + (-r.park_viol_mm).toFixed(0) + " mm</td><td>" + (r.blade_out_mm <= 0.5 ? "yes" : "no") + "</td><td>" + r.min_trans_deg.toFixed(0) + "°</td><td>" + (Math.max(r.max_tip_speed_mm_per_rad[0], r.max_tip_speed_mm_per_rad[1]) / DATA.stock_tip).toFixed(1) + "\u00d7</td><td>" + pct(c.dlo) + "</td></tr>"; }).join("");
+  $("tbl").innerHTML = "<tr><th>Design</th><th>See-through area</th><th>Whole glass</th><th>Areas A / B / C</th><th>Clearance</th><th>Park margin</th><th>On glass</th><th>Min. transmission</th><th>Tip speed</th><th>Build accuracy</th><th>Browser check</th></tr>" +
+    DESIGNS.map((d) => { const r = d.res, c = d._cyc || (d._cyc = fullCycle(compile(d.spec), 720)); return "<tr><td>" + d.name + "</td><td>" + pct(r.cov_dlo) + "</td><td>" + pct(r.cov_glass) + "</td><td>" + zoneTxt(r) + (zoneOk(r) ? "" : " ✗") + "</td><td>" + (r.min_clear_mm > 900 ? "n/a" : r.min_clear_mm.toFixed(0) + " mm") + "</td><td>" + (-r.park_viol_mm).toFixed(0) + " mm</td><td>" + (r.blade_out_mm <= 0.5 ? "yes" : "no") + "</td><td>" + r.min_trans_deg.toFixed(0) + "°</td><td>" + (Math.max(r.max_tip_speed_mm_per_rad[0], r.max_tip_speed_mm_per_rad[1]) / DATA.stock_tip).toFixed(1) + "\u00d7</td><td>" + (d.tol ? tolTxt(d) : "n/a") + "</td><td>" + pct(c.dlo) + "</td></tr>"; }).join("");
   $("notes").innerHTML = DATA.notes.map((n) => "<div><h3>" + n.title + "</h3>" + n.html + "</div>").join("");
   const start = Math.max(0, DESIGNS.findIndex((d) => d.id === DATA.start)); select(start);
 }
@@ -450,7 +458,7 @@ $("play").addEventListener("click", () => { playing = !playing; $("play").textCo
 $("reset").addEventListener("click", () => { clearWipe(); if (!playing) draw(); });
 $("speed").addEventListener("change", (e) => { cpm = +e.target.value; });
 $("scrub").addEventListener("input", (e) => { playing = false; $("play").textContent = "Play"; const t = (+e.target.value) * Math.PI / 180; if (t >= phi) advanceTo(t); else { clearWipe(); phi = 0; advanceTo(t); } draw(); });
-["tLinks", "tMiss", "tGhost"].forEach((id) => $(id).addEventListener("change", () => { if (!playing) draw(); }));
+["tLinks", "tMiss", "tGhost", "tZones"].forEach((id) => $(id).addEventListener("change", () => { if (!playing) draw(); }));
 function tick(t) {
   if (!playing) return; const dt = lastT ? Math.min(0.1, (t - lastT) / 1000) : 0; lastT = t;
   advanceTo(phi + dt * cpm / 60 * TAU); draw(); requestAnimationFrame(tick);

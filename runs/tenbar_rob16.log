@@ -1,0 +1,14 @@
+fit 0 sign (-1, 1, -1) start: score -0.322 cov 0.928 rss 82 clear 11 park 2
+   wfit 6.0 allow 60 -> score 0.4119 cov 0.7785 rss 28.6 trans 33.2 out 1.9 clear 8.5 park 28.0 t=29s
+   wfit 3.0 allow 40 -> score 0.7078 cov 0.7644 rss 18.1 trans 35.1 out 4.1 clear 12.7 park 14.1 t=75s
+   wfit 1.5 allow 25 -> score 0.7484 cov 0.7620 rss 19.6 trans 35.1 out 0.0 clear 10.1 park 4.7 t=135s
+   wfit 0.7 allow 16 -> score 0.8446 cov 0.7684 rss 12.4 trans 34.9 out 0.0 clear 11.3 park 2.9 t=196s
+   wfit 0.7 allow 16.0 -> score 0.8746 cov 0.7792 rss 15.5 trans 34.9 out 0.2 clear 11.9 park 0.7 t=241s
+   wfit 0.3 allow 16.0 -> score 0.8957 cov 0.7936 rss 14.8 trans 35.3 out 0.0 clear 12.8 park -2.8 t=313s
+   wfit 0.1 allow 16.0 -> score 0.9058 cov 0.8026 rss 13.5 trans 35.4 out 0.0 clear 15.2 park -0.3 t=377s
+   wfit 0.0 allow 16.0 -> score 0.9197 cov 0.8144 rss 13.1 trans 34.6 out 0.0 clear 13.0 park -0.6 t=444s
+   wfit 0.0 allow 16.0 -> score 0.9221 cov 0.8161 rss 12.2 trans 35.6 out 0.0 clear 14.1 park -2.4 t=506s
+   wfit 0.0 allow 16.0 -> score 0.9276 cov 0.8208 rss 11.9 trans 35.4 out 0.1 clear 13.8 park -0.8 t=572s
+fit 1 sign (-1, -1, -1) start: score 0.410 cov 0.926 rss 44 clear 12 park 1
+   wfit 6.0 allow 60 -> score 0.4655 cov 0.7593 rss 18.2 trans 31.9 out 7.1 clear 11.4 park 44.4 t=68s
+   wfit 3.0 allow 40 -> score 0.6835 cov 0.8476 rss 21.3 trans 32.3 out 8.4 clear 7.1 park 6.7 t=130s

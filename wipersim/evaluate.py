@@ -302,25 +302,52 @@ class Evaluator:
         self._cowl_half_u = self.ws.p.bottom_corner_u * self.ws._scale
         self._cowl_corner_v = float(self.ws.bottom_edge_v(self._cowl_half_u))
 
-    # Approximate FMVSS 104 vision areas.  The standard builds them from tangents to the SAE J941
-    # eyellipse; here a single assumed eye point is used (driver 370 mm left of centre, 1050 mm
-    # behind and 170 mm above the glass bottom centre), so treat the figures as indicative.
+    # FMVSS 104 vision areas A, B, C (Table IV, cars 1730 mm wide or more), built the way the
+    # standard says: each area is bounded on the glass by four planes tangent to the 95th-percentile
+    # driver eyellipse (SAE J941, 1965 type: 199 x 105 x 86 mm, tilted 6.4 deg nose-down, one
+    # ellipse per eye 65 mm apart) at the tabulated left / right / up / down angles, and only glass
+    # more than 25 mm inside the edge of the see-through area counts.
+    # Honda does not publish the seating reference point, so the eyellipse centre is an assumption:
+    # 370 mm left of the car centreline, 1050 mm behind and 170 mm above the bottom centre of the
+    # glass.  With it the three areas measure 0.64 / 0.47 / 0.15 m2, inside the 0.60-0.68 /
+    # 0.47-0.48 / 0.14-0.16 m2 that NHTSA compliance reports list for compact sedans
+    # (research/08, section 3.1).
     EYE = (1050.0, -370.0, 170.0)
+    EYELLIPSE = (199.0, 105.0, 86.0)       # axis lengths X, Y, Z in mm
+    EYELLIPSE_TILT = 6.4                   # degrees, front end down (side view)
+    EYE_SPACING = 65.0
     ZONES = {"A": (18.0, 56.0, 10.0, 5.0), "B": (14.0, 53.0, 5.0, 3.0), "C": (10.0, 15.0, 5.0, 1.0)}
+    ZONE_MIN = {"A": 0.80, "B": 0.94, "C": 0.99}
 
     def _vision_zones(self):
         g = self.grid
-        P = self.ws.to_3d(g.U, g.V)
-        dx = P[..., 0] - self.EYE[0]
-        dy = P[..., 1] - self.EYE[1]
-        dz = P[..., 2] - self.EYE[2]
-        az = np.degrees(np.arctan2(dy, -dx))                 # + to the right
-        el = np.degrees(np.arctan2(dz, np.hypot(dx, dy)))
-        inner = g.sdf_dlo >= 25.0                            # the standard ignores the outer 25 mm
+        P = self.ws.to_3d(g.U, g.V)                          # X rearward, Y to the right, Z up
+        xe, ye, ze = self.EYE
+        dx, dy, dz = P[..., 0] - xe, P[..., 1] - ye, P[..., 2] - ze
+        a, b, c = (0.5 * v for v in self.EYELLIPSE)
+        t = math.radians(self.EYELLIPSE_TILT)
+        half = 0.5 * self.EYE_SPACING
+
+        def side(nx, nz):       # support distance of the tilted side-view ellipse along (nx, nz)
+            return math.hypot(a * (nx * math.cos(t) + nz * math.sin(t)), c * (-nx * math.sin(t) + nz * math.cos(t)))
+
+        def plan(nx, ny):       # support distance of one eye's plan-view ellipse along (nx, ny)
+            return math.hypot(a * nx, b * ny)
+
+        inner = (g.sdf_dlo >= 25.0) & (dx < 0)
         out = {}
         for k, (l, r, u, d) in self.ZONES.items():
-            out[k] = inner & (az >= -l) & (az <= r) & (el <= u) & (el >= -d)
+            l, r, u, d = (math.radians(v) for v in (l, r, u, d))
+            below_upper = math.sin(u) * dx + math.cos(u) * dz <= side(math.sin(u), math.cos(u))
+            above_lower = math.sin(d) * dx - math.cos(d) * dz <= side(math.sin(d), -math.cos(d))
+            right_of_left = math.sin(l) * dx - math.cos(l) * (dy + half) <= plan(math.sin(l), -math.cos(l))
+            left_of_right = math.sin(r) * dx + math.cos(r) * (dy - half) <= plan(math.sin(r), math.cos(r))
+            out[k] = inner & below_upper & above_lower & right_of_left & left_of_right
         return out
+
+    def zone_areas_m2(self):
+        g = self.grid
+        return {k: float((g.w * zm).sum()) / 1e6 for k, zm in self._zones.items()}
 
     def solve(self, comp: Compiled, phis=None):
         return solve_points(comp.ops, comp.par, self.phis if phis is None else phis, comp.aux)

@@ -1,10 +1,10 @@
 {
  "id": "sixbar",
- "rank": 3,
+ "rank": 2,
  "kind": "SixBarArticulated",
  "name": "Articulated six-bar",
- "tag": "all-revolute linkage, 5 moving links",
- "blurb": "One post near the centre of the cowl carries a primary arm with the 650 mm blade fixed on it. The 450 mm blade rides on a forearm hinged near the tip of that arm; a drag link from a second pin on the motor crank folds and unfolds it, so the outward and return strokes wipe different glass.",
+ "tag": "pin joints only \u00b7 tolerates \u00b10.5 mm \u00b7 same link count as factory",
+ "blurb": "One post, both blades on one articulated arm. A drag link from a second pin on the motor crank folds the short blade, so the outward and return strokes wipe different glass. Five moving links, as many as the factory system, and no more sensitive to dimension errors than plain arms.",
  "spec": {
   "name": "Articulated six-bar",
   "description": "",
@@ -12,14 +12,14 @@
    "G": {
     "type": "ground",
     "xy": [
-     -189.25845803449332,
+     189.25845803449332,
      -71.83694958808303
     ]
    },
    "M": {
     "type": "ground",
     "xy": [
-     -253.52714952894996,
+     253.52714952894996,
      -462.4115804652869
     ]
    },
@@ -27,8 +27,8 @@
     "type": "crank",
     "center": "M",
     "r": 64.09382204177345,
-    "phase_deg": 87.61128725842423,
-    "dir": 1.0
+    "phase_deg": 92.38871274157577,
+    "dir": -1.0
    },
    "K1": {
     "type": "dyad",
@@ -36,7 +36,7 @@
     "b": "G",
     "la": 399.9015494841183,
     "lb": 85.73365915699347,
-    "sign": 1
+    "sign": -1
    },
    "TD": {
     "type": "rigid",
@@ -44,7 +44,7 @@
     "b": "K1",
     "xy": [
      -112.51588257884457,
-     -456.32394442139434
+     456.32394442139434
     ]
    },
    "AD": {
@@ -53,7 +53,7 @@
     "b": "K1",
     "xy": [
      7.270795604140119,
-     -154.20451153121093
+     154.20451153121093
     ]
    },
    "BD": {
@@ -62,7 +62,7 @@
     "b": "K1",
     "xy": [
      -232.30256076182928,
-     -758.4433773115778
+     758.4433773115778
     ]
    },
    "H": {
@@ -71,15 +71,15 @@
     "b": "K1",
     "xy": [
      -277.09207183735515,
-     -843.7049364470162
+     843.7049364470162
     ]
    },
    "Q": {
     "type": "crank",
     "center": "M",
     "r": 120.42434525538172,
-    "phase_deg": 192.96250743123454,
-    "dir": 1.0
+    "phase_deg": -12.962507431234542,
+    "dir": -1.0
    },
    "S": {
     "type": "dyad",
@@ -87,7 +87,7 @@
     "b": "Q",
     "la": 199.7525761045775,
     "lb": 1205.3519996940647,
-    "sign": 1
+    "sign": -1
    },
    "TP": {
     "type": "rigid",
@@ -95,7 +95,7 @@
     "b": "S",
     "xy": [
      -109.89370907778539,
-     -136.45747243203402
+     136.45747243203402
     ]
    },
    "AP": {
@@ -104,7 +104,7 @@
     "b": "S",
     "xy": [
      -93.71317884209711,
-     87.9599743970661
+     -87.9599743970661
     ]
    },
    "BP": {
@@ -113,7 +113,7 @@
     "b": "S",
     "xy": [
      -126.07423931347367,
-     -360.87491926113415
+     360.87491926113415
     ]
    },
    "Hs": {
@@ -122,7 +122,7 @@
     "b": "TP",
     "xy": [
      40.0,
-     0.0
+     -0.0
     ]
    }
   },
@@ -226,28 +226,29 @@
     "lever_off": 103.85114082574515
    },
    "links": 5,
-   "joints": 7
+   "joints": 7,
+   "mirrored": true
   }
  },
  "res": {
   "assembled": true,
   "fail_frac": 0.0,
   "deficit": 0.0,
-  "min_trans_deg": 32.1861904271245,
-  "cov_glass": 0.7250706543399732,
-  "cov_dlo": 0.8341098322328363,
+  "min_trans_deg": 32.1861904271244,
+  "cov_glass": 0.7250706543399733,
+  "cov_dlo": 0.8341098322433226,
   "per_blade_dlo": [
    0.49027735040344106,
-   0.6326944217553784
+   0.6326986741696272
   ],
-  "zone_A": 0.9584230532655726,
-  "zone_B": 0.9793699948522933,
-  "zone_C": 0.9988820003057367,
-  "cov_dlo_driver_half": 0.8508180069182042,
-  "cov_dlo_passenger_half": 0.8174015154474046,
-  "overlap_dlo": 0.2888619399259832,
+  "zone_A": 0.9041035756757093,
+  "zone_B": 0.9254168964589108,
+  "zone_C": 0.9969062212810318,
+  "cov_dlo_driver_half": 0.8174030684229094,
+  "cov_dlo_passenger_half": 0.8508167381518004,
+  "overlap_dlo": 0.28886619232974564,
   "blade_out_mm": 0.0,
-  "link_out_mm": 0.353869716010667,
+  "link_out_mm": 0.3538697160108448,
   "min_clear_mm": 12.730987602515192,
   "park_viol_mm": -2.557816493000246,
   "collide_frac": 0.0,
@@ -258,11 +259,11 @@
   ],
   "mid_travel_mm": [
    1609.4225582733243,
-   2944.5064131207237
+   2944.5064131207228
   ],
   "max_tip_speed_mm_per_rad": [
-   675.3773818840374,
-   847.3868127886138
+   675.3773818839364,
+   847.3868127884541
   ],
   "feasible": true,
   "feasible_final": true
@@ -312,5 +313,9 @@
   "sign": 1
  },
  "links": 5,
- "joints": 7
+ "joints": 7,
+ "tol": {
+  "needs_mm": 0.5,
+  "rss_mm": 6.091812519213299
+ }
 }

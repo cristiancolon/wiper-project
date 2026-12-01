@@ -107,6 +107,30 @@ def test_coverage_converges_with_resolution():
     assert abs(c[1] - c[2]) < 0.004 and abs(c[0] - c[2]) < 0.012
 
 
+def test_legal_areas_have_production_size_and_nest():
+    # areas A, B, C built from eyellipse tangents should be the size NHTSA compliance reports list
+    # for compact sedans (A 0.60-0.68, B 0.47-0.48, C 0.14-0.16 m2; research/08 section 3.1) and nest
+    ev = Evaluator(WS, h=4.0, cfg=EvalConfig(n_steps=8))
+    a = ev.zone_areas_m2()
+    assert 0.58 < a["A"] < 0.70 and 0.44 < a["B"] < 0.50 and 0.13 < a["C"] < 0.17
+    z = ev._zones
+    assert not (z["C"] & ~z["B"]).any() and not (z["B"] & ~z["A"]).any()
+    assert not (z["A"] & ~ev.grid.dlo).any()
+
+
+def test_tolerance_sensitivity_of_a_plain_arm():
+    # a plain arm of radius R moved by 0.2 deg at its pivot shifts the far blade end by about R * 0.2 deg
+    from wipersim.robust import sensitivity, tolerance_vector
+    fam = families.SimpleArmsFactory()
+    x = fam.nominal
+    tol = np.zeros(len(x)); tol[fam.names.index("D_th_park")] = 0.2
+    rss, lin, per = sensitivity(fam, x, tol=tol, n=90)
+    far = x[fam.names.index("D_arm")] + 325.0
+    assert abs(rss - far * math.radians(0.2)) < 0.25 * far * math.radians(0.2)
+    full, _, _ = sensitivity(fam, x, n=90)
+    assert rss < full < 12.0
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

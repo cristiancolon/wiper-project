@@ -9,107 +9,160 @@ one way only, blades that park out of sight and never touch.
 
 ## Result
 
-| Design | See-through area wiped | Whole glass | Legal areas A / B / C | Smallest gap between wipers | Fastest blade tip vs factory | Moving links |
-|---|---|---|---|---|---|---|
-| Factory-style tandem (estimated) | 64.3% | 52.6% | 89 / 99 / 100 | 19 mm | 1.0x | 5 |
-| Optimised plain arms | 79.8% | 67.8% | 100 / 100 / 100 | 13 mm | 1.0x | 5 |
-| **Articulated six-bar** | **83.4%** | **72.5%** | 96 / 98 / 100 | 13 mm | 1.0x | 5 |
-| Cam-steered fold, slower blade | 91.0% | 78.8% | 98 / 100 / 100 | 13 mm | 1.9x | 4 + cam follower |
-| Articulated, cam-steered fold | 98.1% | 83.7% | 100 / 100 / 100 | 13 mm | 3.0x | 4 + cam follower |
+The answer is the **articulated ten-bar**: both blades on one arm from one
+post, the short blade folded by a pin-jointed linkage from a second pin on the
+motor crank. It wipes **91.5% of the see-through area**, against about 73% for
+the factory layout. A variant tuned for the last half point reaches **92.0%**,
+the highest found with pin joints alone.
 
-* **Articulated six-bar** is the answer that meets every stated constraint
-  with links and pin joints only. It has the same number of moving links as
-  the factory system and wipes 83.4% of the see-through area against about
-  64% for the factory layout.
-* **Cam-steered fold** is the same arm layout with the fold joint driven by a
-  cam on the motor shaft. It reaches 98.1%, but the fold drive is a cam, not a
-  linkage, and the short blade moves up to three times faster than a factory
-  blade. Capping that speed at 1.9 times factory still gives 91.0%.
-* Whether a cam is acceptable is the one decision left open: the brief says
-  the linkage must produce the back-and-forth motion. In the cam versions the
-  sweep still comes from a crank and rod; only the folding of the short blade
-  is cam-driven.
+| Design | See-through area wiped | Whole glass | Legal areas A / B / C | Smallest gap between wipers | Fastest blade tip vs factory | Moving links | Build accuracy needed |
+|---|---|---|---|---|---|---|---|
+| Factory-style tandem (estimated) | 72.9% | 58.7% | 91 / 95.2 / 99.5 | 12 mm | 1.0x | 5 | ±0.5 mm |
+| Optimised plain arms | 79.8% | 67.8% | 91.7 / 97.3 / 99.9 | 13 mm | 1.0x | 5 | ±0.5 mm |
+| Articulated six-bar | 83.4% | 72.5% | 90.4 / 92.5 / 99.6 | 13 mm | 1.1x | 5 | ±0.5 mm |
+| Ten-bar, relaxed build | 88.1% | 75.4% | 95.6 / 98.6 / 100 | 12 mm | 2.5x | 9 | ±0.25 mm |
+| **Articulated ten-bar (recommended)** | **91.5%** | **77.5%** | 97.6 / 99.1 / 100 | 13 mm | 2.6x | 9 | ±0.1 mm |
+| Ten-bar, maximum coverage | 92.0% | 77.0% | 98.6 / 99.8 / 100 | 11 mm | 2.6x | 9 | ±0.05 mm |
+| *Reference:* cam-steered fold, slower blade | 91.0% | 78.8% | 93.7 / 96.1 / 100 | 13 mm | 1.9x | 4 + cam follower | not assessed |
+| *Reference:* cam-steered fold | 98.1% | 83.7% | 98.8 / 99.7 / 100 | 13 mm | 3.1x | 4 + cam follower | not assessed |
 
-"See-through area" is the glass inside the black frit band (0.94 m2 of the
-1.25 m2 pane). All five designs park both blades inside the lower black band
-with the blade edges 3 to 4 mm clear of the see-through area, keep the blades
-on the glass at all times, and have transmission angles of at least 29
-degrees.
+How to read it:
 
-![Articulated six-bar](results/sixbar.png)
+* "See-through area" is the glass inside the black frit band (0.94 m2 of the
+  1.25 m2 pane). It is the main score.
+* Every design parks both blades inside the lower black band with the blade
+  edges clear of the see-through area, keeps the blades on the glass, and has
+  transmission angles of at least 30 degrees.
+* Legal areas are the US FMVSS 104 vision areas; the rule asks for 80 / 94 /
+  99% wiped. The six-bar falls short on area B (92.5%); every other row
+  passes.
+* "Build accuracy needed" is the catch. More coverage costs tighter
+  dimensions, and it is the reason there are three ten-bars. See
+  [Coverage against build accuracy](#coverage-against-build-accuracy).
+* The two cam rows are a reference ceiling, not candidates. Their fold joint
+  follows a cam, and the brief asks for a linkage.
+
+![Articulated ten-bar](results/tenbar.png)
 
 Blue is the area wiped by the 650 mm blade, orange by the 450 mm blade,
 purple by both, red is see-through glass that is never wiped. Thick lines show
 the parked position. `results/` holds the same picture for every design.
 
-## How the articulated layout works
+## How the ten-bar works
 
-One post sits 84 mm below the glass edge and 189 mm to the driver's side of
+One post sits 74 mm below the glass edge and 118 mm to the driver's side of
 the centreline. It carries a primary arm with the 650 mm blade fixed on it
-(blade centre 470 mm from the post). A crank of radius 64 mm and a 400 mm rod
-swing this arm through 98 degrees, exactly as in a conventional wiper.
+(blade centre 470 mm from the post). A crank of radius 46 mm and a 349 mm rod
+swing this arm through 105 degrees, as in a conventional wiper.
 
-The 450 mm blade sits on a forearm hinged 885 mm out along the primary arm,
-just beyond the long blade's tip. In the six-bar, a 1205 mm drag link runs
-from a second pin on the motor crank (radius 120 mm, 105 degrees ahead of the
-first) to a 200 mm lever on the forearm.
+The 450 mm blade sits on a forearm hinged 879 mm out along the primary arm,
+just beyond the long blade's tip. The forearm is steered by a chain of five
+links, all carried on the primary arm except the first rod:
 
-Because the drag link is tied to the motor crank and not to the car body, the
-fold angle depends on the motor angle, not on the arm angle. The forearm
-therefore follows one path while the arm goes out and a different one while it
-comes back, and the two strokes wipe different glass. At park the forearm
-folds back over the long blade and both blades lie stacked in the lower black
-band on the passenger side.
+1. A second pin on the motor crank (radius 108 mm) pushes a 258 mm rod.
+2. The rod rocks **relay 1**, a lever pivoted on the arm 80 mm from the post
+   (input arm 160 mm, output arm 204 mm).
+3. A 201 mm link joins relay 1 to **relay 2**, pivoted on the arm 295 mm from
+   the post (input arm 83 mm, output arm 472 mm).
+4. A 1048 mm drag link joins relay 2 to an 84 mm lever on the forearm.
 
-Closest prior art: GM US 5,119,524 (second blade hinged on the primary arm,
-drag link to the body) and Daimler DE 37 42 635 / Marchal US 4,790,046
-(different out and return paths). NHTSA interpretation 9194 confirms that the
-wiped area is counted over the whole out-and-back cycle.
+Each relay is pushed through the position where its output arm lines up with
+the next link. At that instant the next member stops and reverses, so each
+relay doubles the number of reversals: one swing of relay 1 per motor
+revolution becomes two of relay 2 and four of the forearm.
 
-Full dimensions of every design are in `results/designs/*.json`.
+Over one motor revolution the short blade does this:
+
+1. While the arm has barely left park, it swings up the passenger-side pillar
+   into the upper passenger-side corner, then folds back.
+2. As the arm crosses the glass it opens again and ends the stroke lying
+   along the driver-side pillar.
+3. On the way back it folds, opens a third time to reach the top edge on the
+   driver's side, and folds back over the long blade.
+4. A last small flick near park settles it into the lower black band, where
+   both blades lie stacked on the passenger side.
+
+Because the chain starts at the motor crank and not at the car body, the fold
+depends on the motor angle, not on the arm angle. The forearm therefore
+follows one path while the arm goes out and another while it comes back, and
+the two strokes wipe different glass.
+
+Nine moving links, thirteen pin joints, one degree of freedom. Full
+dimensions of every design are in `results/designs/*.json`.
+
+## Coverage against build accuracy
+
+The relays that create the extra reversals also magnify dimension errors.
+Each design was rebuilt 120 times at each of four error levels, with a random
+error on every length and pivot coordinate (and 0.4 degrees per millimetre on
+every angle), and the rig was re-run on every copy.
+
+| Design | See-through area | Blade-end movement for ±0.5 mm errors | Loosest level at which every copy keeps the wipers apart and on the glass |
+|---|---|---|---|
+| Factory-style tandem | 72.9% | 4 mm | ±0.5 mm |
+| Optimised plain arms | 79.8% | 7 mm | ±0.5 mm |
+| Articulated six-bar | 83.4% | 6 mm | ±0.5 mm |
+| Ten-bar, relaxed build | 88.1% | 26 mm | ±0.25 mm |
+| Articulated ten-bar | 91.5% | 41 mm | ±0.1 mm |
+| Ten-bar, maximum coverage | 92.0% | 81 mm | ±0.05 mm |
+
+(Blade-end movement is the root-sum-square over all dimensions at the worst
+motor angle. Levels looser than ±0.5 mm were not tested.)
+
+* The six-bar is no more sensitive than plain arms and suits ordinary stamped
+  links and ball joints.
+* A ten-bar needs machined links and bearings without play. Built at ±0.5 mm,
+  about one copy in a hundred of the recommended ten-bar lets the blades
+  touch and about one in four runs the short blade past the glass edge.
+* The recommended ten-bar gives up half a point against the
+  maximum-coverage one and tolerates twice the error, with a 13 mm gap
+  between the wipers in place of 11 mm.
+* A tighter all-round limit (blade-end movement under 8 mm at ±0.5 mm) was
+  also searched for the ten-bar layout. The best found wiped 81%, less than
+  the six-bar. The high gain is part of how two cascaded reversals produce a
+  large fold swing, so it cannot be tuned away.
 
 ## How it was done
 
 1. **Research** (`research/`, indexed in `research/README.md`): vehicle data,
-   17 wiper architectures and 56 patent notes, about 30 papers, the
-   regulations, and community discussions. No earlier public project
-   optimises a two-blade single-motor linkage for wiped area on a specific
-   car.
+   17 wiper architectures and about 80 patent notes, about 30 papers, the
+   regulations, a Reddit deep dive (134 threads read) and a second prior-art
+   pass. No earlier public project optimises a two-blade single-motor linkage
+   for wiped area on a specific car.
 2. **Windshield model** (`wipersim/windshield.py`): outline, frit band and
    3-D shape reconstructed from the NAGS glass size (952.5 x 1466.9 mm) and a
    scaled four-view drawing. The mechanics run on a flat development of the
    glass, which matches the 3-D surface to under 1%.
    See `research/06_windshield_geometry_reconstruction.md`.
-3. **Test rig** (`wipersim/linkage.py`, `evaluate.py`): a linkage is a list of
-   ground pivots, crank pins, two-bar joints and rigid points driven by one
-   motor angle. For each design the rig solves a full motor revolution,
-   rasterises the area each blade sweeps, and checks blade-to-blade and
-   blade-to-arm clearance, blades staying on the glass, parking, and
-   transmission angles.
-4. **Search** (`wipersim/families.py`, `optimize.py`, `ideal.py`,
-   `realise.py`, scripts in `runs/`): differential evolution and CMA-ES over
-   several mechanism families.
+3. **Test rig** (`wipersim/linkage.py`, `evaluate.py`, `robust.py`): a linkage
+   is a list of ground pivots, crank pins, two-bar joints and rigid points
+   driven by one motor angle. For each design the rig solves a full motor
+   revolution, rasterises the area each blade sweeps, and checks
+   blade-to-blade and blade-to-arm clearance, blades staying on the glass,
+   parking, transmission angles, the legal areas and tolerance sensitivity.
+4. **Search** (`wipersim/families.py`, `optimize.py`, `ideal.py`, `blend.py`,
+   scripts in `runs/`): differential evolution and CMA-ES over several
+   mechanism families.
 
 What the search showed:
 
-* Two ordinary pivot arms top out near 80% once the pivots are free to move.
+* Two ordinary pivot arms top out near 80% even with the pivots free to move.
 * Putting both blades on one articulated arm does better. Treating the fold
   as a free smooth function of motor angle, the layout reaches 80%, 85%, 87%,
   92% and 98% of the see-through area when the fold is limited to 1, 2, 3, 4
   and 5 harmonics.
-* A drag link from a second crank pin reproduces the 1- to 3-harmonic fold
-  motions to within 0.1 to 2.4 degrees, which gives the 83.4% six-bar.
-* Three all-link fold drives were tried to follow the 5-harmonic motion:
-  an eight-bar with the drag link anchored on a coupler point, a six-bar with
-  the anchor on the drive rod, and an eight-bar with a relay lever on the arm.
-  The coupler-point version tracks the motion to 1.4 degrees only with
-  impractical proportions (a 60 mm coupler carrying a 940 mm boom); with
-  sensible proportions and the 30 degree transmission-angle rule none of them
-  beat the six-bar.
-* In principle the 98% motion can be produced with pin joints alone (Kempe's
-  universality theorem), but a five-harmonic function generator built that
-  way needs frequency-multiplying sub-linkages and dozens of links. A cam is
-  the practical device, which is why the cam versions are listed separately.
+* A drag link from a second crank pin (six-bar) gives 83.4%.
+* Three eight-bar fold drives (drag link anchored on a coupler point, anchored
+  on the drive rod, and one relay lever on the arm) stayed at 83 to 84% with
+  sensible proportions.
+* Two relay levers in series, each driven through its dead centre, reach
+  92.0%. The route was: fit the ten-bar to the ideal five-harmonic fold
+  (about 12 degrees rms), then optimise coverage while a fading penalty holds
+  the fold near that ideal, keeping the best result at every step.
+* An exact pin-jointed copy of the 98% motion exists in principle (Kempe's
+  theorem), but the best published construction needs about 32 links for a
+  five-harmonic motion. A cam is the practical device for that, which is why
+  the cam rows are listed only as a reference.
 * Two independent four-bar-arm wipers gave nothing valid above the plain arms
   in the runs made.
 
@@ -119,7 +172,8 @@ What the search showed:
 |---|---|
 | Stock blades | 650 mm and 450 mm rigid segments, attached at mid-blade |
 | One motor, one direction | every point is a function of a single motor angle that only increases |
-| Never touch | blades and arms are 20 mm wide bars; at least 10 mm of air between the two wipers at 1440 positions per revolution (final designs have 13 mm or more) |
+| Linkage produces the motion | links and pin joints only; no cams, gears, belts or sliders in the candidate designs |
+| Never touch | blades and arms are 20 mm wide bars; at least 10 mm of air between the two wipers at 1440 positions per revolution |
 | Parked out of view | every part of the blades and arms that lies over the glass must sit in the lower black band, with its edge clear of the see-through area. Parking on the side or top band is not accepted |
 | Blades stay on the glass | blade centreline at least 12 mm inside the glass edge at all times |
 | Arms | may cross the cowl below the glass, never the pillars or roof |
@@ -127,41 +181,77 @@ What the search showed:
 
 ## Checks
 
-* `python tests/test_rig.py`: swept area against a closed-form annulus (within
-  0.3%), chart lengths against 3-D lengths (within 1%), crank-rocker limits,
-  collision detection, blade length, convergence with resolution.
+* `python tests/test_rig.py` (10 checks): swept area against a closed-form
+  annulus (within 0.3%), chart lengths against 3-D lengths (within 1%),
+  crank-rocker limits, collision detection, blade length, convergence with
+  resolution, legal-area sizes, tolerance measure.
 * The viewer recomputes coverage independently in JavaScript. It agrees with
   the Python rig to 0.1 percentage point for every design.
-* The factory-style estimate passes the approximate legal areas (89 / 99 /
-  100 against the required 80 / 94 / 99), as the real car must.
+* Legal areas A, B and C are bounded by planes tangent to the standard
+  driver eye-range ellipse. They measure 0.64, 0.47 and 0.15 m2 in the model;
+  NHTSA compliance reports list 0.60 to 0.68, 0.47 to 0.48 and 0.14 to 0.16 m2
+  for compact sedans. Tick "legal areas" in the viewer to see them.
+* `results/tolerance.json`: the build-accuracy runs above.
 * `results/sensitivity.json`: changing the frit widths within their
-  uncertainty moves each coverage figure by at most about 2 points and does
-  not change the ranking, except that removing the mirror patch from the
-  model lowers the factory figure by 3 points.
+  uncertainty, or removing the mirror patch, moves each coverage figure by at
+  most 1.6 points (3 points for the factory row) and does not change the
+  ranking.
 
 ## What is assumed or not modelled
 
 * **Factory geometry.** Honda does not publish pivot positions, arm lengths
-  or wipe angles. The factory row uses photo-scaled estimates; across their
-  plausible range the factory layout wipes 62 to 71% of the see-through area.
+  or wipe angles. The factory row is the layout inside the photo-scaled
+  ranges that sits closest to the estimate and wipes the legal areas as
+  production cars do (91 / 95 / 99.5%). Other such layouts wipe 68 to 77% of
+  the see-through area. An earlier estimate without the legal-area condition
+  gave 64% but failed areas B and C, which the real car cannot.
+* **Driver eye position.** Honda does not publish the seating reference
+  point, so the eye-range ellipse is placed by assumption (370 mm left of
+  centre, 1050 mm behind and 170 mm above the bottom centre of the glass).
+  The legal-area percentages are close estimates, not a compliance test.
 * **Glass size.** The 1544 x 1097 x 130 mm envelope supplied with the brief
   is a parts-catalogue shipping figure, so the NAGS size was used instead.
   The model fits inside that envelope.
 * **Lower black band.** Taken as 105 mm tall from the drawing. Stacked
-  parking uses about 102 mm of it (the factory-style estimate uses about
-  101 mm). If the real band were 90 mm, the upper edge of the higher parked
-  blade would show about 12 mm into the see-through area and the layout would
-  need re-tuning.
-* **Legal areas A / B / C** are built from one assumed eye point, not the SAE
-  eyellipse, so they are indicative.
+  parking uses about 102 mm of it. If the real band were 90 mm, the upper
+  edge of the higher parked blade would show about 12 mm into the see-through
+  area and the layout would need re-tuning.
+* **Blade speed.** In the ten-bar the short blade's tip reaches 2.6 times the
+  factory blade's speed: about 9 m/s at 45 cycles per minute and 15 m/s at
+  the 70 that production wipers run on high (factory: 4 and 6 m/s). The long
+  blade moves at factory speed.
+* **Pattern growth.** A real system's wet, high-speed pattern is usually
+  about 5 degrees larger at each end than the static one. No allowance is
+  made here; blades stop 12 to 14 mm inside the glass edge.
 * **Physics.** Blade pressure, wind lift, blade conformity to the 85 mm
-  cross-car bow, link inertia and joint play are not modelled. In the
-  articulated layout one post carries both blades on an 885 mm arm, so loads
-  on that post are higher than on a factory pivot.
-* **Packaging.** Ignored as instructed. The six-bar's motor sits 480 mm below
-  the glass edge and its drag link is 1.2 m long.
-* **Cam versions.** The cam itself is not drawn or sized; the fold joint
-  simply follows the prescribed function of motor angle.
+  cross-car bow, link inertia, joint play and the blade lip flipping at each
+  reversal are not modelled. One post carries both blades on an 879 mm arm,
+  so loads on that post are higher than on a factory pivot.
+* **Packaging.** Ignored as instructed. The ten-bar's motor sits 265 mm below
+  the glass edge and 440 mm to the driver's side; the relay links ride on the
+  arm and sweep over the glass with it.
+* **Cam rows.** The cam itself is not drawn or sized; the fold joint simply
+  follows the prescribed function of motor angle.
+
+## Prior art
+
+* A second blade hinged on the primary arm and steered by a link to the body
+  is old: Smith US 2,787,018 (1954), Valeo FR 2 640 212, Volvo US 5,079,794,
+  GM US 5,119,524, PSA FR 2 723 054. In all of them the second blade retraces
+  its path on the return stroke.
+* Different out and return paths from links alone: Kato US 3,422,480,
+  Marchal US 4,790,046 (two offset crank pins on one motor), Daimler
+  DE 37 42 635.
+* One motor, two cranks, one working through a dead centre: Denso
+  US 11,117,551.
+* Not found in the patents or papers searched: a tip-hinged second blade
+  whose fold is driven from a second pin on the rotating motor crank, with or
+  without relay levers.
+* NHTSA interpretation 9194 confirms that the wiped area is counted over the
+  whole out-and-back cycle.
+
+Details and sources: `research/02_wiper_mechanisms_and_patents.md` and
+`research/08_second_pass_prior_art.md`.
 
 ## Repository layout
 
@@ -171,6 +261,7 @@ wipersim/           windshield model, linkage solver, evaluator, optimiser, mech
 runs/               scripts that produced the results (and their logs)
 results/designs/    final verified designs (mechanism spec + metrics)
 results/*.png       coverage picture for each design
+results/*.json      tolerance and glass-dimension checks
 viewer/             interactive page (template + built index.html)
 tests/              rig self-checks
 ```
@@ -180,7 +271,9 @@ To reproduce:
 ```
 pip install numpy scipy numba shapely matplotlib cma
 python tests/test_rig.py
-PYTHONPATH=. python runs/baseline_stock.py     # factory-style estimate and its range
-PYTHONPATH=. python runs/sensitivity.py        # glass-dimension sensitivity
-PYTHONPATH=. python runs/build_site.py         # rebuild viewer/index.html
+PYTHONPATH=. python runs/stock_legal.py nominal    # factory-style layout that passes the legal areas
+PYTHONPATH=. python runs/mirror_final.py tenbar    # re-verify a design at fine resolution
+PYTHONPATH=. python runs/tolerance.py tenbar       # build-accuracy check
+PYTHONPATH=. python runs/sensitivity.py            # glass-dimension sensitivity
+PYTHONPATH=. python runs/build_site.py             # rebuild viewer/index.html
 ```
