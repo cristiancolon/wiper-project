@@ -1,0 +1,36 @@
+  cma it   25 best -0.3264 sigma 0.0208 t=18s
+  cma it   50 best 0.3692 sigma 0.0167 t=31s
+  cma it   75 best 0.6289 sigma 0.0138 t=45s
+  cma it  100 best 0.7168 sigma 0.0103 t=59s
+  cma it  125 best 0.7640 sigma 0.0092 t=72s
+  cma it  150 best 0.8194 sigma 0.0071 t=82s
+  cma it  175 best 0.8414 sigma 0.0066 t=91s
+  cma it  200 best 0.8550 sigma 0.0048 t=100s
+  cma it  225 best 0.8639 sigma 0.0042 t=109s
+  cma it  250 best 0.8693 sigma 0.0037 t=117s
+  cma it  275 best 0.8781 sigma 0.0047 t=126s
+  cma it  300 best 0.8801 sigma 0.0048 t=135s
+  cma it  325 best 0.8859 sigma 0.0067 t=146s
+  cma it  350 best 0.8875 sigma 0.0052 t=157s
+  cma it  375 best 0.8902 sigma 0.0040 t=169s
+  cma it  400 best 0.8914 sigma 0.0033 t=179s
+  cma it  425 best 0.8922 sigma 0.0031 t=188s
+  cma it  450 best 0.8931 sigma 0.0028 t=198s
+  cma it  475 best 0.8938 sigma 0.0028 t=209s
+  cma it  500 best 0.8947 sigma 0.0042 t=218s
+  cma it  525 best 0.8953 sigma 0.0043 t=227s
+  cma it  550 best 0.8958 sigma 0.0028 t=235s
+  cma it  575 best 0.8961 sigma 0.0020 t=244s
+  cma it  600 best 0.8962 sigma 0.0016 t=252s
+  cma it  625 best 0.8963 sigma 0.0020 t=261s
+  cma it  650 best 0.8964 sigma 0.0026 t=269s
+  cma it  675 best 0.8966 sigma 0.0032 t=278s
+  cma it  700 best 0.8968 sigma 0.0044 t=287s
+  cma it  725 best 0.8970 sigma 0.0042 t=295s
+  cma it  750 best 0.8972 sigma 0.0071 t=303s
+  cma it  775 best 0.8975 sigma 0.0128 t=311s
+  cma it  800 best 0.8977 sigma 0.0146 t=320s
+  cma it  825 best 0.8979 sigma 0.0162 t=328s
+twin_m score 0.8980 {'min_trans_deg': 32.003, 'cov_glass': 0.733, 'cov_dlo': 0.91, 'zone_A': 0.902, 'zone_B': 0.897, 'zone_C': 0.997, 'blade_out_mm': 0.0, 'link_out_mm': 0.032, 'min_clear_mm': 12.532, 'park_viol_mm': -2.513, 'feasible': True} extra_pen 0.0000
+sensitivity rss 9.5 mm tip speed [412, 335]
+{'p1x': -608.3, 'depth1': 853.7, 'p2x': -743.2, 'depth2': 881.9, 'a1': 922.4, 'a2': 967.8, 'h': 136.3, 'th_park': 90.5, 'swing': -41.0, 'lever': 249.9, 'mount_x': 108.5, 'mount_y': 21.5, 'bang': -63.0, 'blade_len': 748.6, 'mx': -355.2, 'mdepth': 724.4, 'lever_r': 249.9, 'lead': 1.5}

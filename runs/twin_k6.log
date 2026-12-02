@@ -1,7 +1,29 @@
-Traceback (most recent call last):
-  File "/home/user/wiper-project/runs/free_polish.py", line 21, in <module>
-    x = fam.clip(np.array(row['x'], float))
-  File "/home/user/wiper-project/wipersim/families.py", line 55, in clip
-    return np.minimum(np.maximum(np.asarray(x, float), self.lo), self.hi)
-                      ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-ValueError: operands could not be broadcast together with shapes (17,) (18,) 
+  cma it   25 best 0.2148 sigma 0.0348 t=5s
+  cma it   50 best 0.6116 sigma 0.0293 t=8s
+  cma it   75 best 0.7135 sigma 0.0170 t=10s
+  cma it  100 best 0.7987 sigma 0.0170 t=13s
+  cma it  125 best 0.8503 sigma 0.0122 t=16s
+  cma it  150 best 0.8854 sigma 0.0080 t=18s
+  cma it  175 best 0.9091 sigma 0.0070 t=20s
+  cma it  200 best 0.9234 sigma 0.0068 t=22s
+  cma it  225 best 0.9326 sigma 0.0044 t=24s
+  cma it  250 best 0.9382 sigma 0.0036 t=25s
+  cma it  275 best 0.9425 sigma 0.0032 t=27s
+  cma it  300 best 0.9481 sigma 0.0046 t=29s
+  cma it  325 best 0.9493 sigma 0.0040 t=31s
+  cma it  350 best 0.9512 sigma 0.0033 t=33s
+  cma it  375 best 0.9523 sigma 0.0026 t=35s
+  cma it  400 best 0.9530 sigma 0.0023 t=37s
+  cma it  425 best 0.9538 sigma 0.0028 t=39s
+  cma it  450 best 0.9548 sigma 0.0043 t=41s
+  cma it  475 best 0.9558 sigma 0.0035 t=43s
+  cma it  500 best 0.9561 sigma 0.0035 t=45s
+  cma it  525 best 0.9564 sigma 0.0038 t=47s
+  cma it  550 best 0.9566 sigma 0.0029 t=49s
+  cma it  575 best 0.9569 sigma 0.0024 t=51s
+  cma it  600 best 0.9569 sigma 0.0017 t=53s
+  cma it  625 best 0.9570 sigma 0.0015 t=55s
+  cma it  650 best 0.9571 sigma 0.0012 t=57s
+twin_k6 score 0.9571 {'min_trans_deg': 52.085, 'cov_glass': 0.79, 'cov_dlo': 0.957, 'zone_A': 0.963, 'zone_B': 0.965, 'zone_C': 1.0, 'blade_out_mm': 0.496, 'link_out_mm': 0.238, 'min_clear_mm': 10.032, 'park_viol_mm': 0.03, 'feasible': False} extra_pen 0.0000
+sensitivity rss 28.9 mm tip speed [365, 366]
+{'p1x': -624.9, 'depth1': 864.6, 'p2x': -657.9, 'depth2': 829.3, 'a1': 988.9, 'a2': 960.7, 'h': 39.9, 'th_park': 94.3, 'swing': -42.4, 'lever': 129.8, 'mount_x': -4.9, 'mount_y': 36.0, 'bang': -65.9, 'blade_len': 764.2, 'mx': 179.3, 'mdepth': 405.0, 'lever_r': 96.2, 'lead': 0.5}

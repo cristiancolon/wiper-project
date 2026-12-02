@@ -1,0 +1,36 @@
+  cma it   25 best 0.3224 sigma 0.0161 t=4s
+  cma it   50 best 0.4137 sigma 0.0116 t=6s
+  cma it   75 best 0.4330 sigma 0.0093 t=9s
+  cma it  100 best 0.4757 sigma 0.0124 t=12s
+  cma it  125 best 0.4836 sigma 0.0093 t=14s
+  cma it  150 best 0.4879 sigma 0.0074 t=17s
+  cma it  175 best 0.4906 sigma 0.0065 t=19s
+  cma it  200 best 0.4920 sigma 0.0039 t=21s
+  cma it  225 best 0.4920 sigma 0.0029 t=24s
+  cma it  250 best 0.4922 sigma 0.0021 t=26s
+  cma it  275 best 0.4924 sigma 0.0016 t=29s
+  cma it  300 best 0.4927 sigma 0.0013 t=31s
+  cma it  325 best 0.4927 sigma 0.0010 t=34s
+  cma it  350 best 0.4927 sigma 0.0008 t=36s
+  cma it  375 best 0.4928 sigma 0.0007 t=38s
+  cma it  400 best 0.4928 sigma 0.0008 t=41s
+  cma it  425 best 0.4928 sigma 0.0005 t=43s
+  cma it  450 best 0.4928 sigma 0.0003 t=46s
+  cma it  475 best 0.4928 sigma 0.0002 t=48s
+  cma it  500 best 0.4928 sigma 0.0001 t=51s
+  cma it  525 best 0.4928 sigma 0.0001 t=53s
+  cma it  550 best 0.4928 sigma 0.0001 t=55s
+  cma it  575 best 0.4928 sigma 0.0001 t=57s
+  cma it  600 best 0.4928 sigma 0.0001 t=59s
+  cma it  625 best 0.4928 sigma 0.0000 t=61s
+  cma it  650 best 0.4928 sigma 0.0000 t=63s
+  cma it  675 best 0.4928 sigma 0.0000 t=65s
+  cma it  700 best 0.4928 sigma 0.0000 t=67s
+  cma it  725 best 0.4928 sigma 0.0000 t=69s
+  cma it  750 best 0.4928 sigma 0.0000 t=71s
+  cma it  775 best 0.4928 sigma 0.0000 t=73s
+  cma it  800 best 0.4928 sigma 0.0000 t=75s
+  cma it  825 best 0.4928 sigma 0.0000 t=77s
+plainfree_z score 0.4928 {'min_trans_deg': 32.169, 'cov_glass': 0.723, 'cov_dlo': 0.833, 'zone_A': 0.922, 'zone_B': 0.95, 'zone_C': 0.969, 'blade_out_mm': 27.095, 'link_out_mm': 0.0, 'min_clear_mm': 14.9, 'park_viol_mm': -2.5, 'feasible': False} extra_pen 0.0000
+sensitivity rss 406.5 mm tip speed [758, 503]
+{'D_px': 367.6, 'D_depth': 333.9, 'D_arm': 764.2, 'D_th_park': 148.6, 'D_swing': -74.1, 'D_tilt': 12.7, 'D_blade': 813.0, 'D_attach': 0.4, 'P_px': -8.2, 'P_depth': 171.9, 'P_arm': 500.4, 'P_th_park': 148.2, 'P_swing': -108.6, 'P_tilt': 3.0, 'P_blade': 252.0, 'P_attach': 0.6, 'P_lead': -2.8, 'mx': -541.8, 'mdepth': 606.3}

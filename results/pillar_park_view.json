@@ -611,5 +611,142 @@
    "+500 mm": 8.625789797459564,
    "+650 mm": 12.188457532362102
   }
+ },
+ "designs": {
+  "twin": {
+   "blade 1, 15 mm tall": {
+    "side": "driver",
+    "worst_shows_mm": 3.8466191311329974,
+    "share_of_blade_length_showing": 0.92,
+    "reaches_legal_areas": []
+   },
+   "blade 1, 25 mm tall": {
+    "side": "driver",
+    "worst_shows_mm": 8.054060957611744,
+    "share_of_blade_length_showing": 1.0,
+    "reaches_legal_areas": []
+   },
+   "blade 1, 40 mm tall": {
+    "side": "driver",
+    "worst_shows_mm": 13.830620184036098,
+    "share_of_blade_length_showing": 1.0,
+    "reaches_legal_areas": []
+   },
+   "blade 2, 15 mm tall": {
+    "side": "passenger",
+    "worst_shows_mm": 27.069635053107312,
+    "share_of_blade_length_showing": 0.96,
+    "reaches_legal_areas": []
+   },
+   "blade 2, 25 mm tall": {
+    "side": "passenger",
+    "worst_shows_mm": 46.00774391579162,
+    "share_of_blade_length_showing": 1.0,
+    "reaches_legal_areas": [
+     "A",
+     "B"
+    ]
+   },
+   "blade 2, 40 mm tall": {
+    "side": "passenger",
+    "worst_shows_mm": 73.16634961465854,
+    "share_of_blade_length_showing": 1.0,
+    "reaches_legal_areas": [
+     "A",
+     "B"
+    ]
+   }
+  },
+  "twin_toggle": {
+   "blade 1, 15 mm tall": {
+    "side": "driver",
+    "worst_shows_mm": 0.9056024460135483,
+    "share_of_blade_length_showing": 0.56,
+    "reaches_legal_areas": []
+   },
+   "blade 1, 25 mm tall": {
+    "side": "driver",
+    "worst_shows_mm": 4.382499276311929,
+    "share_of_blade_length_showing": 0.92,
+    "reaches_legal_areas": []
+   },
+   "blade 1, 40 mm tall": {
+    "side": "driver",
+    "worst_shows_mm": 9.777822892758333,
+    "share_of_blade_length_showing": 0.96,
+    "reaches_legal_areas": []
+   },
+   "blade 2, 15 mm tall": {
+    "side": "passenger",
+    "worst_shows_mm": 22.193720530835776,
+    "share_of_blade_length_showing": 0.96,
+    "reaches_legal_areas": []
+   },
+   "blade 2, 25 mm tall": {
+    "side": "passenger",
+    "worst_shows_mm": 41.40075107963103,
+    "share_of_blade_length_showing": 0.96,
+    "reaches_legal_areas": [
+     "A",
+     "B"
+    ]
+   },
+   "blade 2, 40 mm tall": {
+    "side": "passenger",
+    "worst_shows_mm": 68.50464962180462,
+    "share_of_blade_length_showing": 0.96,
+    "reaches_legal_areas": [
+     "A",
+     "B"
+    ]
+   }
+  },
+  "twin_max": {
+   "blade 1, 15 mm tall": {
+    "side": "driver",
+    "worst_shows_mm": 6.205786674636101,
+    "share_of_blade_length_showing": 0.88,
+    "reaches_legal_areas": []
+   },
+   "blade 1, 25 mm tall": {
+    "side": "driver",
+    "worst_shows_mm": 10.347337602588002,
+    "share_of_blade_length_showing": 0.92,
+    "reaches_legal_areas": []
+   },
+   "blade 1, 40 mm tall": {
+    "side": "driver",
+    "worst_shows_mm": 16.00974174217716,
+    "share_of_blade_length_showing": 0.96,
+    "reaches_legal_areas": []
+   },
+   "blade 2, 15 mm tall": {
+    "side": "passenger",
+    "worst_shows_mm": 28.924354353085945,
+    "share_of_blade_length_showing": 0.92,
+    "reaches_legal_areas": [
+     "A",
+     "B"
+    ]
+   },
+   "blade 2, 25 mm tall": {
+    "side": "passenger",
+    "worst_shows_mm": 47.861881192246294,
+    "share_of_blade_length_showing": 0.96,
+    "reaches_legal_areas": [
+     "A",
+     "B"
+    ]
+   },
+   "blade 2, 40 mm tall": {
+    "side": "passenger",
+    "worst_shows_mm": 74.99838907531789,
+    "share_of_blade_length_showing": 0.92,
+    "reaches_legal_areas": [
+     "A",
+     "B"
+    ]
+   }
+  }
  }
 }

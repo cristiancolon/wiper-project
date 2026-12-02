@@ -988,5 +988,368 @@
    }
   },
   "needs_mm_with_precise_cam_unit": 0.1
+ },
+ "twin_toggle": {
+  "design": "twin_toggle",
+  "samples": 120,
+  "rss_mm_at_0.5": 66.7173606236824,
+  "levels": {
+   "0.5": {
+    "assembled_frac": 1.0,
+    "cov_dlo": [
+     0.9915053177731071,
+     0.9940977298723237,
+     0.9947290909519402
+    ],
+    "min_gap_mm": [
+     62.420563570628275,
+     134.33328767060365
+    ],
+    "blade_inside_edge_mm": [
+     6.643351934127509,
+     11.447880024582204
+    ],
+    "park_margin_mm": [
+     -3.321484928427272,
+     3.3261581505813025
+    ],
+    "min_trans_deg": 29.794566344872027,
+    "zone_B_min": 1.0,
+    "zone_C_min": 1.0,
+    "touch_frac": 0.0,
+    "off_glass_frac": 0.0,
+    "pass": true,
+    "shows_frac": 0.025,
+    "pass_hidden": false
+   },
+   "0.25": {
+    "assembled_frac": 1.0,
+    "cov_dlo": [
+     0.9933611403532825,
+     0.9941551264095494,
+     0.9944516747272937
+    ],
+    "min_gap_mm": [
+     103.09345238294524,
+     139.54416665175302
+    ],
+    "blade_inside_edge_mm": [
+     10.252201256186302,
+     12.0
+    ],
+    "park_margin_mm": [
+     0.8310290438790169,
+     4.175327795925028
+    ],
+    "min_trans_deg": 32.585079096643106,
+    "zone_B_min": 1.0,
+    "zone_C_min": 1.0,
+    "touch_frac": 0.0,
+    "off_glass_frac": 0.0,
+    "pass": true,
+    "shows_frac": 0.0,
+    "pass_hidden": true
+   },
+   "0.1": {
+    "assembled_frac": 1.0,
+    "cov_dlo": [
+     0.9940212010764036,
+     0.9941742586609053,
+     0.9942986175744342
+    ],
+    "min_gap_mm": [
+     127.24879318045225,
+     141.78157012209599
+    ],
+    "blade_inside_edge_mm": [
+     12.0,
+     12.0
+    ],
+    "park_margin_mm": [
+     3.2731884494885897,
+     4.623347816157224
+    ],
+    "min_trans_deg": 34.19375879600583,
+    "zone_B_min": 1.0,
+    "zone_C_min": 1.0,
+    "touch_frac": 0.0,
+    "off_glass_frac": 0.0,
+    "pass": true,
+    "shows_frac": 0.0,
+    "pass_hidden": true
+   },
+   "0.05": {
+    "assembled_frac": 1.0,
+    "cov_dlo": [
+     0.9941264281382359,
+     0.9941838246260526,
+     0.9942412211712645
+    ],
+    "min_gap_mm": [
+     135.2553803124443,
+     142.50994459213445
+    ],
+    "blade_inside_edge_mm": [
+     12.0,
+     12.0
+    ],
+    "park_margin_mm": [
+     4.0783375806157895,
+     4.766853584714634
+    ],
+    "min_trans_deg": 34.72020550037599,
+    "zone_B_min": 1.0,
+    "zone_C_min": 1.0,
+    "touch_frac": 0.0,
+    "off_glass_frac": 0.0,
+    "pass": true,
+    "shows_frac": 0.0,
+    "pass_hidden": true
+   }
+  },
+  "needs_mm": 0.5,
+  "needs_mm_hidden": 0.25
+ },
+ "twin_max": {
+  "design": "twin_max",
+  "samples": 120,
+  "rss_mm_at_0.5": 78.0275447565929,
+  "levels": {
+   "0.5": {
+    "assembled_frac": 1.0,
+    "cov_dlo": [
+     0.9863014463711886,
+     0.999272977052537,
+     0.9999234713182619
+    ],
+    "min_gap_mm": [
+     -20.0,
+     37.00111001565394
+    ],
+    "blade_inside_edge_mm": [
+     -36.40659304682461,
+     -1.7130053955599083
+    ],
+    "park_margin_mm": [
+     -47.648670573211774,
+     -11.843982137384737
+    ],
+    "min_trans_deg": 20.17272895918017,
+    "zone_B_min": 1.0,
+    "zone_C_min": 1.0,
+    "touch_frac": 0.075,
+    "off_glass_frac": 0.5583333333333333,
+    "pass": false,
+    "shows_frac": 0.9083333333333333,
+    "pass_hidden": false
+   },
+   "0.25": {
+    "assembled_frac": 1.0,
+    "cov_dlo": [
+     0.9972162885462451,
+     0.9996891021553986,
+     0.9998852069789338
+    ],
+    "min_gap_mm": [
+     -4.5584649556395185,
+     36.22830265435173
+    ],
+    "blade_inside_edge_mm": [
+     -11.00577632387433,
+     5.350921807437494
+    ],
+    "park_margin_mm": [
+     -22.783415134007072,
+     -5.622743863105963
+    ],
+    "min_trans_deg": 25.779285484843054,
+    "zone_B_min": 1.0,
+    "zone_C_min": 1.0,
+    "touch_frac": 0.016666666666666666,
+    "off_glass_frac": 0.20833333333333334,
+    "pass": false,
+    "shows_frac": 0.9,
+    "pass_hidden": false
+   },
+   "0.1": {
+    "assembled_frac": 1.0,
+    "cov_dlo": [
+     0.9994356005421241,
+     0.9997417156126056,
+     0.9998565087241553
+    ],
+    "min_gap_mm": [
+     19.356212809637988,
+     35.71626669400061
+    ],
+    "blade_inside_edge_mm": [
+     3.3135756120715616,
+     9.273469733936825
+    ],
+    "park_margin_mm": [
+     -8.619604370868858,
+     -1.918518552920733
+    ],
+    "min_trans_deg": 28.613827065533858,
+    "zone_B_min": 1.0,
+    "zone_C_min": 1.0,
+    "touch_frac": 0.0,
+    "off_glass_frac": 0.0,
+    "pass": true,
+    "shows_frac": 0.8583333333333333,
+    "pass_hidden": false
+   },
+   "0.05": {
+    "assembled_frac": 1.0,
+    "cov_dlo": [
+     0.9996364885334517,
+     0.9997417155903385,
+     0.9998182443446844
+    ],
+    "min_gap_mm": [
+     27.37512662371902,
+     35.49927591978724
+    ],
+    "blade_inside_edge_mm": [
+     7.702087082515848,
+     10.529949631100152
+    ],
+    "park_margin_mm": [
+     -4.012453619155445,
+     -0.6661518965191213
+    ],
+    "min_trans_deg": 29.497289148297867,
+    "zone_B_min": 1.0,
+    "zone_C_min": 1.0,
+    "touch_frac": 0.0,
+    "off_glass_frac": 0.0,
+    "pass": true,
+    "shows_frac": 0.8083333333333333,
+    "pass_hidden": false
+   }
+  },
+  "needs_mm": 0.1,
+  "needs_mm_hidden": null
+ },
+ "twin": {
+  "design": "twin",
+  "samples": 120,
+  "rss_mm_at_0.5": 19.962385715853834,
+  "levels": {
+   "0.5": {
+    "assembled_frac": 1.0,
+    "cov_dlo": [
+     0.9327599794279885,
+     0.9396284378877986,
+     0.9458846630485948
+    ],
+    "min_gap_mm": [
+     -4.979247844165322,
+     9.856525462062825
+    ],
+    "blade_inside_edge_mm": [
+     -5.445494512647031,
+     9.53098679123336
+    ],
+    "park_margin_mm": [
+     -28.15648405694392,
+     -2.2908605581981467
+    ],
+    "min_trans_deg": 31.613106314325776,
+    "zone_B_min": 0.940255047532065,
+    "zone_C_min": 1.0,
+    "touch_frac": 0.05,
+    "off_glass_frac": 0.025,
+    "pass": false,
+    "shows_frac": 0.725,
+    "pass_hidden": false
+   },
+   "0.25": {
+    "assembled_frac": 1.0,
+    "cov_dlo": [
+     0.9364620588346253,
+     0.9400971771157405,
+     0.9430339654578755
+    ],
+    "min_gap_mm": [
+     3.7103096228111028,
+     11.127576728443103
+    ],
+    "blade_inside_edge_mm": [
+     7.9728835260730895,
+     12.0
+    ],
+    "park_margin_mm": [
+     -12.57003035824983,
+     0.30270802918250617
+    ],
+    "min_trans_deg": 31.809122680728667,
+    "zone_B_min": 0.9449274091911544,
+    "zone_C_min": 1.0,
+    "touch_frac": 0.0,
+    "off_glass_frac": 0.0,
+    "pass": true,
+    "shows_frac": 0.4583333333333333,
+    "pass_hidden": false
+   },
+   "0.1": {
+    "assembled_frac": 1.0,
+    "cov_dlo": [
+     0.9385474674765515,
+     0.9400158629831756,
+     0.941206841545161
+    ],
+    "min_gap_mm": [
+     8.983630364965652,
+     11.902037506625954
+    ],
+    "blade_inside_edge_mm": [
+     11.968544515432622,
+     12.0
+    ],
+    "park_margin_mm": [
+     -3.2987064807380735,
+     1.8172429513428625
+    ],
+    "min_trans_deg": 31.926748137197528,
+    "zone_B_min": 0.9476465704872499,
+    "zone_C_min": 1.0,
+    "touch_frac": 0.0,
+    "off_glass_frac": 0.0,
+    "pass": true,
+    "shows_frac": 0.14166666666666666,
+    "pass_hidden": false
+   },
+   "0.05": {
+    "assembled_frac": 1.0,
+    "cov_dlo": [
+     0.9392840567682122,
+     0.9399967308159977,
+     0.9405946116205763
+    ],
+    "min_gap_mm": [
+     10.745930032564836,
+     12.171651544117012
+    ],
+    "blade_inside_edge_mm": [
+     12.0,
+     12.0
+    ],
+    "park_margin_mm": [
+     -0.22139967033869823,
+     2.232367236197657
+    ],
+    "min_trans_deg": 31.965959439399395,
+    "zone_B_min": 0.9485848726243735,
+    "zone_C_min": 1.0,
+    "touch_frac": 0.0,
+    "off_glass_frac": 0.0,
+    "pass": true,
+    "shows_frac": 0.008333333333333333,
+    "pass_hidden": false
+   }
+  },
+  "needs_mm": 0.25,
+  "needs_mm_hidden": null
  }
 }

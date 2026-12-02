@@ -1,0 +1,389 @@
+{
+ "id": "twin",
+ "rank": 8,
+ "kind": "TwinMast",
+ "name": "Upright blades, plain drive",
+ "tag": "pin joints only \u00b7 two 736 mm blades \u00b7 9 links",
+ "blurb": "Two upright blades, one per side, each fixed to the carrier of a four-bar below the glass and rocked straight from the motor crank by a rod. They rest along the side edges, inside the black band, and wipe towards the middle together. Because they arrive at the centreline at the same moment they have to stop short of each other, so a strip down the middle stays unwiped. Blades move slower than the factory ones.",
+ "spec": {
+  "name": "Upright blades, plain drive",
+  "description": "",
+  "points": {
+   "M": {
+    "type": "ground",
+    "xy": [
+     -390.96164283669617,
+     -842.382045314779
+    ]
+   },
+   "P1L": {
+    "type": "ground",
+    "xy": [
+     -627.0476182163629,
+     -734.487073370186
+    ]
+   },
+   "P2L": {
+    "type": "ground",
+    "xy": [
+     -659.8114512539333,
+     -591.1303748699833
+    ]
+   },
+   "CL": {
+    "type": "crank",
+    "center": "M",
+    "r": 65.00973290002221,
+    "phase_deg": 31.383868491833333,
+    "dir": 1.0
+   },
+   "KL": {
+    "type": "dyad",
+    "a": "CL",
+    "b": "P1L",
+    "la": 354.47362739789423,
+    "lb": 249.99981030084845,
+    "sign": 1
+   },
+   "EL": {
+    "type": "rigid",
+    "a": "P1L",
+    "b": "KL",
+    "xy": [
+     -981.9844213778096,
+     -113.65622586623525
+    ]
+   },
+   "FL": {
+    "type": "dyad",
+    "a": "EL",
+    "b": "P2L",
+    "la": 75.46201702767152,
+    "lb": 906.0701493543158,
+    "sign": -1
+   },
+   "TL": {
+    "type": "rigid",
+    "a": "EL",
+    "b": "FL",
+    "xy": [
+     11.817278247177455,
+     42.78418476084107
+    ]
+   },
+   "AL": {
+    "type": "rigid",
+    "a": "EL",
+    "b": "FL",
+    "xy": [
+     11.817278247177455,
+     42.78418476084107
+    ]
+   },
+   "BL": {
+    "type": "rigid",
+    "a": "EL",
+    "b": "FL",
+    "xy": [
+     505.53533200955,
+     -503.3607475201669
+    ]
+   },
+   "P1R": {
+    "type": "ground",
+    "xy": [
+     627.0476182163629,
+     -734.487073370186
+    ]
+   },
+   "P2R": {
+    "type": "ground",
+    "xy": [
+     659.8114512539333,
+     -591.1303748699833
+    ]
+   },
+   "CR": {
+    "type": "crank",
+    "center": "M",
+    "r": 86.5326978413467,
+    "phase_deg": 15.808741248050481,
+    "dir": 1.0
+   },
+   "KR": {
+    "type": "dyad",
+    "a": "CR",
+    "b": "P1R",
+    "la": 1050.2342658552952,
+    "lb": 249.99148067802884,
+    "sign": 1
+   },
+   "ER": {
+    "type": "rigid",
+    "a": "P1R",
+    "b": "KR",
+    "xy": [
+     967.2629851125612,
+     203.99377230201262
+    ]
+   },
+   "FR": {
+    "type": "dyad",
+    "a": "ER",
+    "b": "P2R",
+    "la": 75.46201702767152,
+    "lb": 906.0701493543158,
+    "sign": 1
+   },
+   "TR": {
+    "type": "rigid",
+    "a": "ER",
+    "b": "FR",
+    "xy": [
+     11.817278247177455,
+     -42.78418476084107
+    ]
+   },
+   "AR": {
+    "type": "rigid",
+    "a": "ER",
+    "b": "FR",
+    "xy": [
+     11.817278247177455,
+     -42.78418476084107
+    ]
+   },
+   "BR": {
+    "type": "rigid",
+    "a": "ER",
+    "b": "FR",
+    "xy": [
+     505.53533200955,
+     503.3607475201669
+    ]
+   }
+  },
+  "wipers": [
+   {
+    "name": "driver-side blade",
+    "blade": [
+     "AL",
+     "BL"
+    ],
+    "body": [
+     [
+      "P1L",
+      "EL"
+     ],
+     [
+      "P2L",
+      "FL"
+     ],
+     [
+      "EL",
+      "FL"
+     ],
+     [
+      "EL",
+      "TL"
+     ],
+     [
+      "FL",
+      "TL"
+     ]
+    ],
+    "color": "#1f77b4",
+    "blade_len": 736.2280921474892
+   },
+   {
+    "name": "passenger-side blade",
+    "blade": [
+     "AR",
+     "BR"
+    ],
+    "body": [
+     [
+      "P1R",
+      "ER"
+     ],
+     [
+      "P2R",
+      "FR"
+     ],
+     [
+      "ER",
+      "FR"
+     ],
+     [
+      "ER",
+      "TR"
+     ],
+     [
+      "FR",
+      "TR"
+     ]
+    ],
+    "color": "#d95f02",
+    "blade_len": 736.2280921474892
+   }
+  ],
+  "drive_links": [
+   [
+    "M",
+    "CL"
+   ],
+   [
+    "CL",
+    "KL"
+   ],
+   [
+    "KL",
+    "P1L"
+   ],
+   [
+    "M",
+    "CR"
+   ],
+   [
+    "CR",
+    "KR"
+   ],
+   [
+    "KR",
+    "P1R"
+   ]
+  ],
+  "park_deg": 0.0,
+  "meta": {
+   "family": "TwinMast",
+   "x": [
+    -627.0476182163629,
+    868.1127575172568,
+    -659.8114512539333,
+    739.8477789873951,
+    988.5399038515684,
+    906.0701493543158,
+    75.46201702767152,
+    92.84121023047038,
+    -41.60046788774608,
+    249.99981030084845,
+    11.817278247177455,
+    42.78418476084107,
+    -47.886243332265224,
+    736.2280921474892,
+    -390.96164283669617,
+    892.9017913581441,
+    249.99148067802884,
+    2.1047701601974538
+   ],
+   "drive_L": {
+    "crank": 65.00973290002221,
+    "rod": 354.47362739789423,
+    "lever": 249.99981030084845,
+    "lever_off": 173.39788398477657
+   },
+   "drive_R": {
+    "crank": 86.5326978413467,
+    "rod": 1050.2342658552952,
+    "lever": 249.99148067802884,
+    "lever_off": -11.909045423752275
+   },
+   "links": 9,
+   "joints": 13
+  }
+ },
+ "res": {
+  "assembled": true,
+  "fail_frac": 0.0,
+  "deficit": 0.0,
+  "min_trans_deg": 32.005172207955134,
+  "cov_glass": 0.7558289504447795,
+  "cov_dlo": 0.9400878375765259,
+  "per_blade_dlo": [
+   0.4700439187830197,
+   0.4700439187935061
+  ],
+  "zone_A": 0.9453992307878907,
+  "zone_B": 0.9496140048895333,
+  "zone_C": 1.0,
+  "cov_dlo_driver_half": 0.9400838399598394,
+  "cov_dlo_passenger_half": 0.9400918352272112,
+  "overlap_dlo": -1.1102230246251565e-16,
+  "blade_out_mm": 0.0,
+  "link_out_mm": 0.021148987453719237,
+  "min_clear_mm": 12.430354908666317,
+  "park_viol_mm": -2.4571058014885008,
+  "collide_frac": 0.0,
+  "blade_out_frac": 0.0,
+  "blade_len": [
+   736.2280921474892,
+   736.2280921474892
+  ],
+  "mid_travel_mm": [
+   1357.048505624553,
+   1357.0488010994147
+  ],
+  "max_tip_speed_mm_per_rad": [
+   453.3507387545274,
+   364.9734685141751
+  ],
+  "feasible": true,
+  "feasible_final": true
+ },
+ "x": [
+  -627.0476182163629,
+  868.1127575172568,
+  -659.8114512539333,
+  739.8477789873951,
+  988.5399038515684,
+  906.0701493543158,
+  75.46201702767152,
+  92.84121023047038,
+  -41.60046788774608,
+  249.99981030084845,
+  11.817278247177455,
+  42.78418476084107,
+  -47.886243332265224,
+  736.2280921474892,
+  -390.96164283669617,
+  892.9017913581441,
+  249.99148067802884,
+  2.1047701601974538
+ ],
+ "names": [
+  "p1x",
+  "depth1",
+  "p2x",
+  "depth2",
+  "a1",
+  "a2",
+  "h",
+  "th_park",
+  "swing",
+  "lever",
+  "mount_x",
+  "mount_y",
+  "bang",
+  "blade_len",
+  "mx",
+  "mdepth",
+  "lever_r",
+  "lead"
+ ],
+ "family": "TwinMast",
+ "kw": {
+  "sign": -1,
+  "max_depth": 900
+ },
+ "links": 9,
+ "joints": 13,
+ "cfg": {
+  "park_any": 1
+ },
+ "tol": {
+  "needs_mm": 0.25,
+  "rss_mm": 19.962385715853834,
+  "needs_mm_precise_cam": null,
+  "needs_mm_hidden": null
+ }
+}

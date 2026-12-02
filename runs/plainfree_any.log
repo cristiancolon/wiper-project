@@ -1,0 +1,36 @@
+  gen    0  best -0.6382  t=2s
+  gen   20  best -0.4563  t=4s
+  gen   40  best -0.3654  t=7s
+  gen   60  best -0.3054  t=11s
+  gen   80  best -0.3043  t=15s
+  gen  100  best -0.3004  t=20s
+  gen  120  best -0.3004  t=26s
+  gen  140  best -0.3004  t=34s
+  gen  160  best -0.3004  t=41s
+  gen  180  best -0.3004  t=48s
+  gen  200  best -0.3004  t=55s
+  gen  220  best -0.3004  t=62s
+  gen  240  best -0.3004  t=69s
+DE -0.3003809237138019
+  cma it   25 best -0.3181 sigma 0.0197 t=6s
+  cma it   50 best -0.3110 sigma 0.0165 t=9s
+  cma it   75 best -0.3110 sigma 0.0160 t=14s
+  cma it  100 best -0.3104 sigma 0.0145 t=18s
+  cma it  125 best -0.3104 sigma 0.0109 t=22s
+  cma it  150 best -0.3097 sigma 0.0097 t=26s
+  cma it  175 best -0.3088 sigma 0.0078 t=30s
+  cma it  200 best -0.3088 sigma 0.0064 t=34s
+  cma it  225 best -0.3088 sigma 0.0078 t=38s
+  cma it  250 best -0.3088 sigma 0.0076 t=42s
+  cma it  275 best -0.3084 sigma 0.0063 t=46s
+  cma it  300 best -0.3084 sigma 0.0059 t=51s
+  cma it  325 best -0.3084 sigma 0.0063 t=54s
+  cma it  350 best -0.3084 sigma 0.0059 t=59s
+  cma it  375 best -0.3082 sigma 0.0052 t=63s
+  cma it  400 best -0.3080 sigma 0.0032 t=67s
+  cma it  425 best -0.3073 sigma 0.0033 t=71s
+  cma it  450 best -0.3069 sigma 0.0035 t=75s
+  cma it  475 best -0.3067 sigma 0.0028 t=79s
+  cma it  500 best -0.3067 sigma 0.0023 t=83s
+plainfree_any score -0.3067 {'min_trans_deg': 30.024, 'cov_glass': 0.899, 'cov_dlo': 0.991, 'zone_A': 1.0, 'zone_B': 1.0, 'zone_C': 1.0, 'blade_out_mm': 203.879, 'link_out_mm': 0.006, 'min_clear_mm': 133.103, 'park_viol_mm': -0.068, 'feasible': False}
+{'D_px': -10.4, 'D_depth': 312.4, 'D_arm': 876.2, 'D_th_park': -90.0, 'D_swing': -53.3, 'D_tilt': 0.8, 'D_blade': 444.9, 'D_attach': 0.6, 'P_px': 2.7, 'P_depth': 159.8, 'P_arm': 464.3, 'P_th_park': 148.3, 'P_swing': -114.9, 'P_tilt': -0.6, 'P_blade': 928.9, 'P_attach': 0.2, 'P_lead': 3.9, 'mx': -796.7, 'mdepth': 535.0}

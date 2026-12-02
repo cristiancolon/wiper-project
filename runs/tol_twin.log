@@ -1,0 +1,5 @@
+twin t 0.5 pass False cov [93.3, 94.0, 94.6] gap min -5.0 inside edge min -5.4 park min -28.2 trans min 31.6
+twin t 0.25 pass True cov [93.6, 94.0, 94.3] gap min 3.7 inside edge min 8.0 park min -12.6 trans min 31.8
+twin t 0.1 pass True cov [93.9, 94.0, 94.1] gap min 9.0 inside edge min 12.0 park min -3.3 trans min 31.9
+twin t 0.05 pass True cov [93.9, 94.0, 94.1] gap min 10.7 inside edge min 12.0 park min -0.2 trans min 32.0
+twin rss at 0.5 mm: 20.0 mm; build accuracy needed: +/- 0.25 mm (parked parts also stay hidden: +/- None mm)

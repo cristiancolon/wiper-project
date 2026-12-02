@@ -1,45 +1,73 @@
 # Civic Wiper Lab
 
 A search for the wiper mechanism that wipes the most windshield on a 2016 Honda
-Civic LX sedan, using the stock blades (650 mm and 450 mm), one motor that turns
-one way only, blades that park out of sight and never touch.
+Civic LX sedan, with one motor that turns one way only and wipers that park
+out of sight and never touch. It was run twice: first with the stock blades
+(650 mm and 450 mm) parked in the lower black band, then with the blade sizes
+left free and parking along the side edges allowed.
 
 **Interactive simulation:** https://claude.ai/artifact/SEMymfjf9ZTD77PMad2xXB
 (the same page is in the repo as `viewer/index.html`; open it in any browser).
 
 ## Result
 
-Both blades go on one arm from one post, and the short blade folds on a hinge
-near the arm's tip. What folds it decides the coverage:
+**With free blade sizes: two upright blades wipe 99.4% of the see-through
+area, and 100.0% in a version that needs tighter tolerances.**
 
-* **A cam on the motor shaft: 97.8% of the see-through area.** The sweep still
-  comes from a crank and rod; a groove cam, a follower and a bell crank fold
-  the short blade. This is the highest coverage, but the fold is cam-driven,
-  so it is not a pure linkage.
+* One blade of about 755 mm stands at each side edge, inside the black band.
+  Each is carried across on a four-bar below the glass: it starts upright,
+  leans over as it goes, and sweeps past the centreline and back.
+* The two blades take turns in the middle. A toggle in each drive holds a
+  blade at its pillar while the other one crosses the centreline, so the two
+  strokes overlap and no strip is left between them.
+* Pin joints only, one motor crank, 13 moving links. The 99.4% version keeps
+  the wipers apart and on the glass when every dimension is off by up to
+  ±0.5 mm. The 100.0% version needs ±0.1 mm.
+* The price is size: the pivots sit up to 0.9 m below the lower edge of the
+  glass and the drive levers swing wider than the car. Packaging was
+  excluded from the brief.
+
+Details are in
+[Free blade sizes: two upright blades](#free-blade-sizes-two-upright-blades).
+
+**With the stock blades**, both blades go on one arm from one post, and the
+short blade folds on a hinge near the arm's tip. What folds it decides the
+coverage:
+
+* **A cam on the motor shaft: 97.8%.** The sweep still comes from a crank and
+  rod; a groove cam, a follower and a bell crank fold the short blade. The
+  fold is cam-driven, so it is not a pure linkage.
 * **Pin joints only (ten-bar): 91.5%**, or 92.0% in a variant tuned for the
-  last half point. This is the best design that keeps to "links and pin joints
-  only".
+  last half point.
 
 The factory layout wipes about 73%.
 
-| Design | See-through area wiped | Whole glass | Legal areas A / B / C | Smallest gap between wipers | Fastest blade tip vs factory | Wipes per minute, stock-size motor on high, wet / dry | Moving links | Build accuracy needed |
-|---|---|---|---|---|---|---|---|---|
-| Factory-style tandem (estimated) | 72.9% | 58.7% | 91 / 95.2 / 99.5 | 12 mm | 1.0x | 59 / 50 | 5 | ±0.5 mm |
-| Optimised plain arms | 79.8% | 67.8% | 91.7 / 97.3 / 99.9 | 13 mm | 1.0x | 56 / 44 | 5 | ±0.5 mm |
-| Articulated six-bar | 83.4% | 72.5% | 90.4 / 92.5 / 99.6 | 13 mm | 1.1x | 54 / 45 | 5 | ±0.5 mm |
-| Ten-bar, relaxed build | 88.1% | 75.4% | 95.6 / 98.6 / 100 | 12 mm | 2.5x | 52 / 42 | 9 | ±0.25 mm |
-| **Articulated ten-bar** (best with pin joints only) | **91.5%** | 77.5% | 97.6 / 99.1 / 100 | 13 mm | 2.6x | 51 / 40 | 9 | ±0.1 mm |
-| Ten-bar, maximum coverage | 92.0% | 77.0% | 98.6 / 99.8 / 100 | 11 mm | 2.6x | 48 / 37 | 9 | ±0.05 mm |
-| Cam-driven fold, slower blade | 90.8% | 78.6% | 93.7 / 96.2 / 100 | 13 mm | 1.9x | 51 / 41 | 8 + cam | ±0.1 mm |
-| **Cam-driven fold** (highest coverage) | **97.8%** | 83.6% | 98.5 / 99.5 / 100 | 14 mm | 3.0x | 51 / 39 | 8 + cam | ±0.1 mm |
+| Design | Blades | See-through area wiped | Whole glass | Legal areas A / B / C | Smallest gap between wipers | Fastest blade tip vs factory | Wipes per minute, stock-size motor on high, wet / dry | Moving links | Build accuracy needed |
+|---|---|---|---|---|---|---|---|---|---|
+| Factory-style tandem (estimated) | 650 + 450 mm | 72.9% | 58.7% | 91 / 95.2 / 99.5 | 12 mm | 1.0x | 59 / 50 | 5 | ±0.5 mm |
+| Optimised plain arms | 650 + 450 mm | 79.8% | 67.8% | 91.7 / 97.3 / 99.9 | 13 mm | 1.0x | 56 / 44 | 5 | ±0.5 mm |
+| Articulated six-bar | 650 + 450 mm | 83.4% | 72.5% | 90.4 / 92.5 / 99.6 | 13 mm | 1.1x | 54 / 45 | 5 | ±0.5 mm |
+| Ten-bar, relaxed build | 650 + 450 mm | 88.1% | 75.4% | 95.6 / 98.6 / 100 | 12 mm | 2.5x | 52 / 42 | 9 | ±0.25 mm |
+| Articulated ten-bar (best with stock blades and pin joints only) | 650 + 450 mm | 91.5% | 77.5% | 97.6 / 99.1 / 100 | 13 mm | 2.6x | 51 / 40 | 9 | ±0.1 mm |
+| Ten-bar, maximum coverage | 650 + 450 mm | 92.0% | 77.0% | 98.6 / 99.8 / 100 | 11 mm | 2.6x | 48 / 37 | 9 | ±0.05 mm |
+| Cam-driven fold, slower blade | 650 + 450 mm | 90.8% | 78.6% | 93.7 / 96.2 / 100 | 13 mm | 1.9x | 51 / 41 | 8 + cam | ±0.1 mm |
+| Cam-driven fold (best with stock blades) | 650 + 450 mm | 97.8% | 83.6% | 98.5 / 99.5 / 100 | 14 mm | 3.0x | 51 / 39 | 8 + cam | ±0.1 mm |
+| Upright blades, plain drive | 736 + 736 mm, side park | 94.0% | 75.6% | 94.5 / 95.0 / 100 | 12 mm | 0.6x | 58 / 50 | 9 | ±0.25 mm |
+| **Upright blades, staggered strokes** (recommended) | 755 + 755 mm, side park | **99.4%** | 81.6% | 100 / 100 / 100 | 143 mm | 1.8x | 51 / 39 | 13 | ±0.5 mm |
+| **Upright blades, maximum coverage** | 780 + 780 mm, side park | **100.0%** | 84.3% | 100 / 100 / 100 | 35 mm | 1.6x | 52 / 39 | 13 | ±0.1 mm |
 
 How to read it:
 
 * "See-through area" is the glass inside the black frit band (0.94 m2 of the
   1.25 m2 pane). It is the main score.
-* Every design parks both blades inside the lower black band with the blade
-  edges clear of the see-through area, keeps the blades on the glass, and has
-  transmission angles of at least 30 degrees.
+* The stock-blade designs park both blades inside the lower black band. The
+  upright designs park one blade along each side band ("side park"). In every
+  row the parked blades' edges are clear of the see-through area, the blades
+  stay on the glass, and transmission angles are at least 30 degrees.
+* The whole glass can never be wiped completely: blades have to stay 12 mm
+  inside its edge, and the black band is where they park.
+* The 100.0% row is 99.98% at the finest resolution checked (2 mm grid, 1440
+  motor positions).
 * Legal areas are the US FMVSS 104 vision areas; the rule asks for 80 / 94 /
   99% wiped. The six-bar falls short on area B (92.5%); every other row
   passes.
@@ -47,16 +75,148 @@ How to read it:
   typical passenger-car wiper motor. The legal minimum on high is 45, tested
   on wet glass. All designs reach it; the maximum-coverage ten-bar still fails
   the rule that low and high be 15 apart.
-* More coverage costs tighter dimensions, slower wiping with the same motor,
-  and much larger forces in the arm and joints. See
+* Build accuracy is the loosest error level at which every randomly mis-built
+  copy keeps the wipers apart and on the glass.
+* More coverage costs slower wiping with the same motor and much larger
+  forces in the arms and joints, and in most designs tighter dimensions. See
   [Coverage against build accuracy](#coverage-against-build-accuracy) and
   [Forces and physics](#forces-and-physics).
 
+![Upright blades, staggered strokes](results/twin_toggle.png)
+
 ![Cam-driven fold](results/cam.png)
 
-Blue is the area wiped by the 650 mm blade, orange by the 450 mm blade,
+Blue is the area wiped by one blade (the driver-side blade in the upright
+designs, the 650 mm blade in the stock-blade ones), orange by the other,
 purple by both, red is see-through glass that is never wiped. Thick lines show
 the parked position. `results/` holds the same picture for every design.
+
+## Free blade sizes: two upright blades
+
+The second round dropped two restrictions: blades may be any size, and a
+blade may park standing along a side edge, inside the side black band. The
+other rules stayed: the wipers never touch, nothing parked lies over the
+see-through area, blades stay on the glass, and one motor turning one way
+drives everything through links and pin joints.
+
+**What the freedom is worth, before any mechanism** (ideal motions,
+`runs/single_blade_bound.py`, `runs/twin_bound.py`,
+`runs/twin_stagger_bound.py`):
+
+| Layout | Most it can wipe |
+|---|---|
+| One upright blade on an arm pivoted below the glass | 87.0% |
+| Two mirror-image upright blades that meet in the middle, 30 mm apart | 97.1% |
+| The same two blades taking turns in the middle | 100.0% |
+
+* One blade cannot do it alone from below. The two side edges lean inward
+  and would meet about 4 m above the bottom of the glass, so a blade that
+  lies along one pillar and later along the other has to turn about a point
+  far above the roof. With pivots below the glass, no four-bar that passes
+  through those positions was found (`runs/mast_seed.py`).
+* Two blades, one per side, each need only half of that turn. If they meet in
+  the middle they must stop short of each other, which leaves a strip down
+  the centreline.
+* If they take turns, each can sweep past the centreline while the other is
+  out of the way, and nothing is left over.
+
+**The mechanism** (`TwinToggle` in `wipersim/families.py`; numbers for the
+recommended version)
+
+* **Carrier.** Each blade is fixed by its lower end to a carrier bar. The
+  carrier rides on two arms: a 647 mm main arm and a 181 mm control arm, on
+  body pivots 0.9 m and 0.7 m below the lower edge of the glass. Arms, carrier
+  and body form a four-bar. It stands the blade along its pillar at rest (80
+  degrees from horizontal), then carries it across and tips it over to 43
+  degrees, so that its upper end reaches 480 mm past the centreline.
+* **Drive.** One motor crank works both sides. On each side a rod rocks an
+  intermediate lever, and a 445 mm link joins that lever to a lever on the
+  main arm.
+* **Toggle.** The intermediate lever and the link line up when the blade is
+  at its pillar. Near that position the blade hardly moves while the crank
+  keeps turning: for 183 degrees of every crank revolution a blade is within
+  20 mm of its rest position. The toggle also makes the rest position
+  insensitive to build errors.
+* **Taking turns.** The driver-side drive is set 50 degrees of crank rotation
+  ahead of the park angle and the passenger-side drive 50 degrees behind it.
+  The driver-side blade is furthest across 128 degrees after park and the
+  passenger-side blade 231 degrees after park. The wipers never come closer
+  than 143 mm.
+* **Parking.** At the park angle both blades stand along their side edges with
+  their edges 5 mm outside the see-through area.
+* **Count.** 13 moving links (the crank, and per side a rod, an intermediate
+  lever, a link, the main arm, the control arm and the carrier with its
+  blade) and 19 pin joints.
+
+**Versions**
+
+| Version | See-through area | Blades | Moving links | Build accuracy needed | Wipes per minute, stock-size motor on high, wet / dry | Largest joint force, running |
+|---|---|---|---|---|---|---|
+| Plain drive (no toggle; blades meet in the middle) | 94.0% | 2 x 736 mm | 9 | ±0.25 mm | 58 / 50 | 0.3 kN |
+| **Staggered strokes** (recommended) | **99.4%** | 2 x 755 mm | 13 | ±0.5 mm | 51 / 39 | 4.1 kN |
+| Staggered strokes, maximum coverage | 100.0% | 2 x 780 mm | 13 | ±0.1 mm | 52 / 39 | 2.4 kN |
+
+* **Plain drive.** Each carrier is rocked straight from the crank by a rod,
+  as in an ordinary wiper. The blades stay within 13 degrees of upright,
+  arrive in the middle together and stop 12 mm apart. A wedge down the
+  centreline, 25 to 95 mm wide, stays dry, and so do two crescents along the
+  bottom edge, where the blades lift mid-stroke. Blades move at 0.6 times the factory
+  tip speed and the forces are those of a factory system. Without the
+  toggle the rest position follows every build error: at ±0.25 mm a parked
+  blade can show by up to 13 mm.
+* **Staggered strokes.** Tuned with random build errors inside the
+  objective, so it gives up 0.6 points for margins: small patches beside the
+  mirror patch at the top and slivers along the bottom edge stay dry.
+* **Maximum coverage.** The same mechanism with the margins used up. It wipes
+  everything, but the parked blades sit exactly at the edge of the black
+  band, and at ±0.1 mm a parked blade can show by up to 9 mm.
+
+All three have every body pivot within 0.9 m of the lower glass edge. Without
+that limit the same searches gave the same coverage with larger mechanisms
+(`runs/toggle_a*.json`, `runs/toggle_c6.json`, `runs/twin_p4.json`).
+
+**What it costs, and what to check on a real car**
+
+* **Space.** Pivots up to 0.9 m below the lower edge of the glass, and drive
+  levers that swing out to 1.16 m either side of the centreline. The car is
+  0.90 m wide each side. The brief excluded packaging; a production cowl has
+  nothing like this room.
+* **Forces.** The moving parts weigh 5.7 kg against 1.6 kg for the factory
+  system. Joints see up to 4.1 kN and the main arm's hub carries 198 N·m
+  (factory: 0.4 kN and 15 N·m). With the stock-size motor it wipes 51 times a
+  minute on wet glass, which meets the legal 45; with the faster motor the
+  gearbox peaks exceed the motor's stall rating. See
+  [Forces and physics](#forces-and-physics).
+* **Side band width.** The side black band is taken as 35 mm wide from the
+  drawing. A parked blade, treated as a 20 mm bar with its centre-line at
+  least 12 mm inside the glass edge, needs 22 mm of it. On a narrower band
+  the parked blades would show.
+* **Seen from the driver's seat.** A parked blade stands off the glass, so
+  from the driver's eye it hides glass beyond its footprint
+  (`runs/pillar_park_view.py`). A 25 mm tall blade parked on the driver's
+  side shows about 4 mm over clear glass. On the passenger side it shows
+  about 41 mm, reaching the edge of legal areas A and B. The same measure
+  gives 62 mm for the upper blade parked in the lower band in the stock-blade
+  designs.
+* **Curved glass.** The mechanics are solved on the flattened glass. Across
+  a stroke the glass under a blade turns by about 15 degrees (12 in the
+  plain-drive version). A carrier that holds the blade square to the glass
+  at mid-stroke leaves it 6 to 8 degrees off at the ends, close to the
+  roughly 10 degrees at which blades are reported to chatter.
+* **Left and right are not exact mirror images in time.** Both rods come
+  from one crank, so the passenger-side stroke is timed slightly differently
+  from the driver-side one. The rig checks the real motion of both.
+
+**Other free-size layouts tried**
+
+* Two ordinary pivot arms with free blade lengths, parked in the lower band
+  (`SimpleArmsFree`, `runs/plainfree_*.json`): 84.6% with a 788 mm and a
+  250 mm blade, against 79.8% with the stock blades. It wipes only 92% of
+  legal area C (99% required) and was not taken further.
+* The staggered mechanism tuned for ±0.25 mm instead of ±0.5 mm
+  (`runs/toggle_m.json`): 99.6%.
+
+![Upright blades, maximum coverage](results/twin_max.png)
 
 ## The cam-driven design
 
@@ -163,7 +323,11 @@ design was rebuilt 120 times at each of four error levels, with a random
 error on every length and pivot coordinate (and 0.4 degrees per millimetre on
 every angle), and the rig was re-run on every copy. For the cam designs the
 cam keeps its cut shape while everything around it moves, and the cam itself
-gets a profile error, a keying error and an off-centre bore.
+gets a profile error, a keying error and an off-centre bore. For the upright
+designs the errors go on every drawing dimension separately (each pivot
+coordinate, bar length, lever radius and lever angle, the crank radius and
+its phase: 38 dimensions in the plain-drive version, 50 in the staggered
+ones), because their design parameters each place several parts at once.
 
 | Design | See-through area | Blade-end movement for ±0.5 mm errors | Loosest level at which every copy keeps the wipers apart and on the glass |
 |---|---|---|---|
@@ -175,9 +339,26 @@ gets a profile error, a keying error and an off-centre bore.
 | Ten-bar, maximum coverage | 92.0% | 81 mm | ±0.05 mm |
 | Cam-driven fold, slower blade | 90.8% | 32 mm | ±0.1 mm |
 | Cam-driven fold | 97.8% | 37 mm | ±0.1 mm |
+| Upright blades, plain drive | 94.0% | 20 mm | ±0.25 mm |
+| Upright blades, staggered strokes | 99.4% | 67 mm | ±0.5 mm |
+| Upright blades, maximum coverage | 100.0% | 78 mm | ±0.1 mm |
 
 (Blade-end movement is the root-sum-square over all dimensions at the worst
 motor angle. Levels looser than ±0.5 mm were not tested.)
+
+* The staggered upright design passes at ±0.5 mm even though its blade ends
+  move a lot. Most of that movement is a shift in timing along a path that is
+  safe anyway: the wipers are 143 mm apart at their closest. It was polished
+  with twelve fixed sets of random build errors inside the objective
+  (`MC_T`, `MC_N` in `runs/free_polish.py`), so it was pushed away from the
+  failures that matter and not from movement as such.
+* For the designs that park on the 35 mm side bands, a second question is
+  whether a parked blade still hides. In the staggered design the worst copy
+  at ±0.5 mm shows a blade edge 3 mm into the see-through area, and none
+  shows at ±0.25 mm. The plain-drive version shows up to 13 mm at ±0.25 mm
+  and the maximum-coverage version up to 9 mm at ±0.1 mm. A real installation
+  sets the rest position when the arms are clamped to their shafts; the model
+  gives no credit for that.
 
 * The six-bar is no more sensitive than plain arms and suits ordinary stamped
   links and ball joints.
@@ -278,6 +459,9 @@ and at least 15 below the high one.
 | Ten-bar, maximum coverage | 92.0% | 48 | 37 | 34 | no: low and high only 13.9 apart | 53 / 40 (12.9 apart, fails) |
 | Cam-driven fold, slower blade | 90.8% | 51 | 41 | 35 | yes | 57 / 41 |
 | Cam-driven fold | 97.8% | 51 | 39 | 35 | yes | 57 / 41 |
+| Upright blades, plain drive | 94.0% | 58 | 50 | 38 | yes | 68 / 45 |
+| Upright blades, staggered strokes | 99.4% | 51 | 39 | 35 | yes | 57 / 41 |
+| Upright blades, maximum coverage | 100.0% | 52 | 39 | 36 | yes | 59 / 42 |
 
 **Torque and current**
 
@@ -291,6 +475,9 @@ and at least 15 below the high one.
 | Ten-bar, maximum coverage | ±29% | 19.5 / 16.9 N·m (0.75 / 0.65) | 19.3 N·m (0.92) | 102 N·m | 15.5 A |
 | Cam-driven fold, slower blade | ±21% | 16.1 / 12.7 N·m (0.62 / 0.49) | 21.8 N·m (1.03) | 27 N·m | 12.3 A |
 | Cam-driven fold | ±28% | 18.5 / 15.7 N·m (0.71 / 0.61) | 23.6 N·m (1.12) | 61 N·m | 15.0 A |
+| Upright blades, plain drive | ±10% | 5.1 / 8.9 N·m (0.20 / 0.35) | 6.7 N·m (0.32) | 7 N·m | 8.7 A |
+| Upright blades, staggered strokes | ±29% | 20.9 / 17.2 N·m (0.81 / 0.66) | 24.5 N·m (1.16) | 48 N·m | 16.7 A |
+| Upright blades, maximum coverage | ±24% | 10.6 / 17.0 N·m (0.41 / 0.66) | 12.8 N·m (0.60) | 31 N·m | 16.6 A |
 
 **Loads on the parts**
 
@@ -304,6 +491,9 @@ and at least 15 below the high one.
 | Ten-bar, maximum coverage | 3.51 kg | 11558 N | 3260 N | 333 N·m | 10×1, 16×1.5 mm | 37% |
 | Cam-driven fold, slower blade | 3.61 kg | 4229 N | 3368 N | 98 N·m | 6×1, 10×1, 14×1.5 mm | 23% |
 | Cam-driven fold | 6.25 kg | 2470 N | 2458 N | 55 N·m | 6×1, 10×1, 12×1 mm | 21% |
+| Upright blades, plain drive | 4.27 kg | 328 N | 1600 N | 40 N·m | 8×1, 14×1.5 mm | 6% |
+| Upright blades, staggered strokes | 5.69 kg | 4077 N | 2875 N | 198 N·m | 6×1, 10×1, 14×1.5, 18×1.5 mm | 12% |
+| Upright blades, maximum coverage | 5.65 kg | 2395 N | 2973 N | 96 N·m | 10×1, 12×1, 14×1.5, 20×2 mm | 13% |
 
 Moving mass includes the cam disc (4 kg in the cam design). Rods are sized
 for a safety factor of 3 against buckling under running loads and 1.5 with a
@@ -352,7 +542,21 @@ at mid-cycle for 15 seconds.
   force. It pays for that with 4 kg of cam disc at the motor and a gearbox
   loaded closer to its rating.
 
+* **The upright designs.** Their blades are longer (press force 10.3 to
+  10.9 N each, against 10 N and 6.5 N for the stock pair) and their carriers
+  are heavy. The plain-drive version is as gentle as a factory system: 58
+  wipes a minute on wet glass and joint forces of 0.3 kN. The staggered
+  version squeezes each stroke into part of the revolution, so its forces
+  are of the same order as the ten-bar's: 4.1 kN in the joints, 198 N·m
+  through the hub that joins the main arm to its drive lever, and gearbox
+  peaks of 0.8 of the stall rating. With the faster motor the peaks exceed
+  the rating (1.16 times). Its low and high speeds are 15.4 wipes a minute
+  apart, just inside the legal 15. On tacky glass it slows to 27 wipes a
+  minute on high but does not stall with the stock-size motor.
+
 ![Torque and speed over one wipe, cam design](results/physics_cam.png)
+
+![Torque and speed over one wipe, upright blades](results/physics_twin_toggle.png)
 
 ## How it was done
 
@@ -380,8 +584,14 @@ at mid-cycle for 15 seconds.
 4. **Search** (`wipersim/families.py`, `optimize.py`, `ideal.py`, `blend.py`,
    scripts in `runs/`): differential evolution and CMA-ES over several
    mechanism families.
+6. **Second round, free blade sizes** (`TwinMast`, `TwinToggle` and
+   `SimpleArmsFree` in `wipersim/families.py`; `runs/twin_*.py`,
+   `runs/toggle_seed.py`, `runs/free_polish.py`): upper bounds for upright
+   blades first, then seeds by three-position synthesis, then polishing in
+   the rig with random build errors inside the objective. See
+   [Free blade sizes: two upright blades](#free-blade-sizes-two-upright-blades).
 
-What the search showed:
+What the stock-blade search showed:
 
 * Two ordinary pivot arms top out near 80% even with the pivots free to move.
 * Putting both blades on one articulated arm does better. Treating the fold
@@ -406,12 +616,14 @@ What the search showed:
 * Two independent four-bar-arm wipers gave nothing valid above the plain arms
   in the runs made.
 
-## Other layout considered: upright blades sliding sideways
+## Upright blades with the stock blade sizes
 
-Two blades standing upright, parked one at each side edge and sliding
+This is the earlier look at the same idea with the 650 mm and 450 mm blades
+kept: two blades standing upright, parked one at each side edge and sliding
 sideways toward the middle (`runs/sliding_blades.py`). The motion is taken as
-ideal, so these are upper bounds; nothing about how a linkage would produce
-it is modelled.
+ideal, so these are upper bounds. With the blade sizes free the idea works
+much better, and a real linkage for it is in
+[Free blade sizes: two upright blades](#free-blade-sizes-two-upright-blades).
 
 * **Both blades slide to the middle at the same time: at most 71.2%**, below
   the factory layout. The blades are shorter than the windshield is tall (650
@@ -441,23 +653,25 @@ it is modelled.
 
 | Constraint | Rule used |
 |---|---|
-| Stock blades | 650 mm and 450 mm rigid segments, attached at mid-blade |
+| Blades | Stock-blade round: 650 mm and 450 mm rigid segments, attached at mid-blade. Free-size round: any length (up to 1000 mm in the searches), attached anywhere along the blade |
 | One motor, one direction | every point is a function of a single motor angle that only increases |
-| Linkage produces the motion | links and pin joints only, except in the two cam rows, where the sweep is a linkage and the fold of the short blade is driven by a cam on the same motor shaft |
+| Linkage produces the motion | links and pin joints only, except in the two cam rows, where the sweep is a linkage and the fold of the short blade is driven by a cam on the same motor shaft. The free-size designs use pin joints only |
 | Never touch | blades and arms are 20 mm wide bars; at least 10 mm of air between the two wipers at 1440 positions per revolution |
-| Parked out of view | every part of the blades, arms and the links on the arm that lies over the glass must sit in the lower black band, with its edge clear of the see-through area. Parking on the side or top band is not accepted |
+| Parked out of view | Stock-blade round: every part of the blades, arms and the links on the arm that lies over the glass must sit in the lower black band, with its edge clear of the see-through area. Free-size round: the same, on any black band, so a blade may stand along a side edge (the side band is 35 mm wide in the model and a parked blade is treated as a 20 mm bar) |
 | Blades stay on the glass | blade centreline at least 12 mm inside the glass edge at all times |
 | Arms and links on the arm | may cross the cowl below the glass, never the pillars or roof |
 | Mechanical sanity | transmission angle at least 30 degrees in every linkage loop; cam pressure angle at most 30 degrees |
 
 ## Checks
 
-* `python tests/test_rig.py` (12 checks): swept area against a closed-form
+* `python tests/test_rig.py` (15 checks): swept area against a closed-form
   annulus (within 0.3%), chart lengths against 3-D lengths (within 1%),
   crank-rocker limits, collision detection, blade length, convergence with
   resolution, legal-area sizes, tolerance measure, cam pressure angle against
-  the closed form for an eccentric disc, and the cut cam returning the design
-  motion.
+  the closed form for an eccentric disc, the cut cam returning the design
+  motion, side-band parking accepted only when asked for, each drawing-level
+  build error moving exactly the part it belongs to, and the toggle drive
+  coming to rest at the pillar.
 * The viewer recomputes coverage independently in JavaScript. It agrees with
   the Python rig to 0.1 percentage point for every design.
 * Legal areas A, B and C are bounded by planes tangent to the standard
@@ -495,10 +709,15 @@ it is modelled.
   the steeply raked bottom of the windshield, a blade parked in the lower
   black band rises 62 to 97 mm above the band, about 4 to 6 degrees below eye
   level and inside legal area A (`runs/pillar_park_view.py`). This applies to
-  every design here, the factory-style one included. On the real car the
-  back edge of the hood hides much of this (the Civic's blades park partly
-  below it), and the model has no hood. A 3-D check against the hood line
-  would settle it.
+  every design that parks in the lower band, the factory-style one included.
+  On the real car the back edge of the hood hides much of this (the Civic's
+  blades park partly below it), and the model has no hood. A 3-D check
+  against the hood line would settle it. The upright designs park on the
+  side bands instead: there a 25 mm tall blade shows 4 to 10 mm on the
+  driver's side and 41 to 48 mm on the passenger side, and nothing on the car
+  hides it.
+* **Side black band.** Taken as 35 mm wide from the drawing. The upright
+  designs park their blades on it and need at least 22 mm.
 * **Lower black band.** Taken as 105 mm tall from the drawing. Stacked
   parking uses about 102 mm of it. If the real band were 90 mm, the upper
   edge of the higher parked blade would show about 12 mm into the see-through
@@ -506,7 +725,9 @@ it is modelled.
 * **Blade speed.** The short blade's tip reaches 3.0 times the factory
   blade's speed in the cam design (2.6 times in the ten-bar): about 11 m/s at
   45 cycles per minute and 17 m/s at 70 (factory: 4 and 6 m/s). The long
-  blade moves at factory speed.
+  blade moves at factory speed. In the staggered upright designs the fastest
+  blade end moves at 1.6 to 1.8 times the factory tip speed, and the whole
+  blade moves, not just its tip.
 * **Pattern growth.** A real system's wet, high-speed pattern is usually
   about 5 degrees larger at each end than the static one. No allowance is
   made here; blades stop 12 to 14 mm inside the glass edge.
@@ -528,7 +749,8 @@ it is modelled.
   higher friction near standstill. Part masses, the Civic's arm forces and the
   Civic's own motor are not measured; published values for similar parts are
   used (research/09).
-* **Packaging.** Ignored as instructed.
+* **Packaging.** Ignored as instructed. The upright designs use it most:
+  pivots up to 0.9 m below the glass and drive levers wider than the car.
 
 ## Prior art
 
@@ -573,6 +795,8 @@ PYTHONPATH=. python runs/stock_legal.py nominal    # factory-style layout that p
 PYTHONPATH=. python runs/mirror_final.py cam       # re-verify a design at fine resolution
 PYTHONPATH=. python runs/cam_report.py cam         # cam dimensions, groove coordinates, drawing
 PYTHONPATH=. python runs/tolerance.py cam          # build-accuracy check
+PYTHONPATH=. python runs/mirror_final.py twin_toggle   # re-verify the upright-blade design
+PYTHONPATH=. python runs/pillar_park_view.py twin_toggle   # how far its parked blades show from the driver's eye
 PYTHONPATH=. python runs/physics.py               # forces, motor, strength for every design (about 15 min)
 PYTHONPATH=. python tests/test_dynamics.py         # force-model checks
 PYTHONPATH=. python runs/sensitivity.py            # glass-dimension sensitivity

@@ -97,4 +97,8 @@ for did in sys.argv[1:]:
             print(did, 'precise cam unit, rest t', t, 'pass', lv['pass'], 'gap min %.1f inside edge min %.1f park min %.1f' % (lv['min_gap_mm'], lv['blade_inside_edge_mm'], lv['park_margin_mm']), flush=True)
     allr[did] = out
     json.dump(allr, open(OUT, 'w'), indent=1)
+    if OUT == 'results/tolerance.json':      # the viewer reads the summary from the design file
+        d['tol'] = {'needs_mm': out['needs_mm'], 'rss_mm': out['rss_mm_at_0.5'], 'needs_mm_precise_cam': out.get('needs_mm_with_precise_cam_unit'),
+                    'needs_mm_hidden': out['needs_mm_hidden']}
+        json.dump(d, open(f'results/designs/{did}.json', 'w'), indent=1)
     print(did, 'rss at 0.5 mm: %.1f mm; build accuracy needed: +/- %s mm (parked parts also stay hidden: +/- %s mm)' % (out['rss_mm_at_0.5'], out['needs_mm'], out['needs_mm_hidden']), flush=True)

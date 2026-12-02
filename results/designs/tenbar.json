@@ -3,7 +3,7 @@
  "rank": 4,
  "kind": "TenBarDoubleRelay",
  "name": "Articulated ten-bar",
- "tag": "recommended \u00b7 pin joints only \u00b7 needs \u00b10.1 mm build accuracy",
+ "tag": "best with the stock blades and pin joints only \u00b7 needs \u00b10.1 mm build accuracy",
  "blurb": "One post carries both blades on an articulated arm. The short blade is folded through two relay levers on the arm, driven by a rod from a second pin on the motor crank. Each relay swings through its dead centre, which gives the fold four reversals per motor revolution with pin joints only: the short blade reaches into both upper corners and along the far pillar.",
  "spec": {
   "name": "Articulated ten-bar",

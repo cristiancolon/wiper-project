@@ -1,0 +1,26 @@
+  cma it   25 best 0.6396 sigma 0.0233 t=4s
+  cma it   50 best 0.7412 sigma 0.0194 t=6s
+  cma it   75 best 0.8050 sigma 0.0182 t=8s
+  cma it  100 best 0.8327 sigma 0.0099 t=11s
+  cma it  125 best 0.8387 sigma 0.0068 t=13s
+  cma it  150 best 0.8412 sigma 0.0053 t=16s
+  cma it  175 best 0.8421 sigma 0.0048 t=19s
+  cma it  200 best 0.8428 sigma 0.0037 t=23s
+  cma it  225 best 0.8433 sigma 0.0034 t=27s
+  cma it  250 best 0.8436 sigma 0.0024 t=29s
+  cma it  275 best 0.8439 sigma 0.0016 t=31s
+  cma it  300 best 0.8441 sigma 0.0014 t=34s
+  cma it  325 best 0.8443 sigma 0.0012 t=36s
+  cma it  350 best 0.8446 sigma 0.0018 t=39s
+  cma it  375 best 0.8449 sigma 0.0016 t=41s
+  cma it  400 best 0.8451 sigma 0.0020 t=44s
+  cma it  425 best 0.8454 sigma 0.0024 t=47s
+  cma it  450 best 0.8457 sigma 0.0024 t=49s
+  cma it  475 best 0.8458 sigma 0.0021 t=52s
+  cma it  500 best 0.8460 sigma 0.0028 t=54s
+  cma it  525 best 0.8461 sigma 0.0034 t=57s
+  cma it  550 best 0.8461 sigma 0.0025 t=59s
+  cma it  575 best 0.8461 sigma 0.0032 t=62s
+plainfree_s0 score 0.8461 {'min_trans_deg': 30.002, 'cov_glass': 0.726, 'cov_dlo': 0.846, 'zone_A': 0.931, 'zone_B': 0.955, 'zone_C': 0.924, 'blade_out_mm': 0.496, 'link_out_mm': 0.012, 'min_clear_mm': 10.196, 'park_viol_mm': -0.023, 'feasible': True} extra_pen 0.0000
+sensitivity rss 394.2 mm tip speed [755, 542]
+{'D_px': 501.8, 'D_depth': 512.8, 'D_arm': 957.5, 'D_th_park': 145.5, 'D_swing': -64.5, 'D_tilt': 16.6, 'D_blade': 788.3, 'D_attach': 0.4, 'P_px': -2.7, 'P_depth': 161.9, 'P_arm': 512.5, 'P_th_park': 147.5, 'P_swing': -111.0, 'P_tilt': 4.7, 'P_blade': 250.1, 'P_attach': 0.6, 'P_lead': 0.1, 'mx': -291.8, 'mdepth': 567.3}

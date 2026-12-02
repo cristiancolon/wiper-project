@@ -1,0 +1,5 @@
+twin_toggle t 0.5 pass True cov [99.2, 99.4, 99.5] gap min 62.4 inside edge min 6.6 park min -3.3 trans min 29.8
+twin_toggle t 0.25 pass True cov [99.3, 99.4, 99.4] gap min 103.1 inside edge min 10.3 park min 0.8 trans min 32.6
+twin_toggle t 0.1 pass True cov [99.4, 99.4, 99.4] gap min 127.2 inside edge min 12.0 park min 3.3 trans min 34.2
+twin_toggle t 0.05 pass True cov [99.4, 99.4, 99.4] gap min 135.3 inside edge min 12.0 park min 4.1 trans min 34.7
+twin_toggle rss at 0.5 mm: 66.7 mm; build accuracy needed: +/- 0.5 mm (parked parts also stay hidden: +/- 0.25 mm)
