@@ -1,0 +1,24 @@
+  cma it   25 best 0.1868 sigma 0.0232 t=13s
+  cma it   50 best 0.5930 sigma 0.0172 t=22s
+  cma it   75 best 0.7385 sigma 0.0106 t=31s
+  cma it  100 best 0.8036 sigma 0.0103 t=39s
+  cma it  125 best 0.8490 sigma 0.0082 t=48s
+  cma it  150 best 0.8762 sigma 0.0065 t=56s
+  cma it  175 best 0.9097 sigma 0.0077 t=63s
+  cma it  200 best 0.9275 sigma 0.0070 t=70s
+  cma it  225 best 0.9321 sigma 0.0051 t=77s
+  cma it  250 best 0.9424 sigma 0.0058 t=84s
+  cma it  275 best 0.9454 sigma 0.0044 t=91s
+  cma it  300 best 0.9504 sigma 0.0042 t=98s
+  cma it  325 best 0.9547 sigma 0.0044 t=104s
+  cma it  350 best 0.9586 sigma 0.0059 t=111s
+  cma it  375 best 0.9613 sigma 0.0087 t=117s
+  cma it  400 best 0.9632 sigma 0.0067 t=123s
+  cma it  425 best 0.9663 sigma 0.0097 t=129s
+  cma it  450 best 0.9700 sigma 0.0099 t=136s
+  cma it  475 best 0.9716 sigma 0.0111 t=143s
+  cma it  500 best 0.9729 sigma 0.0156 t=150s
+  cma it  525 best 0.9730 sigma 0.0128 t=157s
+  cma it  550 best 0.9731 sigma 0.0081 t=164s
+twin_p4 score 0.9731 {'min_trans_deg': 53.487, 'cov_dlo': 0.971, 'zone_A': 0.966, 'zone_B': 0.965, 'zone_C': 1.0, 'blade_out_mm': 0.416, 'link_out_mm': 0.322, 'min_clear_mm': 15.47, 'park_viol_mm': -0.014, 'feasible': True}
+{'p1x': -747.5, 'depth1': 1272.0, 'p2x': -745.1, 'depth2': 1130.5, 'a1': 1376.0, 'a2': 1254.4, 'h': 31.6, 'th_park': 88.0, 'swing': -30.0, 'lever': 132.3, 'mount_x': -33.3, 'mount_y': 69.0, 'bang': -62.0, 'blade_len': 769.2, 'mx': 636.5, 'mdepth': 545.1, 'lever_r': 206.9, 'lead': -0.6}

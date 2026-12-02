@@ -1,0 +1,33 @@
+  cma it   25 best 0.6361 sigma 0.0165 t=31s
+  cma it   50 best 0.7295 sigma 0.0143 t=60s
+  cma it   75 best 0.7771 sigma 0.0138 t=90s
+  cma it  100 best 0.8772 sigma 0.0113 t=120s
+  cma it  125 best 0.8997 sigma 0.0093 t=151s
+  cma it  150 best 0.9131 sigma 0.0058 t=181s
+  cma it  175 best 0.9228 sigma 0.0051 t=211s
+  cma it  200 best 0.9282 sigma 0.0045 t=241s
+  cma it  225 best 0.9330 sigma 0.0035 t=273s
+  cma it  250 best 0.9354 sigma 0.0028 t=303s
+  cma it  275 best 0.9382 sigma 0.0025 t=334s
+  cma it  300 best 0.9420 sigma 0.0034 t=364s
+  cma it  325 best 0.9444 sigma 0.0032 t=395s
+  cma it  350 best 0.9509 sigma 0.0041 t=426s
+  cma it  375 best 0.9578 sigma 0.0041 t=456s
+  cma it  400 best 0.9620 sigma 0.0035 t=486s
+  cma it  425 best 0.9640 sigma 0.0039 t=515s
+  cma it  450 best 0.9700 sigma 0.0066 t=544s
+  cma it  475 best 0.9730 sigma 0.0060 t=573s
+  cma it  500 best 0.9749 sigma 0.0055 t=602s
+  cma it  525 best 0.9757 sigma 0.0038 t=631s
+  cma it  550 best 0.9760 sigma 0.0030 t=660s
+  cma it  575 best 0.9765 sigma 0.0025 t=689s
+  cma it  600 best 0.9768 sigma 0.0020 t=718s
+  cma it  625 best 0.9772 sigma 0.0025 t=748s
+  cma it  650 best 0.9779 sigma 0.0034 t=777s
+  cma it  675 best 0.9805 sigma 0.0070 t=807s
+  cma it  700 best 0.9829 sigma 0.0067 t=835s
+  cma it  725 best 0.9845 sigma 0.0080 t=864s
+  cma it  750 best 0.9866 sigma 0.0100 t=892s
+toggle_c6 score 0.9884 {'min_trans_deg': 35.522, 'cov_glass': 0.813, 'cov_dlo': 0.988, 'zone_A': 0.999, 'zone_B': 1.0, 'zone_C': 1.0, 'blade_out_mm': 0.0, 'link_out_mm': 0.0, 'min_clear_mm': 23.429, 'park_viol_mm': -3.866, 'feasible': True} extra_pen 0.0000
+sensitivity rss 40.6 mm tip speed [944, 735]
+{'p1x': -694.0, 'depth1': 1000.4, 'p2x': -210.4, 'depth2': 1077.9, 'a1': 907.8, 'a2': 188.7, 'h': 1044.3, 'th_park': 85.0, 'mount_x': -201.4, 'mount_y': -20.6, 'bang': 144.8, 'blade_len': 748.7, 'lv': 220.1, 'loff': 60.7, 'gamma': -91.5, 'rj': -219.5, 'link': 1080.3, 'delta': -67.6, 'over': 11.5, 'rlever': 152.9, 'mx': -500.5, 'mdepth': 1263.0, 'lead': 41.9}

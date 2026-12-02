@@ -5,9 +5,14 @@ from wipersim.evaluate import Evaluator, EvalConfig
 from wipersim import families
 from wipersim.linkage import Mechanism, mirror_spec
 from wipersim.render import render_design
-ws = Windshield(); families.set_windshield(ws); ev = Evaluator(ws, h=2.0, cfg=EvalConfig(n_steps=1440))
+ws = Windshield(); families.set_windshield(ws)
+_evs = {}
 for did in sys.argv[1:]:
     d = json.load(open(f'results/designs/{did}.json'))
+    key_ = json.dumps(d.get('cfg', {}), sort_keys=True)       # designs that park on the side bands carry cfg = {park_any: 1}
+    if key_ not in _evs:
+        _evs[key_] = Evaluator(ws, h=2.0, cfg=EvalConfig(n_steps=1440, **d.get('cfg', {})))
+    ev = _evs[key_]
     spec = d['spec']
     r0 = ev.evaluate(Mechanism.from_spec(spec))
     r1 = ev.evaluate(Mechanism.from_spec(mirror_spec(spec)))

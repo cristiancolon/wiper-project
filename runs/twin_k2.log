@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/home/user/wiper-project/runs/free_polish.py", line 21, in <module>
+    x = fam.clip(np.array(row['x'], float))
+  File "/home/user/wiper-project/wipersim/families.py", line 55, in clip
+    return np.minimum(np.maximum(np.asarray(x, float), self.lo), self.hi)
+                      ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: operands could not be broadcast together with shapes (17,) (18,) 

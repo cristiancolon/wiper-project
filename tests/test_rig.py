@@ -178,6 +178,120 @@ def test_cut_cam_returns_the_design_motion_and_reacts_to_errors():
     assert abs(r0["cov_dlo"] - r1["cov_dlo"]) < 2e-3 and abs(r0["min_clear_mm"] - r1["min_clear_mm"]) < 0.3
 
 
+def _upright_blade_on_side_band():
+    # one plain arm whose blade stands in the left side band at the park angle and swings inwards
+    m = Mechanism("side park")
+    m.ground("M", 0.0, -600.0)
+    P = WS.p
+    cb = np.array([-P.bottom_corner_u * WS._scale, P.bottom_corner_v]); ct = np.array([-P.top_corner_u, P.top_corner_v])
+    d = (ct - cb) / np.linalg.norm(ct - cb); nrm = np.array([d[1], -d[0]])
+    lo = cb + 18.0 * nrm + 80.0 * d                    # blade centre line 18 mm inside the glass edge
+    G = m.ground("G", float(lo[0] + 40.0), float(lo[1] - 500.0))
+    th = math.degrees(math.atan2(lo[1] - (lo[1] - 500.0), lo[0] - (lo[0] + 40.0)))
+    K, pin, info = add_rocker_drive(m, "D", "M", G, th, th - 30.0, 70.0, None)
+    a = math.radians(-info["lever_off"]); r = math.hypot(40.0, 500.0)
+    A = m.rigid("A", G, K, r * math.cos(a), r * math.sin(a))
+    bl = math.atan2(d[1], d[0]) - math.radians(th) + a
+    B = m.rigid("B", G, K, r * math.cos(a) + 600.0 * math.cos(bl), r * math.sin(a) + 600.0 * math.sin(bl))
+    m.wiper("w", (A, B), [(G, A)], blade_len=600.0)
+    m.set_park(0.0)
+    return m
+
+
+def test_side_band_parking_is_accepted_only_when_asked_for():
+    m = _upright_blade_on_side_band()
+    r0 = Evaluator(WS, h=6.0, cfg=EvalConfig(n_steps=120)).evaluate(m)
+    r1 = Evaluator(WS, h=6.0, cfg=EvalConfig(n_steps=120, park_any=1)).evaluate(m)
+    assert r0["park_viol_mm"] > 100.0            # stands far above the lower band: refused by the default rule
+    assert -10.0 < r1["park_viol_mm"] <= 0.5     # 18 mm inside a 35 mm band: 7 mm of spare band with the 10 mm margin
+    assert abs(r0["cov_dlo"] - r1["cov_dlo"]) < 1e-12
+
+
+def test_drawing_level_errors_move_exactly_what_they_should():
+    from wipersim.robust import spec_dims, spec_perturbed, as_built, sensitivity
+    fam = families.TwinMast(sign=-1)
+    x = np.array([-640.0, 700.0, -690.0, 650.0, 920.0, 900.0, 70.0, 93.0, -40.0, 90.0, -80.0, 80.0, -45.0, 700.0, 0.0, 900.0, 90.0, 0.0])
+    spec = fam.build(x).spec
+    dims = spec_dims(spec)
+    n_ground = sum(1 for p in spec["points"].values() if p["type"] == "ground")
+    n_crank = sum(1 for p in spec["points"].values() if p["type"] == "crank")
+    n_dyad = sum(1 for p in spec["points"].values() if p["type"] == "dyad")
+    n_rigid = sum(1 for p in spec["points"].values() if p["type"] == "rigid" and math.hypot(*p["xy"]) > 1e-9)
+    assert len(dims) == 2 * (n_ground + n_crank + n_dyad + n_rigid)
+    phis = np.linspace(0, 2 * math.pi, 60, endpoint=False)
+    def pts(sp):
+        c = compile_spec(sp); return solve_points(c.ops, c.par, phis, c.aux)[0], c
+    p0, c0 = pts(spec)
+    p1, _ = pts(spec_perturbed(spec, dims, np.zeros(len(dims))).spec)
+    assert np.abs(p0 - p1).max() == 0.0
+    names = list(spec["points"])
+    # a ground pivot moved 1 mm in x moves exactly 1 mm; nothing upstream of it moves
+    i = next(k for k, dm in enumerate(dims) if dm[0] == "P2L" and dm[1] == "x")
+    e = np.zeros(len(dims)); e[i] = 1.0
+    p2, _ = pts(spec_perturbed(spec, dims, e).spec)
+    j = names.index("P2L")
+    assert np.allclose(p2[:, j] - p0[:, j], [1.0, 0.0])
+    assert np.abs(p2[:, names.index("EL")] - p0[:, names.index("EL")]).max() == 0.0
+    assert np.abs(p2[:, names.index("BL")] - p0[:, names.index("BL")]).max() > 0.5       # the blade does move
+    assert np.abs(p2[:, names.index("BR")] - p0[:, names.index("BR")]).max() == 0.0      # the other half does not
+    # a rigid point's radius and angle errors: 1 mm further out, then turned by 1 degree
+    i = next(k for k, dm in enumerate(dims) if dm[0] == "EL" and dm[1] == "rad")
+    e = np.zeros(len(dims)); e[i] = 1.0
+    p3, _ = pts(spec_perturbed(spec, dims, e).spec)
+    g = names.index("P1L"); k_ = names.index("EL")
+    assert np.allclose(np.linalg.norm(p3[:, k_] - p3[:, g], axis=1), np.linalg.norm(p0[:, k_] - p0[:, g], axis=1) + 1.0)
+    e = np.zeros(len(dims)); e[i + 1] = 1.0
+    p4, _ = pts(spec_perturbed(spec, dims, e).spec)
+    assert np.allclose(np.linalg.norm(p4[:, k_] - p0[:, k_], axis=1), 2 * 920.0 * math.sin(math.radians(0.5)), rtol=1e-6)
+    # the sensitivity routine uses these dimensions for families marked spec_tolerance
+    b, x0, nm, kinds = as_built(fam, x)
+    assert len(x0) == len(dims) and set(kinds) == {"len", "ang"}
+    rss, lin, per = sensitivity(fam, x, n=60)
+    assert 0 < rss < lin
+
+
+def test_toggle_drive_rests_at_the_pillar():
+    # at the toggle the intermediate lever, the link and the arm lever joint are in line, so the
+    # arm stands still to third order: 10 degrees of motor rotation either side move the blade far
+    # less than the same 10 degrees move a blade on a plain crank-and-rod drive
+    xt = np.array([-650.0, 800.0, -600.0, 700.0, 850.0, 800.0, 150.0, 86.0, -60.0, 60.0, -45.0, 700.0,
+                   150.0, 40.0, -100.0, 150.0, 300.0, -80.0, 0.0, 120.0, 0.0, 900.0, 0.0])
+    fam = families.TwinToggle(sign=-1)
+    m = fam.build(xt)
+    c = compile_spec(m.spec)
+    names = list(m.spec["points"])
+    ph = np.radians(np.array([-10.0, 0.0, 10.0, 90.0, 180.0, 270.0]))
+    pts, ok, _, _ = solve_points(c.ops, c.par, ph, c.aux)
+    assert ok.all()
+    P = m.spec["points"]
+    R, J, N = (pts[1, names.index(k)] for k in ("RL", "JL", "NL"))
+    cr = (J - R)[0] * (N - J)[1] - (J - R)[1] * (N - J)[0]
+    assert abs(cr) / (np.linalg.norm(J - R) * np.linalg.norm(N - J)) < 1e-9       # in line at the park angle
+    e = names.index("EL")
+    near = max(np.linalg.norm(pts[0, e] - pts[1, e]), np.linalg.norm(pts[2, e] - pts[1, e]))
+    travel = max(np.linalg.norm(pts[k, e] - pts[1, e]) for k in (3, 4, 5))
+    assert travel > 200.0 and near < 0.002 * travel            # a plain harmonic drive gives 0.0076 of the travel
+    # with no timing offset both blades stand at mirrored park positions at the park angle and travel
+    # between mirrored end positions (the two strokes are timed slightly differently in between, because
+    # the same crank direction drives a left-handed and a right-handed rod lever)
+    ph2 = np.radians(np.array([0.0, 40.0, 130.0, 200.0, 300.0]))
+    a, _, _, _ = solve_points(c.ops, c.par, ph2, c.aux)
+    full, _, _, _ = solve_points(c.ops, c.par, np.linspace(0, 2 * math.pi, 1440, endpoint=False), c.aux)
+    for nm in ("A", "B"):
+        l = full[:, names.index(nm + "L")] * np.array([-1.0, 1.0]); r = full[:, names.index(nm + "R")]
+        assert np.allclose(l[0], r[0], atol=1e-6)
+        far_l = l[np.argmax(np.linalg.norm(l - l[0], axis=1))]; far_r = r[np.argmax(np.linalg.norm(r - r[0], axis=1))]
+        assert np.linalg.norm(far_l - far_r) < 0.5
+    # with a timing offset the left blade is early and the right blade late by the same motor angle
+    xl = xt.copy(); xl[22] = 30.0
+    cl = compile_spec(fam.build(xl).spec)
+    early, _, _, _ = solve_points(cl.ops, cl.par, ph2 - math.radians(30.0), cl.aux)
+    late, _, _, _ = solve_points(cl.ops, cl.par, ph2 + math.radians(30.0), cl.aux)
+    for nm in ("A", "B"):
+        assert np.allclose(early[:, names.index(nm + "L")], a[:, names.index(nm + "L")], atol=1e-6)
+        assert np.allclose(late[:, names.index(nm + "R")], a[:, names.index(nm + "R")], atol=1e-6)
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

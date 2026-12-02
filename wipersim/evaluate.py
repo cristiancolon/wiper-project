@@ -145,7 +145,7 @@ def _seg_seg(ax, ay, bx, by, cx, cy, dx, dy):
 def constraint_scan(pts, blades, body, body_wiper, body_rad, body_isblade, body_owner, body_stack,
                     sdf_glass, sdf_dlo, u0, v0, h, edge_margin,
                     cyb, Rb, cowl_half_u, cowl_corner_v, half_car_width,
-                    park_index, park_margin, nsamp, park_band):
+                    park_index, park_margin, nsamp, park_band, park_any=0):
     """One pass over the cycle collecting all geometric constraint measures.
 
     Returns array:
@@ -260,7 +260,7 @@ def constraint_scan(pts, blades, body, body_wiper, body_rad, body_isblade, body_
             viol = d + park_margin            # inside the see-through area
             w = Rb - math.sqrt(x * x + (y - cyb) * (y - cyb))   # height above the bottom edge
             viol2 = w - (park_band - park_margin)
-            if viol2 > viol:
+            if park_any == 0 and viol2 > viol:        # park_any: any black band will do, sides and top included
                 viol = viol2
             if viol > park_viol:
                 park_viol = viol
@@ -287,6 +287,7 @@ class EvalConfig:
     min_attack_deg: float = 0.0    # 0 = geometric sweep; >0 ignores near-lengthwise sliding
     half_car_width: float = 899.5
     nsamp: int = 9
+    park_any: int = 0              # 0: parked parts must sit in the LOWER black band; 1: any black band (sides, top)
 
 
 class Evaluator:
@@ -380,7 +381,7 @@ class Evaluator:
                             comp.body_isblade, comp.body_owner, comp.body_stack, g.sdf_glass, g.sdf_dlo, g.u0, g.v0, g.h,
                             cfg.edge_margin, self.ws._cyb, self.ws._Rb,
                             self._cowl_half_u, self._cowl_corner_v, cfg.half_car_width,
-                            0, cfg.park_margin, cfg.nsamp, self.ws.p.frit_bottom)
+                            0, cfg.park_margin, cfg.nsamp, self.ws.p.frit_bottom, cfg.park_any)
         res["blade_out_mm"] = float(c[0])
         res["link_out_mm"] = float(c[1])
         res["min_clear_mm"] = float(c[2])

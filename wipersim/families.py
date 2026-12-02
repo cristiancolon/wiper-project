@@ -1040,3 +1040,198 @@ class CamRelayArticulated(CamFollowerArticulated):
         m.spec["points"]["F"]["coeffs_deg"] = [float(v) for v in cf]
         m.spec["meta"]["asbuilt_residual_mm"] = err
         return m
+
+
+class MastFourBar(Family):
+    """One upright blade ("mast") carried across the glass on the coupler of a four-bar.
+
+    Two arms on body pivots P1 and P2 below the glass carry a coupler; the blade is fixed to the
+    coupler by its lower end and stands up the glass.  Arm 1 is rocked by the motor crank through
+    a rod, so the blade travels from one pillar to the other and back.  The blade length is a
+    free dimension.  The blade parks standing along a pillar, inside the side black band.
+
+    x = [p1x, depth1, p2x, depth2, a1, a2, h, th_park, swing, lever, mount_x, mount_y, bang, blade_len, mx, mdepth]
+        mount_x, mount_y: blade lower end in the coupler frame (origin at arm 1's tip, x towards arm 2's tip)
+        bang: blade direction in that frame (deg)
+    """
+
+    names = ["p1x", "depth1", "p2x", "depth2", "a1", "a2", "h", "th_park", "swing", "lever",
+             "mount_x", "mount_y", "bang", "blade_len", "mx", "mdepth"]
+
+    def __init__(self, sign=1, max_len=1000.0):
+        self.sign = sign
+        self.lo = np.array([-899, 15, -899, 15, 100, 100, 40, -360, -150, 40, -1500, -1500, -180, 300, -899, 15], float)
+        self.hi = np.array([899, 1600, 899, 1600, 2000, 2000, 1800, 360, 150, 250, 1500, 1500, 180, max_len, 899, 1600], float)
+
+    def build(self, x, name="upright blade on a four-bar"):
+        from .designs import add_rocker_drive, add_fourbar_arm
+        (p1x, d1, p2x, d2, a1, a2, h, th_park, swing, lever, mount_x, mount_y, bang, blade_len, mx, mdepth) = [float(v) for v in x]
+        m = Mechanism(name)
+        m.ground("M", *pivot_xy(mx, mdepth))
+        P1 = m.ground("P1", *pivot_xy(p1x, d1))
+        P2 = m.ground("P2", *pivot_xy(p2x, d2))
+        K, pin, info = add_rocker_drive(m, "1", "M", P1, th_park, th_park + swing, lever, None)
+        add_fourbar_arm(m, "D", P1, K, info["lever_off"], P2, a1, a2, h, blade_len, mount_x, mount_y, bang,
+                        attach_frac=0.0, sign=self.sign, color=COL["D"], name="blade")
+        m.set_park(0.0)
+        m.spec["meta"].update({"family": "MastFourBar", "x": [float(v) for v in x], "drive": info, "links": 4, "joints": 6})
+        return m
+
+
+class TwinMast(Family):
+    """Two upright blades, mirror images of each other, each carried on the coupler of a four-bar
+    arm pivoted below the glass.  Each parks standing along its own pillar inside the side black
+    band, travels to the middle, and returns.  One motor: a crank pin and rod for each side.
+
+    The left (driver-side) half is described by x; the right half is its mirror image.
+    x = [p1x, depth1, p2x, depth2, a1, a2, h, th_park, swing, lever, mount_x, mount_y, bang, blade_len,
+         mx, mdepth, lever_r]
+        p1: main arm pivot (rocked by the motor); p2: control arm pivot; a1, a2 their lengths; h: distance
+        between their tips on the blade carrier; mount_x, mount_y: blade lower end in the carrier frame
+        (origin at the main arm's tip, x towards the control arm's tip); bang: blade direction in that frame;
+        lever, lever_r: drive lever lengths on the left and right main arms.
+    """
+
+    names = ["p1x", "depth1", "p2x", "depth2", "a1", "a2", "h", "th_park", "swing", "lever",
+             "mount_x", "mount_y", "bang", "blade_len", "mx", "mdepth", "lever_r", "lead"]
+    spec_tolerance = True
+
+    def __init__(self, sign=1, max_len=1000.0, max_lead=40.0, max_depth=1600.0):
+        self.sign = sign
+        self.lo = np.array([-899, 15, -899, 15, 100, 100, 30, -360, -150, 40, -1500, -1500, -180, 300, -899, 15, 40, -max_lead], float)
+        self.hi = np.array([899, max_depth, 899, max_depth, 2000, 2000, 1800, 360, 150, 250, 1500, 1500, 180, max_len, 899, max_depth, 250, max_lead], float)
+
+    def build(self, x, name="two upright blades on four-bar arms"):
+        from .designs import add_rocker_drive, add_fourbar_arm
+        x = [float(v) for v in x]
+        if len(x) == 17:
+            x = x + [0.0]
+        (p1x, d1, p2x, d2, a1, a2, h, th_park, swing, lever, mount_x, mount_y, bang, blade_len, mx, mdepth, lever_r, lead) = x
+        m = Mechanism(name)
+        m.ground("M", *pivot_xy(mx, mdepth))
+        # left half
+        P1 = m.ground("P1L", *pivot_xy(p1x, d1))
+        P2 = m.ground("P2L", *pivot_xy(p2x, d2))
+        # `lead`: the left blade passes its outermost (pillar) position `lead` degrees of motor rotation before
+        # the park angle and the right blade as long after it, so the two reach the middle of the glass one
+        # after the other.  At the park angle both are within a few millimetres of their outermost positions.
+        K, pin, info = add_rocker_drive(m, "L", "M", P1, th_park, th_park + swing, lever, None, lead_deg=lead)
+        add_fourbar_arm(m, "L", P1, K, info["lever_off"], P2, a1, a2, h, blade_len, mount_x, mount_y, bang,
+                        attach_frac=0.0, sign=self.sign, color=COL["D"], name="driver-side blade")
+        # right half: mirror image (angles a -> 180 - a, carrier frame y and blade angle change sign)
+        Q1 = m.ground("P1R", *pivot_xy(-p1x, d1))
+        Q2 = m.ground("P2R", *pivot_xy(-p2x, d2))
+        K2, pin2, info2 = add_rocker_drive(m, "R", "M", Q1, 180.0 - th_park, 180.0 - th_park - swing, lever_r, None,
+                                           lead_deg=-lead)
+        add_fourbar_arm(m, "R", Q1, K2, info2["lever_off"], Q2, a1, a2, h, blade_len, mount_x, -mount_y, -bang,
+                        attach_frac=0.0, sign=-self.sign, color=COL["P"], name="passenger-side blade")
+        m.set_park(0.0)
+        m.spec["meta"].update({"family": "TwinMast", "x": x, "drive_L": info, "drive_R": info2,
+                               "links": 9, "joints": 13})
+        return m
+
+
+class TwinToggle(Family):
+    """Two upright blades on four-bar arms, as TwinMast, with a toggle stage in each drive.
+
+    The motor crank rocks an intermediate lever (pivot R) through a rod, as in any wiper.  A link
+    from that lever (joint J) turns the main arm (joint N on a lever fixed to the arm).  R, J and N
+    lie in one straight line when the blade stands at its pillar, so the arm hardly moves while the
+    intermediate lever swings through that end of its stroke: the blade rests at the pillar for a
+    long part of the motor revolution.  With the left blade timed `lead` degrees early and the right
+    one as much late, both are within a few millimetres of their pillars at the park angle, yet they
+    reach the middle of the glass one after the other and can each travel past it.
+
+    x = [p1x, depth1, p2x, depth2, a1, a2, h, th_park, mount_x, mount_y, bang, blade_len,
+         lv, loff, gamma, rj, link, delta, over, rlever, mx, mdepth, lead]
+        lv, loff: arm lever length and its angle ahead of the arm;  gamma: direction of the straight
+        line N -> R at the pillar position;  rj: intermediate lever length (negative: folded toggle);
+        link: J-N length;  delta: swing of the intermediate lever away from the toggle (deg, signed);
+        over: degrees the lever travels past the toggle;  rlever: length of the rod lever on R.
+    The right half is the mirror image of the left, except that its rod lever points the opposite way
+    from its pivot so that the one crank direction serves both; the right blade's stroke is therefore
+    timed slightly differently from the left blade's between the same mirrored end positions.
+    """
+
+    names = ["p1x", "depth1", "p2x", "depth2", "a1", "a2", "h", "th_park", "mount_x", "mount_y", "bang", "blade_len",
+             "lv", "loff", "gamma", "rj", "link", "delta", "over", "rlever", "mx", "mdepth", "lead"]
+    spec_tolerance = True     # tolerance work perturbs the built mechanism's own dimensions (robust.spec_dims)
+
+    def __init__(self, sign=1, max_len=800.0, max_lead=75.0, max_arm=2000.0, max_depth=1600.0):
+        self.sign = sign
+        self.max_depth = max_depth      # no ground pivot (arms, toggle lever, motor) further than this below the glass
+        self.lo = np.array([-899, 15, -899, 15, 100, 100, 30, -360, -1500, -1500, -180, 300,
+                            40, -180, -360, -400, 60, -170, -10, 40, -899, 15, 0.0], float)
+        self.hi = np.array([899, max_depth, 899, max_depth, max_arm, max_arm, 1800, 360, 1500, 1500, 180, max_len,
+                            400, 180, 360, 400, 1500, 170, 25, 300, 899, max_depth, max_lead], float)
+
+    def _half(self, m, tag, sg, x, color, name):
+        from .designs import add_rocker_drive, add_fourbar_arm
+        (p1x, d1, p2x, d2, a1, a2, h, th_park, mount_x, mount_y, bang, blade_len,
+         lv, loff, gamma, rj, link, delta, over, rlever, mx, mdepth, lead) = x
+        mir = (lambda a: a) if sg > 0 else (lambda a: 180.0 - a)
+        u = lambda deg: np.array([math.cos(math.radians(deg)), math.sin(math.radians(deg))])
+        P1 = m.ground(f"P1{tag}", *pivot_xy(sg * p1x, d1))
+        P2 = m.ground(f"P2{tag}", *pivot_xy(sg * p2x, d2))
+        p1 = np.array(m.spec["points"][P1]["xy"])
+        thp = mir(th_park); lo = sg * loff; g = mir(gamma); dl = sg * delta
+        N0 = p1 + lv * u(thp + lo)
+        Rxy = N0 + (link + rj) * u(g)
+        J0 = N0 + link * u(g)
+        R = m.ground(f"R{tag}", float(Rxy[0]), float(Rxy[1]))
+        al0 = g + 180.0 if rj > 0 else g
+        s = 1.0 if dl >= 0 else -1.0
+        K, pin, info = add_rocker_drive(m, tag, "M", R, al0 - s * over, al0 + dl, rlever, None, lead_deg=sg * lead)
+        a = math.radians(-info["lever_off"])
+        J = m.rigid(f"J{tag}", R, K, abs(rj) * math.cos(a), abs(rj) * math.sin(a))
+        cr = (p1[0] - J0[0]) * (N0[1] - J0[1]) - (p1[1] - J0[1]) * (N0[0] - J0[0])
+        N = m.dyad(f"N{tag}", J, P1, link, lv, 1 if cr > 0 else -1)
+        m.drive((R, J), (J, N), (N, P1))
+        add_fourbar_arm(m, tag, P1, N, lo, P2, a1, a2, h, blade_len, mount_x, sg * mount_y, sg * bang,
+                        attach_frac=0.0, sign=int(sg) * self.sign, color=color, name=name)
+        depth_r = cowl_v(float(Rxy[0])) - float(Rxy[1])
+        pen = (0.002 * max(0.0, 15.0 - depth_r) + 0.002 * max(0.0, abs(float(Rxy[0])) - 899.0)
+               + 0.002 * max(0.0, depth_r - self.max_depth))
+        return info, pen, [float(Rxy[0]), float(Rxy[1])]
+
+    def build(self, x, name="two upright blades, toggle drive"):
+        x = [float(v) for v in x]
+        m = Mechanism(name)
+        m.ground("M", *pivot_xy(x[20], x[21]))
+        iL, pL, rL = self._half(m, "L", 1.0, x, COL["D"], "driver-side blade")
+        iR, pR, rR = self._half(m, "R", -1.0, x, COL["P"], "passenger-side blade")
+        m.set_park(0.0)
+        m.spec["meta"].update({"family": "TwinToggle", "x": x, "drive_L": iL, "drive_R": iR, "toggle_pivots": [rL, rR],
+                               "extra_penalty": pL + pR, "links": 13, "joints": 19})
+        return m
+
+
+class SimpleArmsFree(Family):
+    """Two plain pivot arms (one motor crank, one rod per arm) with the blade sizes left free:
+    each blade's length and the point along it where the arm attaches are parameters too."""
+
+    per = ["px", "depth", "arm", "th_park", "swing", "tilt", "blade", "attach"]
+
+    def __init__(self, max_swing=150.0, max_len=1000.0):
+        self.names = [f"D_{k}" for k in self.per] + [f"P_{k}" for k in self.per] + ["P_lead", "mx", "mdepth"]
+        lo1 = [-850, 15, 150, -90, -max_swing, -90, 250, 0.0]
+        hi1 = [850, 600, 1300, 270, max_swing, 90, max_len, 1.0]
+        self.lo = np.array(lo1 + lo1 + [-70.0, -800, 20], float)
+        self.hi = np.array(hi1 + hi1 + [70.0, 800, 800], float)
+
+    def build(self, x, name="plain arms, free blade sizes"):
+        from .designs import add_rocker_drive, add_simple_arm
+        x = [float(v) for v in x]
+        m = Mechanism(name)
+        m.ground("M", *pivot_xy(x[17], x[18]))
+        for i, tag in enumerate("DP"):
+            px, depth, arm, th_park, swing, tilt, blade, attach = x[8 * i:8 * i + 8]
+            G = m.ground(f"G{tag}", *pivot_xy(px, depth))
+            K, pin, info = add_rocker_drive(m, tag, "M", G, th_park, th_park + swing, 70.0, None,
+                                            lead_deg=x[16] if tag == "P" else 0.0)
+            add_simple_arm(m, tag, G, K, info["lever_off"], arm, blade, blade_tilt_deg=tilt, attach_frac=attach,
+                           color=COL[tag], name=NAME[tag])
+            m.spec["meta"][f"drive_{tag}"] = info
+        m.set_park(0.0)
+        m.spec["meta"].update({"family": "SimpleArmsFree", "x": x, "links": 5, "joints": 7})
+        return m

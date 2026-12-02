@@ -1,5 +1,7 @@
 """Is a blade parked upright along a side edge of the glass out of the driver's view?
 
+usage: pillar_park_view.py [design ids]      (with ids: also the parked blades of those designs, as built)
+
 A parked blade stands off the glass by its own height h.  Seen from the driver's eye, its top
 edge hides glass further in than its base.  For points along each side edge this finds where
 the sight line to the top of the blade's inner face crosses the glass, and how far that is
@@ -113,6 +115,43 @@ for h in (25.0, 40.0):
 nc = normal(0.0, 500.0)
 res['normal_turn_deg'] = {f'{u:+.0f} mm': math.degrees(math.acos(min(1.0, abs(normal(u, 500.0) @ nc)))) for u in (-650, -500, -300, 300, 500, 650)}
 out['strips_and_curvature'] = res
+# 3. the parked blades of given designs: every point of each blade's inner edge (the edge towards the
+#    see-through area), raised by the blade height
+import sys
+from wipersim.linkage import compile_spec, solve_points
+dres = {}
+for did in sys.argv[1:]:
+    d = json.load(open(f'results/designs/{did}.json'))
+    c = compile_spec(d['spec'])
+    pts = solve_points(c.ops, c.par, np.array([c.park_phi]), c.aux)[0][0]
+    dres[did] = {}
+    for bi, (ia, ib) in enumerate(c.blades):
+        A, B = pts[ia], pts[ib]
+        t = (B - A) / np.linalg.norm(B - A); nrm = np.array([-t[1], t[0]])
+        mid = 0.5 * (A + B)
+        if sdf_d(*(mid + 30 * nrm)) < sdf_d(*(mid - 30 * nrm)):
+            nrm = -nrm                                   # towards the see-through area
+        for h in (15.0, 25.0, 40.0):
+            rows = []
+            for f_ in np.linspace(0.02, 0.98, 25):
+                q = A + f_ * (B - A) + 10.0 * nrm
+                T = P3(q[0], q[1]) + h * normal(q[0], q[1])
+                (uc, vc), miss = crossing(T, q[0], q[1])
+                shows = float(sdf_d(uc, vc))
+                i = int(round((vc - g.v0) / g.h - 0.5)); j = int(round((uc - g.u0) / g.h - 0.5))
+                zones = [k for k in 'ABC' if shows > 0 and 0 <= i < g.nv and 0 <= j < g.nu and ev._zones[k][i, j]]
+                rows.append((shows, zones))
+            worst = max(r[0] for r in rows)
+            dres[did][f'blade {bi + 1}, {h:.0f} mm tall'] = {
+                'side': 'driver' if mid[0] < 0 else 'passenger', 'worst_shows_mm': worst,
+                'share_of_blade_length_showing': float(np.mean([r[0] > 0 for r in rows])),
+                'reaches_legal_areas': sorted({k for r in rows for k in r[1]})}
+            print(did, 'blade', bi + 1, 'driver side' if mid[0] < 0 else 'passenger side', 'height %.0f mm: shows up to %.0f mm over clear glass' % (h, worst),
+                  'along %.0f%% of its length' % (100 * np.mean([r[0] > 0 for r in rows])), 'legal areas reached:', sorted({k for r in rows for k in r[1]}))
+if dres:
+    out['designs'] = dres
+elif 'designs' in (json.load(open('results/pillar_park_view.json')) if __import__('os').path.exists('results/pillar_park_view.json') else {}):
+    out['designs'] = json.load(open('results/pillar_park_view.json'))['designs']
 json.dump(out, open('results/pillar_park_view.json', 'w'), indent=1)
 for k, r in out.items():
     if 'worst_shows_mm' in r:

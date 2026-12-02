@@ -23,7 +23,9 @@ import matplotlib.pyplot as plt
 from wipersim.dynamics import Model, Physics, Motor, stock_motors, simulate, speed_profile, blocked_blade
 from wipersim.strength import size_tube, cam_contact
 
-ORDER = ['stock', 'plain', 'sixbar', 'tenbar_tol', 'tenbar', 'tenbar_max', 'cam_slow', 'cam']
+import os
+ORDER = [i for i in ('stock', 'plain', 'sixbar', 'tenbar_tol', 'tenbar', 'tenbar_max', 'cam_slow', 'cam', 'plain_free', 'twin', 'twin_toggle', 'twin_max')
+         if os.path.exists(f'results/designs/{i}.json')]
 ids = sys.argv[1:] or ORDER
 NAMES = {i: json.load(open(f'results/designs/{i}.json'))['name'] for i in ORDER}
 CPM = lambda w: w * 60 / (2 * math.pi)
@@ -62,8 +64,12 @@ def pivot_torque(model, res):
             continue
         G = g[0]; K = a if b == G else b
         arm = model.find(G, K)
-        if not any(p in model.bodies[arm] for w in model.spec['wipers'] for p in w['blade']):
-            continue                                   # a lever that does not carry a blade (cam follower)
+        carries = any(p in model.bodies[arm] for w in model.spec['wipers'] for p in w['blade'])
+        # ... or is a wiper arm that carries the blade on a further link (four-bar arms): a segment of a
+        # wiper's body runs from this ground pivot along this part
+        is_arm = any(G in seg and all(q in model.bodies[arm] for q in seg) for w in model.spec['wipers'] for seg in w['body'])
+        if not (carries or is_arm):
+            continue                                   # a lever that does not carry a blade (cam follower, relay lever)
         j = [jj for jj, (p, bs) in enumerate(model.joints) if p == K][0]
         F = res['joint_force'][(j, arm)]
         r = model.X[:, model.idx[K]] - model.X[:, model.idx[G]]

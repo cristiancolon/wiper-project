@@ -4,6 +4,8 @@ Every length and pivot coordinate of a design gets a uniform random error of +/-
 angle +/- 0.4 t degrees (t = 0.5, 0.25, 0.1, 0.05), and the rig is re-run.  A tolerance level
 passes when, in every sample, the wipers still do not touch, each blade stays on the glass and
 the linkage still assembles.  The loosest passing level is the build accuracy the design needs.
+`needs_mm_hidden` is the loosest level at which, in addition, no parked blade or arm shows over the
+see-through area in any sample (it matters most for the designs that park on the narrow side bands).
 Also records the root-sum-square blade-end movement at t = 0.5 mm (wipersim/robust.py).
 
 usage: tolerance.py <design id> [<design id> ...]      env SAMPLES (default 150)
@@ -18,7 +20,8 @@ from wipersim.robust import sensitivity, as_built
 
 LEVELS = (0.5, 0.25, 0.1, 0.05)
 n = int(os.environ.get('SAMPLES', 150))
-ws = Windshield(); families.set_windshield(ws); ev = Evaluator(ws, h=3.0, cfg=EvalConfig(n_steps=720))
+ws = Windshield(); families.set_windshield(ws)
+_evs = {}
 OUT = os.environ.get('TOL_OUT', 'results/tolerance.json')
 try:
     allr = json.load(open(OUT))
@@ -29,6 +32,10 @@ for did in sys.argv[1:]:
     if 'x' not in d or d.get('family') == 'CamArticulated':     # an ideal fold joint has no parts to mis-build
         continue
     fam = getattr(families, d.get('family') or d['spec']['meta']['family'])(**d.get('kw', {}))
+    key_ = json.dumps(d.get('cfg', {}), sort_keys=True)       # side-band parking designs carry cfg = {park_any: 1}
+    if key_ not in _evs:
+        _evs[key_] = Evaluator(ws, h=3.0, cfg=EvalConfig(n_steps=720, **d.get('cfg', {})))
+    ev = _evs[key_]
     build, x0, names, kinds = as_built(fam, d['x'])
     is_ang = np.array([k == 'ang' for k in kinds]); active = np.array([k != 'none' for k in kinds])
     mirrored = bool(d['spec']['meta'].get('mirrored'))
@@ -37,7 +44,7 @@ for did in sys.argv[1:]:
         if mirrored: m = Mechanism.from_spec(mirror_spec(m.spec))
         return ev.evaluate(m)
     edge = ev.cfg.edge_margin
-    out = {'design': did, 'samples': n, 'rss_mm_at_0.5': sensitivity(fam, d['x'])[0], 'levels': {}, 'needs_mm': None}
+    out = {'design': did, 'samples': n, 'rss_mm_at_0.5': sensitivity(fam, d['x'])[0], 'levels': {}, 'needs_mm': None, 'needs_mm_hidden': None}
     for t in LEVELS:
         rng = np.random.default_rng(0); rows = []
         for k in range(n):
@@ -53,9 +60,12 @@ for did in sys.argv[1:]:
               'min_trans_deg': float(a[:, 5].min()), 'zone_B_min': float(a[:, 6].min()), 'zone_C_min': float(a[:, 7].min()),
               'touch_frac': float((a[:, 2] <= 0).mean()), 'off_glass_frac': float((a[:, 3] <= 0).mean())}
         lv['pass'] = bool(lv['assembled_frac'] == 1.0 and lv['touch_frac'] == 0.0 and lv['off_glass_frac'] == 0.0)
+        lv['shows_frac'] = float((a[:, 4] < 0).mean()); lv['pass_hidden'] = bool(lv['pass'] and lv['shows_frac'] == 0.0)
         out['levels'][str(t)] = lv
         if lv['pass'] and out['needs_mm'] is None:
             out['needs_mm'] = t
+        if lv['pass_hidden'] and out['needs_mm_hidden'] is None:
+            out['needs_mm_hidden'] = t
         print(did, 't', t, 'pass', lv['pass'], 'cov', [round(100 * v, 1) for v in lv['cov_dlo']], 'gap min %.1f' % lv['min_gap_mm'][0],
               'inside edge min %.1f' % lv['blade_inside_edge_mm'][0], 'park min %.1f' % lv['park_margin_mm'][0], 'trans min %.1f' % lv['min_trans_deg'], flush=True)
     # second analysis for cam designs: the cam, the roller arm and the spacing between motor shaft and
@@ -87,4 +97,4 @@ for did in sys.argv[1:]:
             print(did, 'precise cam unit, rest t', t, 'pass', lv['pass'], 'gap min %.1f inside edge min %.1f park min %.1f' % (lv['min_gap_mm'], lv['blade_inside_edge_mm'], lv['park_margin_mm']), flush=True)
     allr[did] = out
     json.dump(allr, open(OUT, 'w'), indent=1)
-    print(did, 'rss at 0.5 mm: %.1f mm; build accuracy needed: +/- %s mm' % (out['rss_mm_at_0.5'], out['needs_mm']), flush=True)
+    print(did, 'rss at 0.5 mm: %.1f mm; build accuracy needed: +/- %s mm (parked parts also stay hidden: +/- %s mm)' % (out['rss_mm_at_0.5'], out['needs_mm'], out['needs_mm_hidden']), flush=True)

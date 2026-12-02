@@ -111,7 +111,7 @@ td:first-child { font-family: var(--f-body); }
 
 <div class="wrap">
   <header class="top">
-    <span class="eyebrow">2016 Honda Civic LX sedan · 650 mm + 450 mm blades · one motor, one direction</span>
+    <span class="eyebrow">2016 Honda Civic LX sedan · one motor turning one way · stock and free blade sizes</span>
     <div class="headline">
       <h1>Civic Wiper Lab</h1>
       <div class="kpis" id="kpis"></div>
@@ -139,8 +139,8 @@ td:first-child { font-family: var(--f-body); }
         <label><input type="checkbox" id="tZones"> legal areas</label>
       </div>
       <div class="legend">
-        <span><i style="background:var(--drv)"></i>wiped by the 650 mm blade</span>
-        <span><i style="background:var(--pas)"></i>wiped by the 450 mm blade</span>
+        <span><i style="background:var(--drv)"></i><span id="lgA">wiped by the first blade</span></span>
+        <span><i style="background:var(--pas)"></i><span id="lgB">wiped by the second blade</span></span>
         <span><i style="background:var(--both)"></i>both</span>
         <span><i style="background:var(--miss)"></i>never wiped (see-through area)</span>
         <span><i style="background:var(--frit)"></i>black frit band (not see-through)</span>
@@ -497,7 +497,8 @@ function select(i) {
   $("dname").textContent = cur.name; $("dblurb").textContent = cur.blurb || "";
   const r = cur.res, rows = [
     ["See-through area wiped", pct(r.cov_dlo)], ["Whole glass wiped", pct(r.cov_glass)],
-    ["by 650 mm blade / 450 mm blade", pct(r.per_blade_dlo[0]) + " / " + pct(r.per_blade_dlo[1])],
+    ["Blades", bladeTxt(cur) + (sidePark(cur) ? ", parked on the side bands" : ", parked in the lower band")],
+    ["by " + bladeNames(cur)[0] + " / " + bladeNames(cur)[1], pct(r.per_blade_dlo[0]) + " / " + pct(r.per_blade_dlo[1])],
     ["Legal vision areas A / B / C", chip(zoneOk(r), zoneTxt(r) + "%" + (zoneOk(r) ? "" : " (below minimum)"))],
     ["Smallest gap between wipers", r.min_clear_mm > 900 ? "n/a" : r.min_clear_mm.toFixed(0) + " mm"],
     ["Parked out of view", chip(r.park_viol_mm <= 0, r.park_viol_mm <= 0 ? "yes, edges " + (-r.park_viol_mm).toFixed(0) + " mm clear" : "no")],
@@ -510,9 +511,14 @@ function select(i) {
 
   ];
   $("dmetrics").innerHTML = rows.map((x) => "<dt>" + x[0] + "</dt><dd>" + x[1] + "</dd>").join("");
+  const bn = bladeNames(cur); $("lgA").textContent = "wiped by the " + bn[0]; $("lgB").textContent = "wiped by the " + bn[1];
   forceReadout(cur);
   if (!playing) draw();
 }
+function bladeLens(d) { return d.spec.wipers.map((w, k) => Math.round(w.blade_len || d.res.blade_len[k])); }
+function bladeTxt(d) { const L = bladeLens(d); return L[0] + " + " + L[1] + " mm"; }
+function bladeNames(d) { const L = bladeLens(d); return L[0] === L[1] ? ["left " + L[0] + " mm blade", "right " + L[1] + " mm blade"] : [L[0] + " mm blade", L[1] + " mm blade"]; }
+function sidePark(d) { return !!(d.cfg && d.cfg.park_any); }
 function tolTxt(d) { return d.tol && d.tol.needs_mm ? "\u00b1" + d.tol.needs_mm + " mm" : (d.tol ? "tighter than \u00b10.05 mm" : "n/a"); }
 function cpmTxt(d) { const P = DATA.physics && DATA.physics[d.id]; if (!P) return "n/a"; const m = P.motor, f = (k) => (m[k] && !m[k].stalled ? m[k].cpm.toFixed(0) : "stall"); return f("stock-class, high/wet") + " / " + f("stock-class, high/dry"); }
 function dynTxt(d, a, b) { return d.dyn ? d.dyn[a].torque.toFixed(0) + (b ? " / " + d.dyn[b].torque.toFixed(0) : "") + " N\u00b7m" : "n/a"; }
@@ -524,8 +530,8 @@ function build() {
   $("picks").innerHTML = DESIGNS.map((d, i) => '<button type="button" class="pick" data-i="' + i + '" aria-pressed="false"><span class="nm">' + d.name + '</span><span class="cv">' + pct(d.res.cov_dlo) + '</span><span class="sub">' + (d.tag || "") + "</span></button>").join("");
   $("picks").addEventListener("click", (e) => { const b = e.target.closest(".pick"); if (b) select(+b.dataset.i); });
   $("bars").innerHTML = DESIGNS.map((d) => '<div class="bar"><div class="lab"><span>' + d.name + '</span><span class="num">' + pct(d.res.cov_dlo) + '</span></div><div class="track"><div class="fill" style="width:' + (100 * d.res.cov_dlo).toFixed(1) + '%"></div><div class="fill g" style="width:' + (100 * d.res.cov_glass).toFixed(1) + '%"></div></div></div>').join("");
-  $("tbl").innerHTML = "<tr><th>Design</th><th>See-through area</th><th>Whole glass</th><th>Areas A / B / C</th><th>Clearance</th><th>Park margin</th><th>On glass</th><th>Min. transmission</th><th>Tip speed</th><th>Wipes/min, stock motor, high, wet / dry</th><th>Build accuracy</th><th>Browser check</th></tr>" +
-    DESIGNS.map((d) => { const r = d.res, c = d._cyc || (d._cyc = fullCycle(compile(d.spec), 720)); return "<tr><td>" + d.name + "</td><td>" + pct(r.cov_dlo) + "</td><td>" + pct(r.cov_glass) + "</td><td>" + zoneTxt(r) + (zoneOk(r) ? "" : " ✗") + "</td><td>" + (r.min_clear_mm > 900 ? "n/a" : r.min_clear_mm.toFixed(0) + " mm") + "</td><td>" + (-r.park_viol_mm).toFixed(0) + " mm</td><td>" + (r.blade_out_mm <= 0.5 ? "yes" : "no") + "</td><td>" + r.min_trans_deg.toFixed(0) + "°</td><td>" + (Math.max(r.max_tip_speed_mm_per_rad[0], r.max_tip_speed_mm_per_rad[1]) / DATA.stock_tip).toFixed(1) + "\u00d7</td><td>" + cpmTxt(d) + "</td><td>" + (d.tol ? tolTxt(d) : "n/a") + "</td><td>" + pct(c.dlo) + "</td></tr>"; }).join("");
+  $("tbl").innerHTML = "<tr><th>Design</th><th>Blades</th><th>See-through area</th><th>Whole glass</th><th>Areas A / B / C</th><th>Clearance</th><th>Park margin</th><th>On glass</th><th>Min. transmission</th><th>Tip speed</th><th>Wipes/min, stock motor, high, wet / dry</th><th>Build accuracy</th><th>Browser check</th></tr>" +
+    DESIGNS.map((d) => { const r = d.res, c = d._cyc || (d._cyc = fullCycle(compile(d.spec), 720)); return "<tr><td>" + d.name + "</td><td>" + bladeTxt(d) + (sidePark(d) ? ", side park" : "") + "</td><td>" + pct(r.cov_dlo) + "</td><td>" + pct(r.cov_glass) + "</td><td>" + zoneTxt(r) + (zoneOk(r) ? "" : " ✗") + "</td><td>" + (r.min_clear_mm > 900 ? "n/a" : r.min_clear_mm.toFixed(0) + " mm") + "</td><td>" + (-r.park_viol_mm).toFixed(0) + " mm</td><td>" + (r.blade_out_mm <= 0.5 ? "yes" : "no") + "</td><td>" + r.min_trans_deg.toFixed(0) + "°</td><td>" + (Math.max(r.max_tip_speed_mm_per_rad[0], r.max_tip_speed_mm_per_rad[1]) / DATA.stock_tip).toFixed(1) + "\u00d7</td><td>" + cpmTxt(d) + "</td><td>" + (d.tol ? tolTxt(d) : "n/a") + "</td><td>" + pct(c.dlo) + "</td></tr>"; }).join("");
   $("notes").innerHTML = DATA.notes.map((n) => "<div><h3>" + n.title + "</h3>" + n.html + "</div>").join("");
   const start = Math.max(0, DESIGNS.findIndex((d) => d.id === DATA.start)); select(start);
 }

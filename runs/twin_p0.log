@@ -1,0 +1,8 @@
+  cma it   25 best 0.5091 sigma 0.0091 t=9s
+  cma it   50 best 0.6099 sigma 0.0064 t=13s
+  cma it   75 best 0.7641 sigma 0.0045 t=17s
+  cma it  100 best 0.8114 sigma 0.0048 t=21s
+  cma it  125 best 0.8493 sigma 0.0034 t=24s
+  cma it  150 best 0.8716 sigma 0.0032 t=28s
+twin_p0 score 0.8820 {'min_trans_deg': 30.702, 'cov_dlo': 0.952, 'zone_A': 0.955, 'zone_B': 0.954, 'zone_C': 1.0, 'blade_out_mm': 0.406, 'link_out_mm': 0.127, 'min_clear_mm': 14.367, 'park_viol_mm': 11.753, 'feasible': False}
+{'p1x': -633.3, 'depth1': 672.1, 'p2x': -651.6, 'depth2': 633.1, 'a1': 921.7, 'a2': 901.1, 'h': 32.3, 'th_park': 93.5, 'swing': -43.1, 'lever': 83.6, 'mount_x': -124.2, 'mount_y': 104.2, 'bang': -44.6, 'blade_len': 766.1, 'mx': 26.2, 'mdepth': 932.6, 'lever_r': 101.4, 'lead': 4.0}

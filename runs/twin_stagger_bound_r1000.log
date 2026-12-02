@@ -1,0 +1,2 @@
+random: tried 1995019 best 96.69%
+tried 2190363 best staggered bound 100.00% {'L': np.float64(716.77), 'inset': np.float64(12.51), 's0': np.float64(80.51), 'f': np.float64(0.22), 'cx': np.float64(-624.34), 'cy': np.float64(-555.11), 'R': 982.59, 'kappa': np.float64(-0.08), 'travel_deg': 45.87, 'lam_deg': 37.72, 'gap': 32.04}

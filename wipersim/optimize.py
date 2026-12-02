@@ -24,6 +24,9 @@ def _init(fam, h, n_steps, opts):
     _EV = Evaluator(ws, h=h, cfg=EvalConfig(n_steps=n_steps, **opts.get("cfg", {})))
     _FAM = fam
     _OPTS = opts
+    if "mc" in opts:        # evaluator for the mis-built copies: its own (plain) margins, coarser grid
+        mc = opts["mc"]
+        _OPTS["_mc_ev"] = Evaluator(ws, h=mc.get("h", h), cfg=EvalConfig(n_steps=mc.get("n_steps", n_steps), **mc.get("cfg", opts.get("cfg", {}))))
 
 
 def objective(x):
@@ -46,6 +49,24 @@ def objective(x):
         rb = _OPTS["robust"]
         rss, _, _ = sensitivity(_FAM, x, tol=rb.get("tol"), n=rb.get("n", 120))
         s -= rb.get("w", 0.02) * max(0.0, rss - rb["allow"])
+    if "mc" in _OPTS:               # the same mechanism built with fixed sets of dimension errors: worst rule shortfall
+        from .robust import as_built
+        mc = _OPTS["mc"]
+        build, x0, names, kinds = as_built(_FAM, x)
+        key = (len(x0), mc.get("n", 6), mc.get("seed", 0))
+        if _OPTS.get("_mc_key") != key:
+            _OPTS["_mc_key"] = key
+            _OPTS["_mc_U"] = np.random.default_rng(mc.get("seed", 0)).uniform(-1, 1, (mc.get("n", 6), len(x0)))
+        t = mc.get("t", 0.5)
+        scale = np.array([{"len": t, "ang": 0.4 * t, "none": 0.0}[k] for k in kinds])
+        worst = 0.0
+        for u in _OPTS["_mc_U"]:
+            try:
+                evm = _OPTS["_mc_ev"]
+                worst = max(worst, evm.penalty(evm.evaluate(build(x0 + u * scale))))
+            except Exception:
+                worst = max(worst, 3.0)
+        s -= mc.get("w", 1.0) * worst
     if "anchor" in _OPTS:           # stay near a reference parameter vector (used for the factory-style baseline)
         ax, asc = _OPTS["anchor"]
         s -= _OPTS.get("w_anchor", 0.1) * float(np.mean(((np.asarray(x, float) - ax) / asc) ** 2))
