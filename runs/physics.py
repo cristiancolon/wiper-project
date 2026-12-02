@@ -24,7 +24,7 @@ from wipersim.dynamics import Model, Physics, Motor, stock_motors, simulate, spe
 from wipersim.strength import size_tube, cam_contact
 
 import os
-ORDER = [i for i in ('stock', 'plain', 'sixbar', 'tenbar_tol', 'tenbar', 'tenbar_max', 'cam_slow', 'cam', 'plain_free', 'twin', 'twin_toggle', 'twin_max')
+ORDER = [i for i in ('stock', 'plain', 'sixbar', 'tenbar_tol', 'tenbar', 'tenbar_max', 'cam_slow', 'cam', 'plain_free', 'twin', 'twin_toggle', 'twin_max', 'twin_still')
          if os.path.exists(f'results/designs/{i}.json')]
 ids = sys.argv[1:] or ORDER
 NAMES = {i: json.load(open(f'results/designs/{i}.json'))['name'] for i in ORDER}

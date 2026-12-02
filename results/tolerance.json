@@ -1351,5 +1351,126 @@
   },
   "needs_mm": 0.25,
   "needs_mm_hidden": null
+ },
+ "twin_still": {
+  "design": "twin_still",
+  "samples": 150,
+  "rss_mm_at_0.5": 56.161840083346064,
+  "levels": {
+   "0.5": {
+    "assembled_frac": 1.0,
+    "cov_dlo": [
+     0.9911609969569979,
+     0.9993303737052912,
+     0.9997799800145581
+    ],
+    "min_gap_mm": [
+     65.22375815025714,
+     117.60929275699624
+    ],
+    "blade_inside_edge_mm": [
+     -45.43032401217859,
+     -6.06934853326878
+    ],
+    "park_margin_mm": [
+     -44.69869706536823,
+     -10.128047239546529
+    ],
+    "min_trans_deg": 21.834565201283958,
+    "zone_B_min": 1.0,
+    "zone_C_min": 1.0,
+    "touch_frac": 0.0,
+    "off_glass_frac": 0.68,
+    "pass": false,
+    "shows_frac": 0.88,
+    "pass_hidden": false
+   },
+   "0.25": {
+    "assembled_frac": 1.0,
+    "cov_dlo": [
+     0.9982111552082189,
+     0.9995025633435759,
+     0.9997321496592761
+    ],
+    "min_gap_mm": [
+     94.60193547343758,
+     121.60103692457255
+    ],
+    "blade_inside_edge_mm": [
+     -14.82492768760416,
+     3.7459319863388725
+    ],
+    "park_margin_mm": [
+     -20.73052569973268,
+     -4.217073684357113
+    ],
+    "min_trans_deg": 26.32278709157946,
+    "zone_B_min": 1.0,
+    "zone_C_min": 1.0,
+    "touch_frac": 0.0,
+    "off_glass_frac": 0.3,
+    "pass": false,
+    "shows_frac": 0.8533333333333334,
+    "pass_hidden": false
+   },
+   "0.1": {
+    "assembled_frac": 1.0,
+    "cov_dlo": [
+     0.9993877703066104,
+     0.9995312615967262,
+     0.9996460547348873
+    ],
+    "min_gap_mm": [
+     112.91418284414064,
+     123.91608616181685
+    ],
+    "blade_inside_edge_mm": [
+     2.340986623425515,
+     9.183589941924058
+    ],
+    "park_margin_mm": [
+     -7.110687709638501,
+     -0.7367116610832678
+    ],
+    "min_trans_deg": 28.676797328182722,
+    "zone_B_min": 1.0,
+    "zone_C_min": 1.0,
+    "touch_frac": 0.0,
+    "off_glass_frac": 0.0,
+    "pass": true,
+    "shows_frac": 0.6733333333333333,
+    "pass_hidden": false
+   },
+   "0.05": {
+    "assembled_frac": 1.0,
+    "cov_dlo": [
+     0.9994547328379567,
+     0.9995408276810664,
+     0.9995886581657529
+    ],
+    "min_gap_mm": [
+     119.13534409559898,
+     124.67693012615517
+    ],
+    "blade_inside_edge_mm": [
+     7.630551054873903,
+     10.92753486776613
+    ],
+    "park_margin_mm": [
+     -2.6897928181189386,
+     0.2645136011383862
+    ],
+    "min_trans_deg": 29.419050123032473,
+    "zone_B_min": 1.0,
+    "zone_C_min": 1.0,
+    "touch_frac": 0.0,
+    "off_glass_frac": 0.0,
+    "pass": true,
+    "shows_frac": 0.35333333333333333,
+    "pass_hidden": false
+   }
+  },
+  "needs_mm": 0.1,
+  "needs_mm_hidden": null
  }
 }

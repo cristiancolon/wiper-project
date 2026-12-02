@@ -3,7 +3,7 @@
  "rank": 10,
  "kind": "TwinToggle",
  "name": "Upright blades, maximum coverage",
- "tag": "highest coverage \u00b7 pin joints only \u00b7 two 780 mm blades \u00b7 needs \u00b10.1 mm",
+ "tag": "highest coverage, first version \u00b7 the waiting blade backs off 70 mm \u00b7 two 780 mm blades \u00b7 needs \u00b10.1 mm",
  "blurb": "The same staggered upright-blade mechanism tuned for the last half point: every part of the see-through area is wiped. In exchange the margins are used up. The parked blades sit exactly at the edge of the black band, and every dimension has to be held to about \u00b10.1 mm.",
  "spec": {
   "name": "Upright blades, maximum coverage",

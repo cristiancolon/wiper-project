@@ -7,13 +7,14 @@ for f in glob.glob('results/designs/*.json'):
     d = json.load(open(f)); D[d['id']] = d
 pct = lambda v: f"{100 * v:.1f}%"
 stock, six, cam, cams, ten, tmax, ttol = D['stock'], D['sixbar'], D['cam'], D['cam_slow'], D['tenbar'], D['tenbar_max'], D['tenbar_tol']
-order = [k for k in ('stock', 'plain', 'sixbar', 'tenbar_tol', 'tenbar', 'tenbar_max', 'cam_slow', 'cam', 'plain_free', 'twin', 'twin_toggle', 'twin_max') if k in D]
-tw, twx, twp = D['twin_toggle'], D['twin_max'], D.get('twin')
+order = [k for k in ('stock', 'plain', 'sixbar', 'tenbar_tol', 'tenbar', 'tenbar_max', 'cam_slow', 'cam', 'plain_free', 'twin', 'twin_toggle', 'twin_max', 'twin_still') if k in D]
+tw, twx, twp, tws = D['twin_toggle'], D['twin_max'], D.get('twin'), D['twin_still']
+REST = json.load(open('results/rest_motion.json'))
 TOL = json.load(open('results/tolerance.json'))
 tolmm = lambda i: TOL[i]['needs_mm']
 blen = lambda d: dict(zip(d['names'], d['x']))['blade_len']
 kpis = [
-    {"value": pct(twx['res']['cov_dlo']), "label": f"see-through area wiped by two upright<br>{blen(twx):.0f} mm blades, pin joints only"},
+    {"value": pct(tws['res']['cov_dlo']), "label": f"see-through area wiped by two upright<br>{blen(tws):.0f} mm blades that hold still when parked"},
     {"value": pct(tw['res']['cov_dlo']), "label": f"same layout tuned to tolerate<br>\u00b1{tolmm('twin_toggle'):g} mm build errors"},
     {"value": pct(cam['res']['cov_dlo']), "label": "best with the stock blades<br>(short blade folded by a cam)"},
     {"value": pct(stock['res']['cov_dlo']), "label": "factory-style tandem<br>(estimated geometry)"},
@@ -42,7 +43,14 @@ notes = [
         "Near that point the blade hardly moves while the crank keeps turning, so one blade waits at its edge while the other is in the middle, "
         "and the two strokes overlap. Every joint is a plain pin.</p>"
         f"<p style='margin-top:8px'>The pivots sit up to {max(xt['depth1'], xt['depth2']):.0f} mm below the lower edge of the glass and the drive levers swing wider than the car, "
-        "far more room than a production cowl offers. The maximum-coverage version is the same mechanism tuned for the last half point.</p>"},
+        "far more room than a production cowl offers. The maximum-coverage version is the same mechanism tuned for the last half point. "
+        f"Its toggles are driven past dead centre, so the waiting blade backs off up to {REST['twin_max']['nominal'][0]['backoff_mm']:.0f} mm and comes back while the other one crosses.</p>"
+        "<p style='margin-top:8px'><b>Still at rest:</b> the same arms and blades with a dwell drive instead of the toggle. On each side a small four-bar on the motor crank "
+        "carries a point that runs along a circular arc for 140° of every turn. A link exactly as long as the arc's radius joins that point to a lever on the arm, "
+        "and at park the lever's pin sits at the arc's centre, so while the point runs along the arc the arm cannot move. "
+        f"Each blade stays within {REST['twin_still']['nominal'][0]['window_mm']:.2f} mm of its parked position for 140° of every turn, and spends the rest of the turn on one stroke out and back. "
+        f"Built to ±0.1 mm it moves {REST['twin_still']['as_built']['0.1']['window_mm_median']:.1f} mm in a typical copy and at most {REST['twin_still']['as_built']['0.1']['window_mm_max']:.0f} mm. "
+        "The cost is a faster stroke: each blade has the other 220° of the turn to wipe in.</p>"},
     {"title": "How the articulated layout works", "html":
         f"<p>One post {x['depth']:.0f} mm below the glass, about {abs(x['px']):.0f} mm to the driver's side of centre, carries a primary arm. "
         f"The 650 mm blade is fixed on it and sweeps a fan through {abs(x['swing']):.0f}°, driven by a crank and rod as in any wiper. "
@@ -73,7 +81,7 @@ notes = [
         f"<li>The relaxed ten-bar needs ±0.25 mm; the ten-bar and both cam designs ±0.1 mm; the maximum-coverage ten-bar ±0.05 mm.</li>"
         f"<li>The upright-blade design was tuned with build errors in the loop and passes at ±{tolmm('twin_toggle'):g} mm; "
         f"a parked blade can then show by up to {-TOL['twin_toggle']['levels']['0.5']['park_margin_mm'][0]:.0f} mm at the edge of the see-through area, and stays fully hidden at ±{TOL['twin_toggle']['needs_mm_hidden']:g} mm. "
-        f"Its maximum-coverage version needs ±{tolmm('twin_max'):g} mm.</li></ul>"},
+        f"Its maximum-coverage versions need ±{tolmm('twin_max'):g} mm (toggle drive) and ±{tolmm('twin_still'):g} mm (dwell drive).</li></ul>"},
     {"title": "What the numbers mean", "html":
         "<ul><li>See-through area is the glass inside the black frit band, 0.94 m² in the model. The whole glass is 1.25 m².</li>"
         "<li>Coverage counts every point a blade passes over during one motor revolution, out and return strokes together. "
@@ -137,6 +145,9 @@ if os.path.exists('results/physics.json'):
         f"<li>The upright-blade design runs at {f('twin_toggle', hw)} wipes per minute on wet glass and {f('twin_toggle', hd)} on dry with the same motor. "
         f"Its blades are longer and its moving parts weigh {m['twin_toggle']['moving_mass_kg']:.1f} kg against {m['stock']['moving_mass_kg']:.1f} kg; "
         f"joint forces reach {max(m['twin_toggle']['joints_peak_N'].values()) / 1000:.1f} kN.</li>"
+        f"<li>The still-at-rest version wipes {f('twin_still', hw)} times a minute on wet glass and {f('twin_still', hd)} on dry. "
+        f"Its strokes are squeezed into 220° of the turn, so the gearbox peaks reach {m['twin_still']['motor'][hw]['tau_peak'] / stall_hi:.2f} of the stall rating, "
+        f"and low and high come out {m['twin_still']['motor'][hw]['cpm'] - m['twin_still']['motor']['stock-class, low/wet']['cpm']:.1f} apart, just short of the legal 15.</li>"
         "</ul>"})
-n = build(order=order, lede=lede, notes=notes, kpis=kpis, start='twin_toggle', extra={'physics': physics})
+n = build(order=order, lede=lede, notes=notes, kpis=kpis, start='twin_still', extra={'physics': physics})
 print('viewer bytes', n)

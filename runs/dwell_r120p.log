@@ -1,0 +1,7 @@
+  elitist start 0.1065
+  elitist sigma 0.002: best 0.8056
+  elitist sigma 0.0012: best 0.8083
+  elitist sigma 0.0007: best 0.8092
+dwell_r120p score 0.8092 {'min_trans_deg': 29.995, 'cov_glass': 0.78, 'cov_dlo': 0.94, 'zone_A': 0.928, 'zone_B': 0.929, 'zone_C': 0.998, 'blade_out_mm': 0.486, 'link_out_mm': 0.148, 'min_clear_mm': 10.071, 'park_viol_mm': -0.024, 'feasible': False} extra_pen 0.1309
+sensitivity rss 40.7 mm tip speed [770, 770]
+{'p1x': -752.4, 'depth1': 822.5, 'p2x': -729.0, 'depth2': 803.3, 'a1': 965.5, 'a2': 930.7, 'h': 30.9, 'th_park': 88.0, 'mount_x': 89.4, 'mount_y': -55.3, 'bang': 136.3, 'blade_len': 768.8, 'mdepth': 574.5, 'rc': 138.4, 'psi': 163.7, 'bx': 898.7, 'bdepth': 888.1, 'cl': 1296.7, 'rr': 711.0, 'cx': -441.6, 'cy': 671.3, 'wc': -8.1}

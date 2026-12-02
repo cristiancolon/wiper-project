@@ -1,0 +1,5 @@
+rep 0 {'ratio': np.float64(0.00261), 'e': np.float64(0.0046), 'd': np.float64(1.7611), 'R': 1.83059, 'trans': np.float64(35.00002), 'span': 99.99942, 'outward': False, 'wrong_side': np.float64(-0.00536), 'score': np.float64(0.00261)}
+rep 1 {'ratio': np.float64(0.03042), 'e': np.float64(0.03917), 'd': np.float64(1.28769), 'R': 2.04692, 'trans': np.float64(35.0), 'span': 100.0, 'outward': False, 'wrong_side': np.float64(-0.04124), 'score': np.float64(0.03042)}
+rep 2 {'ratio': np.float64(0.00261), 'e': np.float64(0.00461), 'd': np.float64(1.76533), 'R': 1.83485, 'trans': np.float64(35.0), 'span': 99.99997, 'outward': False, 'wrong_side': np.float64(-0.00538), 'score': np.float64(0.00261)}
+dwell_arc180p W 180.0 sign 1 {'ratio': np.float64(0.00261), 'e': np.float64(0.00461), 'd': np.float64(1.76533), 'R': 1.83485, 'O': [7.534993392003849, 5.971362354300243], 'trans': np.float64(35.0), 'span': 99.99997, 'outward': False, 'wrong_side': np.float64(-0.00538), 'score': np.float64(0.00261)}
+{'g': 4.0811, 'l': 5.1102, 'r': 5.1358, 'cx': 7.559, 'cy': -4.4729, 'a0': 90.2411}

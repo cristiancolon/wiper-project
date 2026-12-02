@@ -1,0 +1,497 @@
+{
+ "id": "twin_still",
+ "rank": 11,
+ "kind": "TwinDwell",
+ "name": "Upright blades, still at rest",
+ "tag": "highest coverage \u00b7 parked blades hold still \u00b7 two 778 mm blades \u00b7 needs \u00b10.1 mm",
+ "blurb": "The maximum-coverage upright-blade layout with a new drive. A small four-bar on the motor crank carries a point that runs along an almost perfect circular arc for 140\u00b0 of every motor turn. A link as long as that arc's radius joins the point to a lever on the arm, and the lever's pin sits at the arc's centre, so while the point runs along the arc the arm cannot move. Each parked blade holds still to within 0.65 mm, where the toggle version's waiting blade backed off up to 70 mm. The cost is a faster stroke.",
+ "spec": {
+  "name": "Upright blades, still at rest",
+  "description": "",
+  "points": {
+   "M": {
+    "type": "ground",
+    "xy": [
+     0.0,
+     -309.2502782996073
+    ]
+   },
+   "P1L": {
+    "type": "ground",
+    "xy": [
+     -751.5057826458939,
+     -624.3222973035037
+    ]
+   },
+   "P2L": {
+    "type": "ground",
+    "xy": [
+     -735.9972741780102,
+     -575.0831229756998
+    ]
+   },
+   "SL": {
+    "type": "ground",
+    "xy": [
+     -32.39631065184233,
+     -525.075093319103
+    ]
+   },
+   "QL": {
+    "type": "crank",
+    "center": "M",
+    "r": 68.7791836223783,
+    "phase_deg": 39.23454608376079,
+    "dir": 1.0
+   },
+   "UL": {
+    "type": "dyad",
+    "a": "QL",
+    "b": "SL",
+    "la": 290.7584354631477,
+    "lb": 275.7917114314092,
+    "sign": -1
+   },
+   "CL": {
+    "type": "rigid",
+    "a": "QL",
+    "b": "UL",
+    "xy": [
+     516.5348079830046,
+     205.26018598986957
+    ]
+   },
+   "NL": {
+    "type": "dyad",
+    "a": "CL",
+    "b": "P1L",
+    "la": 283.8601020412995,
+    "lb": 153.05333276644018,
+    "sign": 1
+   },
+   "EL": {
+    "type": "rigid",
+    "a": "P1L",
+    "b": "NL",
+    "xy": [
+     -679.4319108569028,
+     722.9533818675824
+    ]
+   },
+   "FL": {
+    "type": "dyad",
+    "a": "EL",
+    "b": "P2L",
+    "la": 30.229901037041216,
+    "lb": 919.4472068947546,
+    "sign": 1
+   },
+   "TL": {
+    "type": "rigid",
+    "a": "EL",
+    "b": "FL",
+    "xy": [
+     105.87803167681409,
+     -86.26425380524302
+    ]
+   },
+   "AL": {
+    "type": "rigid",
+    "a": "EL",
+    "b": "FL",
+    "xy": [
+     105.87803167681409,
+     -86.26425380524302
+    ]
+   },
+   "BL": {
+    "type": "rigid",
+    "a": "EL",
+    "b": "FL",
+    "xy": [
+     -403.6686561627738,
+     501.8763868967104
+    ]
+   },
+   "P1R": {
+    "type": "ground",
+    "xy": [
+     751.5057826458939,
+     -624.3222973035037
+    ]
+   },
+   "P2R": {
+    "type": "ground",
+    "xy": [
+     735.9972741780102,
+     -575.0831229756998
+    ]
+   },
+   "SR": {
+    "type": "ground",
+    "xy": [
+     32.39631065184233,
+     -525.075093319103
+    ]
+   },
+   "QR": {
+    "type": "crank",
+    "center": "M",
+    "r": 68.7791836223783,
+    "phase_deg": 140.7654539162392,
+    "dir": 1.0
+   },
+   "UR": {
+    "type": "dyad",
+    "a": "QR",
+    "b": "SR",
+    "la": 290.7584354631477,
+    "lb": 275.7917114314092,
+    "sign": 1
+   },
+   "CR": {
+    "type": "rigid",
+    "a": "QR",
+    "b": "UR",
+    "xy": [
+     516.5348079830046,
+     -205.26018598986957
+    ]
+   },
+   "NR": {
+    "type": "dyad",
+    "a": "CR",
+    "b": "P1R",
+    "la": 283.8601020412995,
+    "lb": 153.05333276644018,
+    "sign": -1
+   },
+   "ER": {
+    "type": "rigid",
+    "a": "P1R",
+    "b": "NR",
+    "xy": [
+     -679.4319108569027,
+     -722.9533818675825
+    ]
+   },
+   "FR": {
+    "type": "dyad",
+    "a": "ER",
+    "b": "P2R",
+    "la": 30.229901037041216,
+    "lb": 919.4472068947546,
+    "sign": -1
+   },
+   "TR": {
+    "type": "rigid",
+    "a": "ER",
+    "b": "FR",
+    "xy": [
+     105.87803167681409,
+     86.26425380524302
+    ]
+   },
+   "AR": {
+    "type": "rigid",
+    "a": "ER",
+    "b": "FR",
+    "xy": [
+     105.87803167681409,
+     86.26425380524302
+    ]
+   },
+   "BR": {
+    "type": "rigid",
+    "a": "ER",
+    "b": "FR",
+    "xy": [
+     -403.6686561627738,
+     -501.8763868967104
+    ]
+   }
+  },
+  "wipers": [
+   {
+    "name": "driver-side blade",
+    "blade": [
+     "AL",
+     "BL"
+    ],
+    "body": [
+     [
+      "P1L",
+      "EL"
+     ],
+     [
+      "P2L",
+      "FL"
+     ],
+     [
+      "EL",
+      "FL"
+     ],
+     [
+      "EL",
+      "TL"
+     ],
+     [
+      "FL",
+      "TL"
+     ]
+    ],
+    "color": "#1f77b4",
+    "blade_len": 778.1691592022898
+   },
+   {
+    "name": "passenger-side blade",
+    "blade": [
+     "AR",
+     "BR"
+    ],
+    "body": [
+     [
+      "P1R",
+      "ER"
+     ],
+     [
+      "P2R",
+      "FR"
+     ],
+     [
+      "ER",
+      "FR"
+     ],
+     [
+      "ER",
+      "TR"
+     ],
+     [
+      "FR",
+      "TR"
+     ]
+    ],
+    "color": "#d95f02",
+    "blade_len": 778.1691592022898
+   }
+  ],
+  "drive_links": [
+   [
+    "M",
+    "QL"
+   ],
+   [
+    "QL",
+    "UL"
+   ],
+   [
+    "UL",
+    "SL"
+   ],
+   [
+    "QL",
+    "CL"
+   ],
+   [
+    "UL",
+    "CL"
+   ],
+   [
+    "CL",
+    "NL"
+   ],
+   [
+    "NL",
+    "P1L"
+   ],
+   [
+    "M",
+    "QR"
+   ],
+   [
+    "QR",
+    "UR"
+   ],
+   [
+    "UR",
+    "SR"
+   ],
+   [
+    "QR",
+    "CR"
+   ],
+   [
+    "UR",
+    "CR"
+   ],
+   [
+    "CR",
+    "NR"
+   ],
+   [
+    "NR",
+    "P1R"
+   ]
+  ],
+  "park_deg": 0.0,
+  "meta": {
+   "rest_window_deg": [
+    -25.47114371947788,
+    114.52885628052212
+   ],
+   "family": "TwinDwell",
+   "x": [
+    -751.5057826458939,
+    818.3222973037615,
+    -735.9972741780102,
+    762.6132931301106,
+    992.113558945969,
+    919.4472068947546,
+    30.229901037041216,
+    87.89424529600115,
+    105.87803167681409,
+    -86.26425380524302,
+    130.90463494495032,
+    778.1691592022898,
+    309.2502782996073,
+    68.7791836223783,
+    39.23454608376079,
+    -32.39631065184233,
+    525.4163179297082,
+    290.7584354631477,
+    275.7917114314092,
+    516.5348079830046,
+    205.26018598986957,
+    44.52885628052212
+   ],
+   "drive_L": {
+    "lever": 153.05333276644018,
+    "lever_off": -133.2224595817193,
+    "link": 283.8601020412995,
+    "crank": 68.7791836223783,
+    "coupler": 290.7584354631477,
+    "rocker": 275.7917114314092
+   },
+   "drive_R": {
+    "lever": 153.05333276644018,
+    "lever_off": -226.7775404182807,
+    "link": 283.8601020412995,
+    "crank": 68.7791836223783,
+    "coupler": 290.7584354631477,
+    "rocker": 275.7917114314092
+   },
+   "dwell_mm": 0.6454671734538445,
+   "rest_sensitivity_mm": null,
+   "dwell_deg": 140.0,
+   "drive_above_glass_mm": 0.0,
+   "extra_penalty": 0.0,
+   "links": 13,
+   "joints": 19
+  }
+ },
+ "res": {
+  "assembled": true,
+  "fail_frac": 0.0,
+  "deficit": 0.0,
+  "min_trans_deg": 30.142748040460265,
+  "cov_glass": 0.8414620418084539,
+  "cov_dlo": 0.9995662543200285,
+  "per_blade_dlo": [
+   0.7089485851094708,
+   0.7089443327161944
+  ],
+  "zone_A": 1.0,
+  "zone_B": 1.0,
+  "zone_C": 1.0,
+  "cov_dlo_driver_half": 0.999566256164478,
+  "cov_dlo_passenger_half": 0.9995662524755635,
+  "overlap_dlo": 0.41832666350563663,
+  "blade_out_mm": 0.25505447191663677,
+  "link_out_mm": 0.0,
+  "min_clear_mm": 125.4123963171626,
+  "park_viol_mm": -0.7250689283194021,
+  "collide_frac": 0.0,
+  "blade_out_frac": 0.0,
+  "blade_len": [
+   778.1691592022897,
+   778.1691592022897
+  ],
+  "mid_travel_mm": [
+   1879.4649496534685,
+   1879.4649496534678
+  ],
+  "max_tip_speed_mm_per_rad": [
+   1558.7170044154182,
+   1558.7170044164668
+  ],
+  "feasible": true,
+  "feasible_final": true
+ },
+ "x": [
+  -751.5057826458939,
+  818.3222973037615,
+  -735.9972741780102,
+  762.6132931301106,
+  992.113558945969,
+  919.4472068947546,
+  30.229901037041216,
+  87.89424529600115,
+  105.87803167681409,
+  -86.26425380524302,
+  130.90463494495032,
+  778.1691592022898,
+  309.2502782996073,
+  68.7791836223783,
+  39.23454608376079,
+  -32.39631065184233,
+  525.4163179297082,
+  290.7584354631477,
+  275.7917114314092,
+  516.5348079830046,
+  205.26018598986957,
+  44.52885628052212
+ ],
+ "names": [
+  "p1x",
+  "depth1",
+  "p2x",
+  "depth2",
+  "a1",
+  "a2",
+  "h",
+  "th_park",
+  "mount_x",
+  "mount_y",
+  "bang",
+  "blade_len",
+  "mdepth",
+  "rc",
+  "psi",
+  "bx",
+  "bdepth",
+  "cl",
+  "rr",
+  "cx",
+  "cy",
+  "wc"
+ ],
+ "family": "TwinDwell",
+ "kw": {
+  "sign": 1,
+  "sign4": -1,
+  "dwell_deg": 140.0,
+  "dwell_tol": 0.7,
+  "w_dwell": 0.05
+ },
+ "links": 13,
+ "joints": 19,
+ "cfg": {
+  "park_any": 1
+ },
+ "tol": {
+  "needs_mm": 0.1,
+  "rss_mm": 56.161840083346064,
+  "needs_mm_precise_cam": null,
+  "needs_mm_hidden": null
+ }
+}

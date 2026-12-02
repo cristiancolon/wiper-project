@@ -292,6 +292,46 @@ def test_toggle_drive_rests_at_the_pillar():
         assert np.allclose(late[:, names.index(nm + "R")], a[:, names.index(nm + "R")], atol=1e-6)
 
 
+def test_dwell_drive_holds_the_arm_still():
+    # the coupler point C of the small four-bar runs along a near-circular arc over the rest window; the
+    # C-N link is as long as the arc's radius and N sits at the arc's centre, so N, and with it the arm,
+    # stays put while C runs along the arc
+    import json
+    d = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results", "designs", "twin_still.json")))
+    fam = families.TwinDwell(**d["kw"])
+    x = np.array(d["x"])
+    m = fam.build(x)
+    c = compile_spec(m.spec)
+    names = list(m.spec["points"])
+    meta = m.spec["meta"]
+    lo, hi = meta["rest_window_deg"]
+    assert lo < 0.0 < hi and hi - lo == 140.0                  # the park angle lies inside the rest window
+    ph = np.radians(np.linspace(lo, hi, 281))
+    pts, ok, _, _ = solve_points(c.ops, c.par, ph, c.aux)
+    assert ok.all()
+    C, N, P1 = (pts[:, names.index(k)] for k in ("CL", "NL", "P1L"))
+    R = meta["drive_L"]["link"]
+    O, R_fit = fam.drive_geometry(x)[:2]
+    assert abs(R - R_fit) < 1e-9
+    assert np.abs(np.linalg.norm(C - O, axis=1) - R).max() < 0.002 * R           # C stays on the arc
+    assert np.linalg.norm(N - O, axis=1).max() < 0.002 * R                       # N stays at its centre
+    ang = np.degrees(np.arctan2(N[:, 1] - P1[:, 1], N[:, 0] - P1[:, 0]))
+    assert np.ptp(ang) < 0.06                                                    # the arm turns about 0.05 degree in all
+    full, ok, _, _ = solve_points(c.ops, c.par, np.linspace(0, 2 * math.pi, 720, endpoint=False), c.aux)
+    assert ok.all()
+    for nm in ("AL", "BL"):
+        p = full[:, names.index(nm)]
+        travel = np.linalg.norm(p - p[0], axis=1).max()
+        rest = np.linalg.norm(pts[:, names.index(nm)] - p[0], axis=1).max()
+        assert travel > 500.0 and rest < 1.0 and rest <= meta["dwell_mm"] + 0.05
+    # the right half is the left half's mirror image, run backwards in time: right at -phi = mirror of left at phi
+    k = np.arange(720)
+    for nm in ("A", "B", "C", "N"):
+        l = full[:, names.index(nm + "L")] * np.array([-1.0, 1.0])
+        r = full[(-k) % 720, names.index(nm + "R")]
+        assert np.allclose(l, r, atol=1e-6)
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

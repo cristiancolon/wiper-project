@@ -34,6 +34,11 @@ def cowl_v(u):
     return _COWL["cy"] - math.sqrt(_COWL["R"] ** 2 - au ** 2)
 
 
+def cowl_v_np(u):
+    au = np.minimum(np.abs(np.asarray(u, float)), _COWL["half"])
+    return _COWL["cy"] - np.sqrt(_COWL["R"] ** 2 - au ** 2)
+
+
 def pivot_xy(px, depth):
     """A ground pivot ``depth`` mm below the glass bottom edge at lateral position px."""
     return (px, cowl_v(px) - depth)
@@ -1204,6 +1209,187 @@ class TwinToggle(Family):
         m.spec["meta"].update({"family": "TwinToggle", "x": x, "drive_L": iL, "drive_R": iR, "toggle_pivots": [rL, rR],
                                "extra_penalty": pL + pR, "links": 13, "joints": 19})
         return m
+
+
+def _dyad_np(a, b, la, lb, sg):
+    """Vectorised RRR dyad, same convention as linkage.solve_points (NaN where it does not close)."""
+    d = b - a
+    dist = np.hypot(d[..., 0], d[..., 1])
+    e = d / dist[..., None]
+    n = np.stack([-e[..., 1], e[..., 0]], -1)
+    xx = (la * la - lb * lb + dist * dist) / (2 * dist)
+    h = np.sqrt(la * la - xx * xx)
+    return a + xx[..., None] * e + sg * h[..., None] * n
+
+
+def _rigid_np(a, b, x, y):
+    d = b - a
+    e = d / np.hypot(d[..., 0], d[..., 1])[..., None]
+    n = np.stack([-e[..., 1], e[..., 0]], -1)
+    return a + x * e + y * n
+
+
+def _fit_circle(p):
+    """Least-squares circle through points p (k, 2): centre, radius."""
+    A = np.column_stack([2 * p[:, 0], 2 * p[:, 1], np.ones(len(p))])
+    b = (p ** 2).sum(1)
+    (cx, cy, c), *_ = np.linalg.lstsq(A, b, rcond=None)
+    return np.array([cx, cy]), math.sqrt(max(c + cx * cx + cy * cy, 0.0))
+
+
+class TwinDwell(Family):
+    """Two upright blades on four-bar arms, as TwinToggle, but each blade truly stands still while it rests.
+
+    Each side is driven by a dwell six-bar.  A crank pin on the motor crank drives a four-bar
+    (coupler Q-U, rocker S-U).  A point C on that coupler traces a closed curve which, for
+    ``dwell_deg`` degrees of every motor revolution, runs along an almost exact circular arc.  A link
+    C-N whose length is the arc's radius joins C to a lever N on the main arm, and N sits at the arc's
+    centre when the blade stands at its pillar.  While C runs along the arc the link only swings about
+    N, so the arm does not move; when C leaves the arc it pulls the arm across the glass and back.
+
+    The motor sits on the centreline.  The right half is the mirror image of the left run backwards in
+    time (one crank turning one way serves both): the right blade at motor angle phi is the mirror of the
+    left blade at -phi.  The left blade rests on the window centred at ``wc`` (motor degrees), the right
+    one on the window centred at -wc; at the park angle (0) both rest.
+
+    x = [p1x, depth1, p2x, depth2, a1, a2, h, th_park, mount_x, mount_y, bang, blade_len,   (carrier, as TwinToggle)
+         mdepth, rc, psi, bx, bdepth, cl, rr, cx, cy, wc]
+        mdepth: motor depth below the glass (centreline);  rc, psi: crank-pin radius and phase (left);
+        bx, bdepth: rocker pivot S;  cl: coupler Q-U;  rr: rocker S-U;  cx, cy: coupler point C in the
+        coupler frame (origin Q, x towards U);  wc: centre of the left blade's rest window.
+    The arm lever (length and angle) and the C-N link length follow from the circle fitted to C's path
+    over the rest window, so the dwell is built in; what is left is the fit error, which is measured as
+    the largest movement of a blade end over the rest window (``meta['dwell_mm']``) and penalised above
+    ``dwell_tol`` mm.
+    """
+
+    names = ["p1x", "depth1", "p2x", "depth2", "a1", "a2", "h", "th_park", "mount_x", "mount_y", "bang", "blade_len",
+             "mdepth", "rc", "psi", "bx", "bdepth", "cl", "rr", "cx", "cy", "wc"]
+    spec_tolerance = True
+
+    def __init__(self, sign=1, sign4=1, dwell_deg=170.0, dwell_tol=0.3, w_dwell=0.01, max_len=800.0, max_arm=2000.0,
+                 max_depth=900.0, cowl_gap=10.0, w_sens=0.0, sens_allow=0.0):
+        self.sign, self.sign4, self.W, self.tol, self.wd = sign, sign4, dwell_deg, dwell_tol, w_dwell
+        self.w_sens, self.sens_allow = w_sens, sens_allow
+        self.max_depth, self.cowl_gap = max_depth, cowl_gap
+        self.lo = np.array([-899, 15, -899, 15, 100, 100, 30, -360, -1500, -1500, -180, 300,
+                            15, 10, -360, -899, 15, 20, 20, -2000, -2000, -180], float)
+        self.hi = np.array([899, max_depth, 899, max_depth, max_arm, max_arm, 1800, 360, 1500, 1500, 180, max_len,
+                            max_depth, 400, 360, 899, max_depth, 2000, 2000, 2000, 2000, 180], float)
+
+    def drive_geometry(self, x, n=241):
+        """Circle fitted to the left coupler point over the rest window: centre, radius, window angles (rad)."""
+        (mdepth, rc, psi, bx, bdepth, cl, rr, cx, cy, wc) = [float(v) for v in x[12:22]]
+        Mxy = np.array(pivot_xy(0.0, mdepth)); B = np.array(pivot_xy(bx, bdepth))
+        ph = np.radians(np.linspace(wc - self.W / 2, wc + self.W / 2, n))
+        Q = Mxy + rc * np.stack([np.cos(ph + math.radians(psi)), np.sin(ph + math.radians(psi))], -1)
+        T = _dyad_np(Q, B[None, :], cl, rr, self.sign4)
+        C = _rigid_np(Q, T, cx, cy)
+        if not np.isfinite(C).all():
+            return None
+        O, R = _fit_circle(C)
+        return O, R, ph, C
+
+    def _half(self, m, tag, sg, x, geo, color, name):
+        from .designs import add_fourbar_arm
+        (p1x, d1, p2x, d2, a1, a2, h, th_park, mount_x, mount_y, bang, blade_len,
+         mdepth, rc, psi, bx, bdepth, cl, rr, cx, cy, wc) = x
+        O, R, ph, C = geo
+        P1 = m.ground(f"P1{tag}", *pivot_xy(sg * p1x, d1))
+        P2 = m.ground(f"P2{tag}", *pivot_xy(sg * p2x, d2))
+        B = m.ground(f"S{tag}", *pivot_xy(sg * bx, bdepth))           # rocker pivot (A, B name the blade ends)
+        p1 = np.array(m.spec["points"][P1]["xy"])
+        Os = np.array([sg * O[0], O[1]])
+        thp = th_park if sg > 0 else 180.0 - th_park
+        lv = float(np.hypot(*(Os - p1)))
+        lo = math.degrees(math.atan2(Os[1] - p1[1], Os[0] - p1[0])) - thp
+        Q = m.crank(f"Q{tag}", "M", rc, phase_deg=psi if sg > 0 else 180.0 - psi, direction=1.0)
+        T = m.dyad(f"U{tag}", Q, B, cl, rr, int(sg * self.sign4))
+        Cn = m.rigid(f"C{tag}", Q, T, cx, sg * cy)
+        # branch of N: the intersection that sits at the circle centre mid-window
+        Cm = C[len(C) // 2]
+        Cm = np.array([sg * Cm[0], Cm[1]])
+        cands = [_dyad_np(Cm[None, :], p1[None, :], R, lv, s)[0] for s in (1, -1)]
+        sN = 1 if np.linalg.norm(cands[0] - Os) <= np.linalg.norm(cands[1] - Os) else -1
+        N = m.dyad(f"N{tag}", Cn, P1, R, lv, sN)
+        m.drive(("M", Q), (Q, T), (T, B), (Q, Cn), (T, Cn), (Cn, N), (N, P1))
+        add_fourbar_arm(m, tag, P1, N, lo, P2, a1, a2, h, blade_len, mount_x, sg * mount_y, sg * bang,
+                        attach_frac=0.0, sign=int(sg) * self.sign, color=color, name=name)
+        return {"lever": lv, "lever_off": lo, "link": R, "crank": rc, "coupler": cl, "rocker": rr}
+
+    def build(self, x, name="two upright blades, dwell drive"):
+        from .linkage import compile_spec, solve_points
+        x = [float(v) for v in x]
+        geo = self.drive_geometry(x)
+        if geo is None:
+            raise ValueError("four-bar does not close over the rest window")
+        m = Mechanism(name)
+        m.ground("M", *pivot_xy(0.0, x[12]))
+        iL = self._half(m, "L", 1.0, x, geo, COL["D"], "driver-side blade")
+        iR = self._half(m, "R", -1.0, x, geo, COL["P"], "passenger-side blade")
+        m.set_park(0.0)
+        # rest-window check on the left half (the right half is its mirror image in time)
+        c = compile_spec(m.spec)
+        W, wc = self.W, x[21]
+        ph = np.radians(np.linspace(wc - W / 2, wc + W / 2, 241))
+        pts, ok, _, _ = solve_points(c.ops, c.par, np.concatenate([[0.0], ph]), c.aux)
+        ia, ib = c.blades[0]
+        dev = max(np.linalg.norm(pts[1:, ia] - pts[0, ia], axis=1).max(), np.linalg.norm(pts[1:, ib] - pts[0, ib], axis=1).max())
+        if not ok.all():
+            dev = 1e3
+        inside = min(0.0, 0.5 * W - 5.0 - abs(wc))           # the park angle must lie inside both rest windows
+        pen = self.wd * max(0.0, dev - self.tol) + 0.01 * (-inside)
+        # drive parts stay below the glass, pivots within the allowed depth
+        full = np.radians(np.linspace(0, 360, 361))
+        pf, okf, _, _ = solve_points(c.ops, c.par, full, c.aux)
+        idx = {nm: i for i, nm in enumerate(c.names)}
+        above = 0.0
+        for nm in ("QL", "UL", "CL", "NL"):
+            p = pf[:, idx[nm]]
+            above = max(above, float(np.max(p[:, 1] - (cowl_v_np(p[:, 0]) - self.cowl_gap))))
+        pen += 0.002 * max(0.0, above)
+        for px_, dep in ((x[15], x[16]), (0.0, x[12])):
+            pen += 0.002 * max(0.0, dep - self.max_depth) + 0.002 * max(0.0, 15.0 - dep) + 0.002 * max(0.0, abs(px_) - 899.0)
+        m.spec["meta"]["rest_window_deg"] = [wc - W / 2, wc + W / 2]
+        sens = self.rest_sensitivity(m.spec) if (self.w_sens > 0 and dev < 50.0) else None
+        if sens is not None:
+            pen += self.w_sens * max(0.0, sens - self.sens_allow)
+        m.spec["meta"].update({"family": "TwinDwell", "x": x, "drive_L": iL, "drive_R": iR, "dwell_mm": float(dev),
+                               "rest_sensitivity_mm": sens,
+                               "dwell_deg": W, "rest_window_deg": [wc - W / 2, wc + W / 2], "drive_above_glass_mm": above,
+                               "extra_penalty": pen, "links": 13, "joints": 19})
+        return m
+
+
+    @staticmethod
+    def rest_sensitivity(spec, t=0.1, n=71):
+        """How much build errors spoil the rest: root-sum-square over the left half's drawing dimensions
+        (+/- t mm, +/- 0.4 t degrees, uniform) of the change in blade-end movement over the rest window,
+        to first order."""
+        from .linkage import compile_spec, solve_points
+        from .robust import spec_dims, spec_perturbed
+        lo, hi = spec["meta"]["rest_window_deg"]
+        ph = np.radians(np.concatenate([[0.0], np.linspace(lo, hi, n)]))
+
+        def rest(sp):
+            c = compile_spec(sp)
+            p, ok, _, _ = solve_points(c.ops, c.par, ph, c.aux)
+            ia, ib = c.blades[0]
+            return np.concatenate([p[1:, ia] - p[0, ia], p[1:, ib] - p[0, ib]], 1)
+        dims = spec_dims(spec)
+        r0 = rest(spec)
+        tot = 0.0
+        for i, (nm, fld, kind) in enumerate(dims):
+            if not (nm.endswith("L") or nm == "M"):
+                continue
+            e = np.zeros(len(dims)); e[i] = t if kind == "len" else 0.4 * t
+            dl = rest(spec_perturbed(spec, dims, e).spec) - r0
+            mv = max(np.linalg.norm(dl[:, :2], axis=1).max(), np.linalg.norm(dl[:, 2:], axis=1).max())
+            if np.isfinite(mv):
+                tot += mv * mv / 3.0
+            else:
+                tot += 1e4
+        return float(math.sqrt(tot))
 
 
 class SimpleArmsFree(Family):

@@ -17,12 +17,19 @@ area, and 100.0% in a version that needs tighter tolerances.**
 * One blade of about 755 mm stands at each side edge, inside the black band.
   Each is carried across on a four-bar below the glass: it starts upright,
   leans over as it goes, and sweeps past the centreline and back.
-* The two blades take turns in the middle. A toggle in each drive holds a
-  blade at its pillar while the other one crosses the centreline, so the two
-  strokes overlap and no strip is left between them.
+* The two blades take turns in the middle: one is past the centreline only
+  while the other is back on its own side, so the two strokes overlap and no
+  strip is left between them.
+* In the 100.0% version the parked blades now stand still. A dwell drive
+  (a small four-bar whose coupler point runs along a circular arc) holds
+  each blade within 0.65 mm of its parked position for 140 degrees of every
+  motor turn; the rest of the turn is one stroke out and back. The first
+  100.0% version used a toggle, and its waiting blade backed off up to 70 mm
+  and came back while the other blade crossed. See
+  [Holding the parked blades still](#holding-the-parked-blades-still).
 * Pin joints only, one motor crank, 13 moving links. The 99.4% version keeps
   the wipers apart and on the glass when every dimension is off by up to
-  ±0.5 mm. The 100.0% version needs ±0.1 mm.
+  ±0.5 mm. The 100.0% versions need ±0.1 mm.
 * The price is size: the pivots sit up to 0.9 m below the lower edge of the
   glass and the drive levers swing wider than the car. Packaging was
   excluded from the brief.
@@ -54,7 +61,8 @@ The factory layout wipes about 73%.
 | Cam-driven fold (best with stock blades) | 650 + 450 mm | 97.8% | 83.6% | 98.5 / 99.5 / 100 | 14 mm | 3.0x | 51 / 39 | 8 + cam | ±0.1 mm |
 | Upright blades, plain drive | 736 + 736 mm, side park | 94.0% | 75.6% | 94.5 / 95.0 / 100 | 12 mm | 0.6x | 58 / 50 | 9 | ±0.25 mm |
 | **Upright blades, staggered strokes** (recommended) | 755 + 755 mm, side park | **99.4%** | 81.6% | 100 / 100 / 100 | 143 mm | 1.8x | 51 / 39 | 13 | ±0.5 mm |
-| **Upright blades, maximum coverage** | 780 + 780 mm, side park | **100.0%** | 84.3% | 100 / 100 / 100 | 35 mm | 1.6x | 52 / 39 | 13 | ±0.1 mm |
+| Upright blades, maximum coverage (toggle drive; the waiting blade backs off 70 mm) | 780 + 780 mm, side park | 100.0% | 84.3% | 100 / 100 / 100 | 35 mm | 1.6x | 52 / 39 | 13 | ±0.1 mm |
+| **Upright blades, still at rest** (dwell drive) | 778 + 778 mm, side park | **100.0%** | 84.1% | 100 / 100 / 100 | 125 mm | 2.0x | 49 / 35 | 13 | ±0.1 mm |
 
 How to read it:
 
@@ -66,15 +74,16 @@ How to read it:
   stay on the glass, and transmission angles are at least 30 degrees.
 * The whole glass can never be wiped completely: blades have to stay 12 mm
   inside its edge, and the black band is where they park.
-* The 100.0% row is 99.98% at the finest resolution checked (2 mm grid, 1440
-  motor positions).
+* The 100.0% rows are 99.98% (toggle drive) and 99.96% (dwell drive) at the
+  finest resolution checked (2 mm grid, 1440 motor positions).
 * Legal areas are the US FMVSS 104 vision areas; the rule asks for 80 / 94 /
   99% wiped. The six-bar falls short on area B (92.5%); every other row
   passes.
 * Wipes per minute come from a force model of every design driven by a
   typical passenger-car wiper motor. The legal minimum on high is 45, tested
-  on wet glass. All designs reach it; the maximum-coverage ten-bar still fails
-  the rule that low and high be 15 apart.
+  on wet glass. All designs reach it. The maximum-coverage ten-bar and the
+  still-at-rest upright design fail the rule that low and high be 15 apart
+  (13.9 and 14.6).
 * Build accuracy is the loosest error level at which every randomly mis-built
   copy keeps the wipers apart and on the glass.
 * More coverage costs slower wiping with the same motor and much larger
@@ -155,6 +164,7 @@ recommended version)
 | Plain drive (no toggle; blades meet in the middle) | 94.0% | 2 x 736 mm | 9 | ±0.25 mm | 58 / 50 | 0.3 kN |
 | **Staggered strokes** (recommended) | **99.4%** | 2 x 755 mm | 13 | ±0.5 mm | 51 / 39 | 4.1 kN |
 | Staggered strokes, maximum coverage | 100.0% | 2 x 780 mm | 13 | ±0.1 mm | 52 / 39 | 2.4 kN |
+| **Maximum coverage, still at rest** (dwell drive) | **100.0%** | 2 x 778 mm | 13 | ±0.1 mm | 49 / 35 | 1.9 kN |
 
 * **Plain drive.** Each carrier is rocked straight from the crank by a rod,
   as in an ordinary wiper. The blades stay within 13 degrees of upright,
@@ -169,9 +179,14 @@ recommended version)
   mirror patch at the top and slivers along the bottom edge stay dry.
 * **Maximum coverage.** The same mechanism with the margins used up. It wipes
   everything, but the parked blades sit exactly at the edge of the black
-  band, and at ±0.1 mm a parked blade can show by up to 9 mm.
+  band, and at ±0.1 mm a parked blade can show by up to 9 mm. Its toggles
+  are driven past their dead centre, so while one blade crosses the middle
+  the other backs off up to 70 mm from its pillar and comes back.
+* **Still at rest.** The maximum-coverage carrier with a dwell drive in
+  place of the toggle: the waiting blade stays within 0.65 mm of its parked
+  position. See [Holding the parked blades still](#holding-the-parked-blades-still).
 
-All three have every body pivot within 0.9 m of the lower glass edge. Without
+All four have every body pivot within 0.9 m of the lower glass edge. Without
 that limit the same searches gave the same coverage with larger mechanisms
 (`runs/toggle_a*.json`, `runs/toggle_c6.json`, `runs/twin_p4.json`).
 
@@ -217,6 +232,110 @@ that limit the same searches gave the same coverage with larger mechanisms
   (`runs/toggle_m.json`): 99.6%.
 
 ![Upright blades, maximum coverage](results/twin_max.png)
+
+## Holding the parked blades still
+
+The toggle drive of the maximum-coverage upright design is driven past its
+dead centre, which buys the last half point of coverage. In the simulation
+that shows as a wiggle: while one blade crosses the middle, the other backs
+off up to 70 mm from its pillar and comes back. It is within 1 mm of its
+parked position for only 3 degrees of each motor turn. The dwell drive
+replaces the toggle and keeps everything else: the same arms, carrier bars
+and blades, the same pin joints only, the same 13 moving links.
+
+![How still the parked blades are](results/rest_motion.png)
+
+**How it works** (`TwinDwell` in `wipersim/families.py`)
+
+* On each side a small four-bar hangs off the motor crank: a 69 mm crank, a
+  291 mm coupler and a 276 mm rocker. The rocker pivots 525 mm below the
+  glass and 32 mm from the centreline; the motor sits on the centreline,
+  309 mm below.
+* A point on the coupler, 556 mm from the crank pin, traces a closed curve.
+  For 140 degrees of every crank turn that curve follows a circular arc very
+  closely.
+* A 284 mm link joins that point to a 153 mm lever on the main arm. The link
+  is exactly as long as the arc's radius, and at park the lever's pin sits at
+  the arc's centre. While the coupler point runs along the arc, the link only
+  swings about that pin, so the arm cannot move. Outside the window the
+  point leaves the circle, pulls the lever and sends the blade across.
+* The passenger-side four-bar does at motor angle -φ what the driver-side
+  one does at +φ. The driver-side blade rests from 25 degrees before the park
+  angle to 115 degrees after it, the passenger-side blade from 115 degrees
+  before to 25 degrees after. Both rest at the park angle.
+* Outside its rest window each blade makes one stroke out and back: its arm
+  reverses twice per motor turn, against four times with the toggle drive
+  (stroke plus back-off). The strokes overlap in time but the blades take
+  turns in the middle: the passenger-side blade is past the centreline from
+  102 to 175 degrees after park, the driver-side blade from 185 to 258. The
+  other blade is then near its pillar, leaving or coming back, and the two
+  never come closer than 125 mm.
+* 13 moving links (the crank, and per side a coupler, a rocker, a link, the
+  main arm, the control arm and the carrier with its blade) and 19 pin
+  joints, as in the toggle version.
+
+**How it was found.** A direct search over the drive's ten dimensions got
+stuck at 19 mm of rest movement, so the synthesis was split in three stages:
+
+1. `runs/dwell_arc.py`: four-bars at unit crank length whose coupler point
+   stays on a circle over the rest window and moves off it to one side only
+   during the rest of the turn. The best found strays from its circle by
+   0.05% of how far it moves off it.
+2. `runs/dwell_place.py`: that four-bar scaled, turned about the motor shaft
+   and timed against the arm. The link length and the lever are not free:
+   they follow from the circle, so every candidate has the dwell built in.
+3. `runs/free_polish.py TwinDwell`: all 22 dimensions polished in the full
+   rig, with the rest movement held under 0.7 mm and a cap on blade-tip
+   speed.
+
+**Results** (`runs/rest_motion.py`, `results/rest_motion.json`)
+
+| | Toggle drive (maximum coverage) | Dwell drive (still at rest) |
+|---|---|---|
+| See-through area wiped | 100.0% (99.98%) | 100.0% (99.96%) |
+| Largest movement of a parked blade while the other wipes | 70 mm | 0.65 mm |
+| Part of each motor turn a parked blade stays within 1 mm | 3 degrees | 143 degrees |
+| Same movement, 100 copies built to ±0.1 mm: median / worst | 70 / 73 mm | 2.6 / 8.4 mm |
+| Same, built to ±0.25 mm | 70 / 77 mm | 5.5 / 20 mm |
+| Closest approach of the two wipers | 35 mm | 125 mm |
+| Build accuracy needed to keep the wipers apart and on the glass | ±0.1 mm | ±0.1 mm |
+| Drive parts reach out to (car: 0.90 m each side) | 1.12 m each side | 0.75 m each side |
+| Fastest blade tip, against the factory layout | 1.6x | 2.0x |
+| Wipes per minute, stock-size motor: high wet / high dry / low wet | 52 / 39 / 36 | 49 / 35 / 35 |
+| Peak torque through the gearbox, high, wet | 10.6 N·m (0.41 of stall) | 23.0 N·m (0.89 of stall) |
+| Moving mass; largest joint force, running | 5.65 kg; 2.4 kN | 4.74 kg; 1.9 kN |
+
+**What it costs, and what was tried**
+
+* **A faster stroke.** Each stroke has to fit into the 220 degrees of the
+  turn that are left, so the blades move faster and the motor works harder
+  as each blade stops and reverses. With the stock-size motor it still wipes
+  49 times a minute on wet glass (45 required), but high and low come out
+  14.6 apart, just short of the legal 15. On tacky glass it stalls on high.
+  A stronger motor would fix both. A version with a tighter tip-speed cap
+  (`runs/dwell_s2.json`) passes the spacing (50.3 and 35.0 a minute), but
+  wipes 99.9% and lets the wipers pass only 10.5 mm apart. Shorter rest
+  windows (100 and 120 degrees) would leave more time for the stroke, but no
+  four-bar was found that holds its circle well enough over them.
+* **Stillness depends on build accuracy.** A build error in the small
+  four-bar bends the arc, and the arm then moves a little while it rests.
+  The largest effects come from where the coupler point sits on the coupler,
+  the rocker's length, and the positions of the rocker pivot and the motor.
+  The link and lever matter much less. Built to ±0.1 mm, the accuracy this
+  layout needs anyway, the median copy moves 2.6 mm while parked and the
+  worst 8.4 mm, against 70 mm for every copy of the toggle version. Putting
+  this sensitivity into the objective halves it (median 1.1 mm, worst
+  2.3 mm, `runs/dwell_q1.json`), but makes the drive larger and faster and
+  lets the wipers pass 13 mm apart; it was not adopted.
+* **The first dwell version** (`runs/dwell_r140m.json`), polished without
+  the speed cap, rests just as still (0.67 mm), with torque peaks at the
+  motor's stall rating and high and low only 14.3 apart.
+* Everything else is as for the toggle version: the same carrier, pivots
+  0.8 m below the glass, the same sight lines past the parked blades (the
+  passenger-side one shows 47 mm over clear glass from the driver's eye for
+  a 25 mm tall blade), and the same ±0.1 mm build accuracy.
+
+![Upright blades, still at rest](results/twin_still.png)
 
 ## The cam-driven design
 
@@ -327,7 +446,8 @@ gets a profile error, a keying error and an off-centre bore. For the upright
 designs the errors go on every drawing dimension separately (each pivot
 coordinate, bar length, lever radius and lever angle, the crank radius and
 its phase: 38 dimensions in the plain-drive version, 50 in the staggered
-ones), because their design parameters each place several parts at once.
+ones and in the dwell-drive version), because their design parameters each
+place several parts at once.
 
 | Design | See-through area | Blade-end movement for ±0.5 mm errors | Loosest level at which every copy keeps the wipers apart and on the glass |
 |---|---|---|---|
@@ -342,6 +462,7 @@ ones), because their design parameters each place several parts at once.
 | Upright blades, plain drive | 94.0% | 20 mm | ±0.25 mm |
 | Upright blades, staggered strokes | 99.4% | 67 mm | ±0.5 mm |
 | Upright blades, maximum coverage | 100.0% | 78 mm | ±0.1 mm |
+| Upright blades, still at rest | 100.0% | 56 mm | ±0.1 mm |
 
 (Blade-end movement is the root-sum-square over all dimensions at the worst
 motor angle. Levels looser than ±0.5 mm were not tested.)
@@ -356,7 +477,8 @@ motor angle. Levels looser than ±0.5 mm were not tested.)
   whether a parked blade still hides. In the staggered design the worst copy
   at ±0.5 mm shows a blade edge 3 mm into the see-through area, and none
   shows at ±0.25 mm. The plain-drive version shows up to 13 mm at ±0.25 mm
-  and the maximum-coverage version up to 9 mm at ±0.1 mm. A real installation
+  and the maximum-coverage versions up to 9 mm (toggle drive) and 7 mm
+  (dwell drive) at ±0.1 mm. A real installation
   sets the rest position when the arms are clamped to their shafts; the model
   gives no credit for that.
 
@@ -462,6 +584,7 @@ and at least 15 below the high one.
 | Upright blades, plain drive | 94.0% | 58 | 50 | 38 | yes | 68 / 45 |
 | Upright blades, staggered strokes | 99.4% | 51 | 39 | 35 | yes | 57 / 41 |
 | Upright blades, maximum coverage | 100.0% | 52 | 39 | 36 | yes | 59 / 42 |
+| Upright blades, still at rest | 100.0% | 49 | 35 | 35 | no: low and high only 14.6 apart | 55 / 40 (14.9 apart, fails) |
 
 **Torque and current**
 
@@ -478,6 +601,7 @@ and at least 15 below the high one.
 | Upright blades, plain drive | ±10% | 5.1 / 8.9 N·m (0.20 / 0.35) | 6.7 N·m (0.32) | 7 N·m | 8.7 A |
 | Upright blades, staggered strokes | ±29% | 20.9 / 17.2 N·m (0.81 / 0.66) | 24.5 N·m (1.16) | 48 N·m | 16.7 A |
 | Upright blades, maximum coverage | ±24% | 10.6 / 17.0 N·m (0.41 / 0.66) | 12.8 N·m (0.60) | 31 N·m | 16.6 A |
+| Upright blades, still at rest | ±31% | 23.0 / 20.4 N·m (0.89 / 0.79) | 26.2 N·m (1.24) | 58 N·m | 20.0 A |
 
 **Loads on the parts**
 
@@ -494,6 +618,7 @@ and at least 15 below the high one.
 | Upright blades, plain drive | 4.27 kg | 328 N | 1600 N | 40 N·m | 8×1, 14×1.5 mm | 6% |
 | Upright blades, staggered strokes | 5.69 kg | 4077 N | 2875 N | 198 N·m | 6×1, 10×1, 14×1.5, 18×1.5 mm | 12% |
 | Upright blades, maximum coverage | 5.65 kg | 2395 N | 2973 N | 96 N·m | 10×1, 12×1, 14×1.5, 20×2 mm | 13% |
+| Upright blades, still at rest | 4.74 kg | 1895 N | 1908 N | 146 N·m | 6×1, 8×1, 14×1.5 mm | 11% |
 
 Moving mass includes the cam disc (4 kg in the cam design). Rods are sized
 for a safety factor of 3 against buckling under running loads and 1.5 with a
@@ -553,6 +678,13 @@ at mid-cycle for 15 seconds.
   the rating (1.16 times). Its low and high speeds are 15.4 wipes a minute
   apart, just inside the legal 15. On tacky glass it slows to 27 wipes a
   minute on high but does not stall with the stock-size motor.
+* **The still-at-rest upright design** fits each stroke into the 220 degrees
+  of the turn its dwell leaves, so its blades stop and reverse harder: speed
+  swings of ±31% within a wipe, gearbox peaks of 0.89 of the stall rating
+  (1.24 with the faster motor), and high and low 14.6 apart, just short of
+  the legal 15. On tacky glass the stock-size motor stalls on high. Its
+  joints see less than the toggle versions' (1.9 kN running) and its moving
+  parts are lighter (4.7 kg), because its drive levers are short.
 
 ![Torque and speed over one wipe, cam design](results/physics_cam.png)
 
@@ -664,14 +796,18 @@ much better, and a real linkage for it is in
 
 ## Checks
 
-* `python tests/test_rig.py` (15 checks): swept area against a closed-form
+* `python tests/test_rig.py` (16 checks): swept area against a closed-form
   annulus (within 0.3%), chart lengths against 3-D lengths (within 1%),
   crank-rocker limits, collision detection, blade length, convergence with
   resolution, legal-area sizes, tolerance measure, cam pressure angle against
   the closed form for an eccentric disc, the cut cam returning the design
   motion, side-band parking accepted only when asked for, each drawing-level
-  build error moving exactly the part it belongs to, and the toggle drive
-  coming to rest at the pillar.
+  build error moving exactly the part it belongs to, the toggle drive
+  coming to rest at the pillar, and the dwell drive holding the arm still
+  over its rest window (the coupler point on its circle, the lever's pin at
+  the circle's centre, the arm turning less than 0.06 degree).
+* `results/rest_motion.json`: how far each parked upright blade moves while
+  the other wipes, nominal and in copies built to ±0.1 and ±0.25 mm.
 * The viewer recomputes coverage independently in JavaScript. It agrees with
   the Python rig to 0.1 percentage point for every design.
 * Legal areas A, B and C are bounded by planes tangent to the standard
@@ -797,6 +933,7 @@ PYTHONPATH=. python runs/cam_report.py cam         # cam dimensions, groove coor
 PYTHONPATH=. python runs/tolerance.py cam          # build-accuracy check
 PYTHONPATH=. python runs/mirror_final.py twin_toggle   # re-verify the upright-blade design
 PYTHONPATH=. python runs/pillar_park_view.py twin_toggle   # how far its parked blades show from the driver's eye
+PYTHONPATH=. python runs/rest_motion.py           # how still the parked upright blades are (about 4 min)
 PYTHONPATH=. python runs/physics.py               # forces, motor, strength for every design (about 15 min)
 PYTHONPATH=. python tests/test_dynamics.py         # force-model checks
 PYTHONPATH=. python runs/sensitivity.py            # glass-dimension sensitivity

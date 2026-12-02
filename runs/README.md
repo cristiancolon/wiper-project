@@ -17,9 +17,10 @@ Run everything from the repository root with `PYTHONPATH=.`.
 | `twin` | Free blade sizes, side-band parking. `twin_seed.py` (three-position synthesis of the carrier four-bar, `twin_seeds_apart.json`), `free_polish.py TwinMast` with `KW='{"max_depth": 900}'` (`twin_k2`), again with `STRICT=1 MC_T=0.25 MC_N=8 ZT=0.82,0.95,0.995` (`twin_n`), then `PARK_ANY=1 finalize.py twin_n twin ... 0` |
 | `twin_toggle` | `toggle_seed.py` (toggle drive added to the staggered ideal motion of `twin_stagger_bound.py`; `toggle_seeds_r1000.json`), `free_polish.py TwinToggle` with `KW='{"max_depth": 900}'` (`toggle_k1`), then with build errors in the objective: `STRICT=1 TRANS=35 MC_T=0.5 MC_N=8` (`toggle_m`, 99.6%, passes at ±0.25 mm) and from there `MC_T=0.7 MC_N=12` (`toggle_r`), then `PARK_ANY=1 finalize.py toggle_r twin_toggle ... 0` |
 | `twin_max` | the second depth-capped polish of the same seeds (`toggle_k7`), `PARK_ANY=1 finalize.py toggle_k7 twin_max ... 0`. `toggle_x` is the same with stricter margins (99.9%). |
+| `twin_still` | `twin_max`'s carrier (arms, carrier bar, blade) with a dwell drive (`TwinDwell`), built in three stages. (1) `dwell_arc.py 140 -1 dwell_arc140m`: a four-bar, at unit crank length, whose coupler point stays on a circle over 140 degrees of crank rotation (while it rests, it strays from the circle by 0.05% of how far it moves off the circle during the rest of the turn). (2) `dwell_place.py runs/dwell_arc140m.json dwell_p140m`: its size, orientation, motor depth and timing against the arm; the link and the arm lever follow from the circle. (3) `free_polish.py TwinDwell` in the rig with `ELITIST=1 KW='{"dwell_tol":0.7,"w_dwell":0.05}'` (`dwell_r140m`: 100.0%, but low and high only 14.3 wipes a minute apart; its design file is kept as `dwell_r140m_design.json`), and again with `SPEED_LIMIT=1560 W_SPEED=1.0` (`dwell_s3`). Then `PARK_ANY=1 finalize.py dwell_s3 twin_still ... 0`. |
 
 The last argument 0 of `finalize.py` skips its own polish: these runs were already polished with the
-stricter margins. The descriptive texts of `twin_toggle` and `twin_max`, and the tag line of `tenbar`,
+stricter margins. The descriptive texts of `twin_toggle`, `twin_max` and `twin_still`, and the tag line of `tenbar`,
 were edited in the design files afterwards.
 
 Every design is re-verified at fine resolution (2 mm grid, 1440 motor positions) by
@@ -33,6 +34,8 @@ Every design is re-verified at fine resolution (2 mm grid, 1440 motor positions)
 | `sensitivity.py` | `results/sensitivity.json`: coverage on perturbed glass models |
 | `physics.py [ids]` | `results/physics.json`, `results/physics_<id>.png`, `results/physics_summary.png`: force model of every design (motor start-up and steady running, joint and link forces, frozen blade at stall, rod sizing, checks against published data). Logs: `physics.log`, `physics_cams.log`. It replaces an earlier constant-speed estimate (`dynamics.py`, removed). |
 | `cam_report.py <id>` | `results/cam_profile_<id>.json/.csv/.png`: cam dimensions, groove coordinates, drawing |
+| `rest_motion.py [ids]` | `results/rest_motion.json`, log `rest_motion.log`: how far each parked upright blade moves from its parked position over a motor turn, nominal and in 100 copies built to ±0.1 and ±0.25 mm |
+| `plot_rest_motion.py` | `results/rest_motion.png` |
 | `build_site.py` | `viewer/index.html` |
 
 ## Free blade sizes: bounds and other runs
@@ -50,7 +53,11 @@ Every design is re-verified at fine resolution (2 mm grid, 1440 motor positions)
 | `twin_k6`, `twin_m` | other plain-drive polishes; `twin_m` (±0.5 mm in the objective) fell to 91% and fails legal area B |
 | `free_de.py`, `plainfree_any`, `plainfree_low` | differential evolution on two plain arms with free blade lengths: stuck on layouts that leave the glass |
 | `plainfree_seed.json`, `plainfree_s0`, `plainfree_s1`, `plainfree_z` | the same family polished from the stock-blade optimum: 84.6% (788 and 250 mm blades), legal area C only 92%; forcing the legal areas (`plainfree_z`) did not recover |
-| `tol_twin*.log`, `physics_twin*.log`, `pillar_twin*.log` | checks of the three upright designs |
+| `tol_twin*.log`, `physics_twin*.log`, `pillar_twin*.log` | checks of the four upright designs |
+| `dwell_synth.py`, `dwell_s160_*` | the dwell drive's ten dimensions searched directly (differential evolution): stuck at 19 mm of rest motion, replaced by the three stages above |
+| `dwell_arc{100,120,140,160,180}{p,m}`, `dwell_p*` | arcs and placements for rest windows of 100 to 180 degrees (p, m: the two assembly branches of the four-bar). 160 degrees placed at 1.5 mm of rest motion, 140 at 0.6 mm. The 100 and 120 degree arcs ran into the four-bar's length bound and placed badly; polished (`dwell_r100*`, `dwell_r120*`, tip-speed cap 1400) they reached 94 to 99.8% and none passed the rig |
+| `dwell_q1`, `dwell_q2`, `dwell_q3` | the rest's sensitivity to build errors in the objective (`w_sens` in `TwinDwell`). `dwell_q1` halves the rest motion of copies built to ±0.1 mm (median 1.1 mm, worst 2.3 mm) with a larger drive, but the blades then pass 13 mm apart, the tips move 1.2 times faster and a blade sits 0.01 mm too close to the glass edge. `dwell_q3`, the same with a tip-speed cap: sensitivity down by a third only, 99.9% |
+| `dwell_s1`, `dwell_s2` | tip-speed caps of 1350 and 1500 mm/rad on `dwell_r140m`. `dwell_s1`: 99.7%, a parked blade 0.07 mm over its band limit. `dwell_s2`: 99.9%, passes the legal speed spacing (high 50.3, low 35.0 wipes a minute, wet, stock-size motor), but the blades pass 10.5 mm apart (`dwell_s2_design.json`, `dwell_s2.png`, `physics_dwell_s2.png`) |
 
 ## Searches that did not make the table
 

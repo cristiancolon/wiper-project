@@ -1,0 +1,12 @@
+twin_toggle blade 0 {'still_1mm_deg': 25.5, 'still_0p1mm_deg': 1.4, 'backoff_mm': 10.517, 'window_mm': None}
+twin_toggle blade 1 {'still_1mm_deg': 19.55, 'still_0p1mm_deg': 1.0, 'backoff_mm': 10.624, 'window_mm': None}
+twin_toggle as built +/- 0.1 {'samples': 100, 'still_1mm_deg_min': 18.9, 'still_1mm_deg_median': 22.55, 'backoff_mm_max': 11.01, 'backoff_mm_median': 10.55}
+twin_toggle as built +/- 0.25 {'samples': 100, 'still_1mm_deg_min': 18.0, 'still_1mm_deg_median': 22.6, 'backoff_mm_max': 11.58, 'backoff_mm_median': 10.55}
+twin_max blade 0 {'still_1mm_deg': 2.95, 'still_0p1mm_deg': 0.25, 'backoff_mm': 69.918, 'window_mm': None}
+twin_max blade 1 {'still_1mm_deg': 2.6, 'still_0p1mm_deg': 0.25, 'backoff_mm': 70.388, 'window_mm': None}
+twin_max as built +/- 0.1 {'samples': 100, 'still_1mm_deg_min': 2.4, 'still_1mm_deg_median': 2.75, 'backoff_mm_max': 73.05, 'backoff_mm_median': 70.0}
+twin_max as built +/- 0.25 {'samples': 100, 'still_1mm_deg_min': 2.2, 'still_1mm_deg_median': 2.75, 'backoff_mm_max': 77.15, 'backoff_mm_median': 69.79}
+twin_still blade 0 {'still_1mm_deg': 143.25, 'still_0p1mm_deg': 4.55, 'backoff_mm': 0.645, 'window_mm': 0.645}
+twin_still blade 1 {'still_1mm_deg': 143.25, 'still_0p1mm_deg': 4.55, 'backoff_mm': 0.645, 'window_mm': 0.645}
+twin_still as built +/- 0.1 {'samples': 100, 'still_1mm_deg_min': 20.6, 'still_1mm_deg_median': 70.5, 'backoff_mm_max': 6.43, 'backoff_mm_median': 1.33, 'window_mm_max': 8.37, 'window_mm_median': 2.59}
+twin_still as built +/- 0.25 {'samples': 100, 'still_1mm_deg_min': 10.1, 'still_1mm_deg_median': 45.9, 'backoff_mm_max': 15.52, 'backoff_mm_median': 2.23, 'window_mm_max': 20.06, 'window_mm_median': 5.54}

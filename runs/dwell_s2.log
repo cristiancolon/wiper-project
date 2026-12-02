@@ -1,0 +1,7 @@
+  elitist start 0.8546
+  elitist sigma 0.002: best 0.9993
+  elitist sigma 0.0012: best 0.9993
+  elitist sigma 0.0007: best 0.9993
+dwell_s2 score 0.9993 {'min_trans_deg': 31.035, 'cov_glass': 0.84, 'cov_dlo': 0.999, 'zone_A': 1.0, 'zone_B': 1.0, 'zone_C': 1.0, 'blade_out_mm': 0.4, 'link_out_mm': 0.0, 'min_clear_mm': 10.472, 'park_viol_mm': -0.035, 'feasible': True} extra_pen 0.0000
+sensitivity rss 54.7 mm tip speed [1500, 1500]
+{'p1x': -747.7, 'depth1': 819.2, 'p2x': -732.4, 'depth2': 762.7, 'a1': 974.8, 'a2': 903.6, 'h': 30.0, 'th_park': 88.2, 'mount_x': 92.8, 'mount_y': -75.5, 'bang': 130.1, 'blade_len': 779.5, 'mdepth': 317.6, 'rc': 67.6, 'psi': 40.7, 'bx': -43.2, 'bdepth': 536.4, 'cl': 296.8, 'rr': 277.6, 'cx': 524.0, 'cy': 217.2, 'wc': 40.7}

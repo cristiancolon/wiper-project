@@ -1,0 +1,4 @@
+placed 164.435 {'dwell_mm': 1.986, 'far_err': 14.053, 'over': 0.036, 'extra_tv': 0.158, 'trans': 25.338, 'above': 0.0, 'pen': 0.0, 'gap': 356.758, 'speed': 0.808}
+polished 17.916 {'dwell_mm': 3.096, 'far_err': -0.0, 'over': 0.063, 'extra_tv': 0.34, 'trans': 30.355, 'above': 0.0, 'pen': 0.0, 'gap': 153.076, 'speed': 1.29}
+polished 15.46 {'dwell_mm': 2.572, 'far_err': 0.0, 'over': 0.046, 'extra_tv': 0.232, 'trans': 30.355, 'above': 0.0, 'pen': 0.0, 'gap': 141.25, 'speed': 1.197}
+{'mdepth': 306.81, 'rc': 110.3, 'psi': 171.9, 'bx': -826.64, 'bdepth': 829.16, 'cl': 883.77, 'rr': 131.97, 'cx': 760.76, 'cy': 22.84, 'wc': -55.0}
